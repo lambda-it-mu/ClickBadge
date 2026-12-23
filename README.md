@@ -122,13 +122,15 @@ Dans **Paramètres → Import de styles de repères**, choisissez **Conserver**,
 
 Les choix individuels et collectifs dans l’aperçu restent limités à l’import en cours. Avant de confirmer, vérifiez le nombre de remplacements indiqué sur le bouton. L’import enregistre le lot en une seule écriture. Les sessions et les réglages par défaut restent inchangés. Voir le [guide illustré](Guide.md#styles-partage).
 
-### Annuler le dernier import de styles
+### Historique des imports de styles
 
-Dans **Annotations et masquage…** ou **Repères…**, choisissez **Gérer → Annuler le dernier import…**. Vérifiez la liste des styles à restaurer et à supprimer. **Annuler cet import** restaure les réglages remplacés et retire les ajouts, copies comprises. **Retour** ferme l’aperçu sans modification.
+Dans **Annotations et masquage…** ou **Repères…**, ouvrez **Gérer → Historique des imports…**. Dans **Imports à annuler**, sélectionnez le dernier import ou plusieurs imports successifs, du plus récent au plus ancien. L’aperçu regroupe les changements par style et montre le résultat final. **Retour** ferme l’aperçu sans modification.
 
-Seul le dernier import confirmé avec ClickBadge 1.37.0 ou supérieur peut être annulé, une seule fois. La modification, le renommage ou la suppression d’un style concerné désactive l’annulation du lot. Les changements apportés aux autres styles restent indépendants. Les sessions, les préférences et les fichiers .cbstyles ne changent pas.
+ClickBadge conserve jusqu’à 20 imports confirmés par compte Windows. L’annulation retire les imports sélectionnés de l’historique et rétablit les réglages précédents. Les ajouts et les copies sont supprimés. Les sessions, les préférences et les fichiers .cbstyles restent inchangés.
 
-Le fichier local `annulation-styles.txt` contient les noms concernés et les réglages à restaurer en clair. Son empreinte lie ces données à la version de la bibliothèque. Il reste sur le poste, à côté de `styles-reperes.txt`, et permet l’annulation après redémarrage. Si ClickBadge ne peut pas enregistrer les données d’annulation, il refuse l’import. Consultez le [guide illustré](Guide.md#annuler-import).
+Une retouche manuelle retire de l’historique les imports du style concerné et les imports antérieurs dont ils dépendent. Les imports indépendants restent disponibles. Les imports refusés ou abandonnés ne modifient pas l’historique.
+
+Le fichier local `annulation-styles.txt` contient en clair les dates, les noms des styles concernés et les réglages à restaurer. Son empreinte lie ces données à la version de la bibliothèque. Il reste sur le poste, à côté de `styles-reperes.txt`, et permet l’annulation après redémarrage. Une annulation compatible sans date apparaît sous **Date inconnue**. Si ClickBadge ne peut pas enregistrer l’historique, il refuse l’import. Consultez le [guide illustré](Guide.md#annuler-import).
 
 ## Couleur des masques
 
@@ -217,7 +219,7 @@ Le fichier local `%LOCALAPPDATA%\ClickBadge\theme.txt` ne contient que le choix 
 
 ## Dépendances et fonctionnement hors ligne
 
-L’[inventaire des dépendances directes](lambda-it-mu_Dependances_ClickBadge_v1.37.0.json) est produit à partir des métadonnées de l’exécutable, des références du compilateur et des ressources HTML. Il ne recense pas les dépendances internes de Windows. Les numéros des références WinRT et .NET sont ceux des contrats du binaire. Les mises à jour des composants sont gérées sur le poste.
+L’[inventaire des dépendances directes](lambda-it-mu_Dependances_ClickBadge_v1.38.0.json) est produit à partir des métadonnées de l’exécutable, des références du compilateur et des ressources HTML. Il ne recense pas les dépendances internes de Windows. Les numéros des références WinRT et .NET sont ceux des contrats du binaire. Les mises à jour des composants sont gérées sur le poste.
 
 | Composant | Usage |
 | --- | --- |

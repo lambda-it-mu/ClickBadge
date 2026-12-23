@@ -333,8 +333,10 @@ class SortTests {
             restored.Import(new[]{new MarkerTransfer("Lot 1",blue)});
             restored.Import(new[]{new MarkerTransfer("Lot 2",green)});
             restored.UndoImport();
-            Check(new MarkerLibrary().Names.Contains("Lot 1")&&!restored.Names.Contains("Lot 2")&&!new MarkerLibrary().CanUndo,
-                "seul le dernier lot peut être annulé");
+            Check(new MarkerLibrary().Names.Contains("Lot 1")&&!restored.Names.Contains("Lot 2")&&new MarkerLibrary().UndoCount==1,
+                "lot précédent disponible après une annulation");
+            restored=new MarkerLibrary();restored.UndoImport();
+            Check(!restored.Names.Contains("Lot 1")&&!restored.CanUndo,"seconde annulation après réouverture");
             foreach(string operation in new[]{"renommer","modifier","supprimer"}){
                 string name="Exemple "+operation;
                 restored.Import(new[]{new MarkerTransfer(name,green)});
@@ -362,6 +364,82 @@ class SortTests {
             var missing=new MarkerLibrary();
             ExpectFailure(()=>missing.Import(blocked),"écriture de l’historique impossible avant import");
             Check(!new MarkerLibrary().Names.Any(),"bibliothèque intacte sans historique inscriptible");
+        }finally{Environment.CurrentDirectory=original;}
+    }
+    static void ImportReplacement(MarkerLibrary library,string name,MarkerStyle style){
+        library.Import(new[]{new MarkerTransfer(name,style,name,library.Get(name),null,MarkerAction.Replace)});
+    }
+    static void HistoryTests(string root){
+        string original=Environment.CurrentDirectory;
+        string folder=Directory.CreateDirectory(Path.Combine(root,"historique")).FullName;
+        var blue=new MarkerStyle(Color.SteelBlue,Color.Navy,Color.Gold,false,7,160);
+        var green=new MarkerStyle(Color.Teal,Color.DarkGreen,Color.White,true,3,115);
+        try{
+            Environment.CurrentDirectory=folder;
+            var book=new MarkerLibrary();
+            book.Create("Guide",MarkerStyle.Standard);
+            ImportReplacement(book,"Guide",blue);
+            ImportReplacement(book,"Guide",green);
+            var reloaded=new MarkerLibrary();
+            Check(reloaded.UndoCount==2&&reloaded.UndoPreview()[0].Style.Encode()==blue.Encode()&&
+                reloaded.UndoPreview(2).Single().Style.Encode()==MarkerStyle.Standard.Encode(),
+                "deux remplacements du même style regroupés dans l’aperçu");
+            reloaded.UndoImport();
+            Check(new MarkerLibrary().Get("Guide").Encode()==blue.Encode()&&reloaded.UndoCount==1,"retour à la version intermédiaire");
+            reloaded.UndoImport();
+            Check(new MarkerLibrary().Get("Guide").Encode()==MarkerStyle.Standard.Encode()&&!reloaded.CanUndo,
+                "retour au style initial après deux annulations");
+            book=new MarkerLibrary();
+            book.Import(new[]{new MarkerTransfer("@Repère",blue)});
+            ImportReplacement(book,"@Repère",green);
+            book.Import(new[]{new MarkerTransfer("Autre",blue)});
+            string before=Fingerprint(LocalPreference.Folder);
+            ExpectFailure(()=>book.UndoImport(0),"lot vide refusé");
+            ExpectFailure(()=>book.UndoImport(4),"profondeur indisponible refusée");
+            Check(new MarkerLibrary().UndoPreview(3).Length==2&&book.UndoPreview(3).All(e=>!e.Conflict)&&
+                Fingerprint(LocalPreference.Folder)==before,"ajout puis remplacement comptés comme un seul retrait");
+            using(var locked=new FileStream(Path.Combine(LocalPreference.Folder,MarkerLibrary.FileName),FileMode.Open,FileAccess.Read,FileShare.Read))
+                ExpectFailure(()=>book.UndoImport(2),"échec d’écriture pendant une annulation groupée");
+            Check(Fingerprint(LocalPreference.Folder)==before&&new MarkerLibrary().UndoCount==3,"historique préservé en cas de refus d’écriture");
+            book.UndoImport(2);
+            Check(book.UndoCount==1&&book.Get("@Repère").Encode()==blue.Encode()&&!book.Names.Contains("Autre"),
+                "annulation groupée limitée aux deux imports récents");
+            book.Import(new[]{new MarkerTransfer("Manuel",blue)});
+            book.UndoImport(2);
+            Check(!book.CanUndo&&book.Names.Single()=="Guide","nouvel import après annulation sans rétablissement des lots annulés");
+            ImportReplacement(book,"Guide",blue);ImportReplacement(book,"Guide",MarkerStyle.Standard);
+            Check(book.UndoPreview(2).Length==0&&book.UndoCount==2,"aucune fausse suppression après deux changements inverses");
+            book.UndoImport(2);
+            Check(!new MarkerLibrary().CanUndo&&book.Get("Guide").Encode()==MarkerStyle.Standard.Encode(),
+                "annulation sans différence finale persistante");
+            book.Import(new[]{new MarkerTransfer("Indépendant",green)});
+            book.Import(new[]{new MarkerTransfer("Copie",blue)});
+            book.Import(new[]{new MarkerTransfer("Copie",green,"Copie",blue,null,MarkerAction.Replace),
+                new MarkerTransfer("Lié",blue)});
+            book.Import(new[]{new MarkerTransfer("Plus récent",green)});
+            book.Rename("Lié","Renommé");
+            book=new MarkerLibrary();
+            Check(book.UndoCount==2&&book.UndoPreview(2).Select(e=>e.Name).SequenceEqual(new[]{"Indépendant","Plus récent"}),
+                "protection du lot retouché et des lots dépendants, conservation des imports indépendants");
+            book.UndoImport(2);
+            Check(book.Get("Renommé").Encode()==blue.Encode()&&book.Get("Copie").Encode()==green.Encode(),
+                "aucun écrasement des choix manuels");
+            for(int i=0;i<MarkerLibrary.HistoryLimit+1;i++)book.Import(new[]{new MarkerTransfer("Lot "+i,blue)});
+            book=new MarkerLibrary();
+            Check(book.UndoCount==MarkerLibrary.HistoryLimit,"limite de conservation après réouverture");
+            book.UndoImport(book.UndoCount);
+            Check(book.Names.Contains("Lot 0")&&!book.Names.Contains("Lot 1")&&!new MarkerLibrary().CanUndo,
+                "le lot sorti de l’historique reste dans la bibliothèque");
+            Environment.CurrentDirectory=Directory.CreateDirectory(Path.Combine(folder,"compat")).FullName;
+            book=new MarkerLibrary();book.Create("Exemple",blue);
+            string revision=File.ReadAllText(Path.Combine(LocalPreference.Folder,MarkerLibrary.FileName));
+            string body="Exemple\t-";
+            LocalPreference.Write(MarkerLibrary.UndoFile,"ClickBadge-Undo/1\t"+SourceLink.Token(revision+"\0"+body)+"\n"+body);
+            book=new MarkerLibrary();
+            Check(book.UndoCount==1&&book.HistoryLabel(0).Contains("Date inconnue"),"reprise de l’annulation sans horodatage");
+            ImportReplacement(book,"Exemple",green);
+            book=new MarkerLibrary();book.UndoImport(2);
+            Check(!book.Names.Any()&&!book.CanUndo,"annulation groupée avec le lot repris");
         }finally{Environment.CurrentDirectory=original;}
     }
     static void LibraryTests(string root){
@@ -462,6 +540,7 @@ class SortTests {
         LibraryTests(root);
         TransferTests(root);
         UndoTests(root);
+        HistoryTests(root);
         MenuTests(root);
         var dir=Sample(root,true);
         var all=new CaptureSession(dir);
@@ -799,6 +878,15 @@ class SortTests {
                 timer.Stop();fired=true;
                 try{
                     var grid=Field<DataGridView>(dialog,"grid");
+                    var history=Field<ComboBox>(dialog,"history");
+                    Check(history.Items.Count==3&&history.SelectedIndex==0&&grid.Rows.Count==1,
+                        "sélection initiale du dernier import uniquement");
+                    history.SelectedIndex=1;
+                    Check(grid.Rows.Count==0&&Field<Label>(dialog,"summary").Text.Contains("Aucun changement"),
+                        "aperçu neutre de deux remplacements inverses");
+                    history.SelectedIndex=2;
+                    await Task.Delay(150);
+                    Check(Field<Button>(dialog,"accept").Text=="Annuler 3 imports","nombre de lots sur le bouton de confirmation");
                     Check(grid.ReadOnly&&grid.Rows.Count==3&&Field<Label>(dialog,"summary").Text.Contains("2 styles à supprimer")&&
                         Field<Label>(dialog,"summary").Text.Contains("1 style à restaurer"),"liste et décompte avant annulation");
                     Check(dialog.AcceptButton==dialog.CancelButton&&Field<PictureBox>(dialog,"localPreview").Visible,
@@ -909,6 +997,8 @@ class SortTests {
                 saved.Get("Repère rouge").Encode()==MarkerStyle.Standard.Encode(),"résultat du lot et des exceptions après réouverture");
             dialog.Close();
         }
+        ImportReplacement(book,"Contrôle",green);
+        ImportReplacement(book,"Contrôle",blue);
         foreach(bool settings in new[]{false,true}){
             using(var editor=new MarkerWindow(MarkerStyle.Standard,settings)){
                 editor.Show(parent);await Task.Delay(170);
@@ -1343,6 +1433,18 @@ class SortTests {
     [STAThread] static void Main(string[] args){
         Application.EnableVisualStyles();
         Application.SetCompatibleTextRenderingDefault(false);
+        if(args.Length==2&&args[0]=="history"){
+            var library=new MarkerLibrary();
+            if(args[1]=="save"){
+                library.Import(new[]{new MarkerTransfer("Essai 2",MarkerStyle.Standard)});
+                Check(library.UndoCount==2,"import repris et nouveau lot enregistrés");
+            }else{
+                Check(library.UndoCount==2,"historique relu dans un autre processus");
+                library.UndoImport(2);
+                Check(!new MarkerLibrary().CanUndo&&!library.Names.Any(),"deux lots annulés après redémarrage");
+            }
+            return;
+        }
         if(args.Length==2&&args[0]=="undo"){
             var library=new MarkerLibrary();
             if(args[1]=="save"){

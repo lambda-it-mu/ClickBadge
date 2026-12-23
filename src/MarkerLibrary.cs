@@ -71,10 +71,10 @@ sealed partial class MarkerLibrary {
             if(next.ContainsKey(name))throw new ArgumentException("Ce nom de style est déjà utilisé.");
             next.Add(name,style);
         }else if(previous==null||input!=null)throw new ArgumentNullException("style");
-        Commit(next,UndoTouches(previous)?null:undo);
+        Commit(next,AfterEdit(previous));
         return name;
     }
-    void Commit(SortedDictionary<string,MarkerStyle> next,SortedDictionary<string,MarkerStyle> nextUndo){
+    void Commit(SortedDictionary<string,MarkerStyle> next,ImportStep[] nextUndo){
         string data=Header+"\n"+String.Concat(next.Select(p=>p.Key+"\t"+p.Value.Encode()+"\n"));
         if(Utf8.GetByteCount(data)>MaxBytes)throw new InvalidOperationException("La bibliothèque est pleine.");
         // Check the revision under the same lock as the atomic replacement.
@@ -99,7 +99,7 @@ sealed partial class MarkerWindow {
     readonly Label libraryLabel=LabelFor("Style");
     readonly ContextMenuStrip styleMenu=new ContextMenuStrip();
     readonly ToolStripMenuItem updateStyle=new ToolStripMenuItem("Mettre à jour…");
-    readonly ToolStripMenuItem undoImport=new ToolStripMenuItem("Annuler le dernier import…");
+    readonly ToolStripMenuItem undoImport=new ToolStripMenuItem("Historique des imports…");
     readonly ToolStripMenuItem exportStyles=new ToolStripMenuItem("Exporter des styles…");
     ToolStripItem renameStyle,removeStyle;
     Button saveAs,manage;
@@ -131,7 +131,7 @@ sealed partial class MarkerWindow {
         exportStyles.Click+=(s,e)=>ExchangeStyles(false);
         styleMenu.Items.Add(exportStyles);
         styleMenu.Items.Add("Importer des styles…",null,(s,e)=>ExchangeStyles(true));
-        undoImport.Click+=(s,e)=>UndoLastImport();
+        undoImport.Click+=(s,e)=>UndoImports();
         styleMenu.Items.Add(undoImport);
         Disposed+=(s,e)=>styleMenu.Dispose();
         libraryRow.Controls.Add(libraryLabel,0,0);libraryRow.Controls.Add(presets,1,0);
@@ -178,7 +178,7 @@ sealed partial class MarkerWindow {
         renameStyle.Enabled=removeStyle.Enabled=name!=null;
         exportStyles.Enabled=library.Names.Any();
         undoImport.Enabled=library.CanUndo;
-        undoImport.ToolTipText=library.CanUndo?"Voir les styles à restaurer ou à retirer.":"Aucun import à annuler dans cette bibliothèque.";
+        undoImport.ToolTipText=library.CanUndo?"Choisir les imports à annuler et vérifier les styles concernés.":"Aucun import à annuler dans cette bibliothèque.";
         saveAs.Enabled=naming?(renaming||ValidFields)&&!String.IsNullOrWhiteSpace(styleName.Text):ValidFields;
         updateStyle.Enabled=name!=null&&changed&&ValidFields;
     }
@@ -189,7 +189,7 @@ sealed partial class MarkerWindow {
         presets.Visible=false;styleName.Visible=true;
         saveAs.Text=rename?"Renommer":"Créer";manage.Text="Annuler";
         apply.Parent.Enabled=false;AcceptButton=saveAs;
-        hint.Text=rename?(library.UndoTouches(SelectedName)?"Renommer ce style empêchera d’annuler le dernier import.":"Le changement de nom est enregistré immédiatement."):"Le style sera disponible dans toutes vos sessions dès sa création.";
+        hint.Text=rename?(library.UndoTouches(SelectedName)?"Les imports liés à ce style ne pourront plus être annulés.":"Le changement de nom est enregistré immédiatement."):"Le style sera disponible dans toutes vos sessions dès sa création.";
         RefreshLibrary();styleName.Focus();styleName.SelectAll();
     }
     void EndName(){
@@ -217,7 +217,7 @@ sealed partial class MarkerWindow {
         if(name==null||(!remove&&!apply.Enabled))return;
         string question=(remove?"Supprimer le style « "+name+" » ?":"Remplacer le style « "+name+" » par les réglages affichés ?")+
             "\n\nLes sessions enregistrées et les préférences resteront inchangées.";
-        if(library.UndoTouches(name))question+="\nCette opération empêchera d’annuler le dernier import.";
+        if(library.UndoTouches(name))question+="\nLes imports liés à ce style ne pourront plus être annulés.";
         if(MessageBox.Show(this,question,"Styles de repères",MessageBoxButtons.YesNo,MessageBoxIcon.Question,
             MessageBoxDefaultButton.Button2)!=DialogResult.Yes)return;
         try{

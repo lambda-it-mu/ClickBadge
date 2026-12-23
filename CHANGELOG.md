@@ -1,5 +1,10 @@
 # ClickBadge — Historique des versions
 
+## 1.38.0
+
+- L’historique permet d’annuler plusieurs imports successifs de styles de repères, du plus récent au plus ancien. Il conserve jusqu’à 20 imports après redémarrage.
+- L’aperçu indique les styles concernés avant confirmation de l’annulation.
+
 ## 1.37.0
 
 - L’annulation du dernier import de styles restaure les styles remplacés et supprime les styles ajoutés.

@@ -1,6 +1,6 @@
 # ClickBadge — Guide utilisateur
 
-WINDOWS 64 BITS / VERSION 1.37.0
+WINDOWS 64 BITS / VERSION 1.38.0
 
 Créez une série de captures pour illustrer une procédure. Chaque clic détecté donne une image originale et une copie avec un cercle numéroté.
 
@@ -194,20 +194,23 @@ L’import ne change ni les préférences ni les sessions. Un fichier illisible 
 
 <a name="annuler-import"></a>
 
-### Annuler le dernier import de styles de repères
+### Annuler un ou plusieurs imports de styles de repères
 
 1. Ouvrez **Paramètres → Annotations et masquage…** ou **Modifier les captures… → Repères…**.
-2. Choisissez **Gérer → Annuler le dernier import…**. La liste présente uniquement les styles que cet import a modifiés ou créés.
-3. Sélectionnez un style à restaurer pour comparer le rendu actuel avec celui d’avant l’import. Vérifiez aussi les styles à supprimer, y compris les copies numérotées.
-4. Cliquez sur **Annuler cet import** pour annuler le lot entier. **Retour** ferme l’aperçu sans rien modifier.
+2. Choisissez **Gérer → Historique des imports…**. Le titre indique le nombre d’imports disponibles.
+3. Dans **Imports à annuler**, laissez **Dernier import** ou choisissez plusieurs imports successifs. Chaque ligne inclut les imports plus récents. La date et le premier nom de style identifient le plus ancien import de la sélection.
+4. Vérifiez le résultat final. Cliquez sur un style à restaurer pour comparer les rendus. Un style modifié plusieurs fois ne figure qu’une fois dans la liste.
+5. Confirmez avec **Annuler cet import** ou le bouton indiquant le nombre d’imports. **Retour** ferme l’aperçu sans rien modifier.
 
-[![Aperçu de la restauration de Contrôle et de la suppression de Navigation (2) et Validation](Styles-annulation.png)](Styles-annulation.png)
+[![Annulation de trois imports avec restauration de Contrôle et suppression de Navigation (2) et Validation](Styles-annulation.png)](Styles-annulation.png)
 
-_Contrôle retrouve ses réglages d’origine. Navigation (2) et Validation disparaissent de la bibliothèque. Navigation reste disponible._
+_Après trois imports, Contrôle retrouve sa taille de 115 %. La copie Navigation (2) et le style Validation disparaissent. Navigation reste disponible._
 
-L’annulation est disponible une seule fois pour le dernier import confirmé avec ClickBadge 1.37.0 ou supérieur, même après redémarrage. Un nouvel import réussi remplace cette possibilité. Un import abandonné ou refusé la conserve.
+ClickBadge conserve les **20 derniers imports** du compte Windows, même après redémarrage. Un import refusé ou abandonné ne compte pas. Si la limite est atteinte, seul le plus ancien import sort de l’historique. Ses styles restent dans la bibliothèque.
 
-Si vous modifiez, renommez ou supprimez un style concerné, l’annulation du lot devient indisponible. Les modifications apportées aux autres styles sont conservées. Les captures déjà annotées et les préférences restent inchangées.
+Vous pouvez annuler les imports un par un en rouvrant l’historique. Chaque annulation retire les imports sélectionnés de la liste. Si plusieurs changements se compensent, seul l’historique est modifié.
+
+Modifier, renommer ou supprimer manuellement un style retire de l’historique les imports qui l’ont modifié et les imports antérieurs dont ils dépendent. Les imports indépendants restent disponibles. Les captures déjà annotées et les préférences restent inchangées.
 
 <a name="selection"></a>
 
@@ -853,4 +856,4 @@ _Le texte de la licence est intégré à ClickBadge._
 
 ---
 
-ClickBadge 1.37.0 · © 2026 lambda-it-mu · Windows 11 x64 avec .NET Framework 4.8 · Aucune installation ni extension requise. L’outil ne transmet pas les fichiers, n’enregistre pas les touches saisies et ne produit pas de vidéo. Le mode fenêtre utilise Windows Graphics Capture. Les captures sont enregistrées en clair.
+ClickBadge 1.38.0 · © 2026 lambda-it-mu · Windows 11 x64 avec .NET Framework 4.8 · Aucune installation ni extension requise. L’outil ne transmet pas les fichiers, n’enregistre pas les touches saisies et ne produit pas de vidéo. Le mode fenêtre utilise Windows Graphics Capture. Les captures sont enregistrées en clair.
