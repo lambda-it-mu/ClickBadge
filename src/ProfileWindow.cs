@@ -55,7 +55,7 @@ sealed partial class OcrWindow {
                 if(dialog.ShowDialog(this)!=DialogResult.OK)return;
                 ReadEdits();
                 var next=CaptureProfiles.Resolve(profiles,defaults,dialog.Draft);
-                report.FindPages(searched,next,false,searchedCase);
+                report.FindPages(searched,next,false,searchedCase,searchedWhole);
                 manual=dialog.Draft;
                 active=null;byPage=next;
                 LoadProfileNames();Display();ShowSelection();
@@ -202,9 +202,9 @@ sealed partial class OcrWindow {
                 "Changer de profil",MessageBoxButtons.YesNo,MessageBoxIcon.Question,MessageBoxDefaultButton.Button2)!=DialogResult.Yes)return;
             var choices=selector.SelectedItem.ToString()==PerCapture?ResolvePages():null;
             var next=choices!=null||selector.SelectedIndex==0?null:profiles.Load(selector.SelectedItem.ToString());
-            if(choices!=null)report.FindPages(terms.Text,choices,true,matchCase.Checked);
-            else report.Find(terms.Text,next,true,matchCase.Checked);
-            global=choices==null;active=next;byPage=choices;searched=terms.Text;searchedCase=matchCase.Checked;edited=false;
+            if(choices!=null)report.FindPages(terms.Text,choices,true,matchCase.Checked,wholeWord.Checked);
+            else report.Find(terms.Text,next,true,matchCase.Checked,wholeWord.Checked);
+            global=choices==null;active=next;byPage=choices;searched=terms.Text;searchedCase=matchCase.Checked;searchedWhole=wholeWord.Checked;edited=false;
             Display();
             if(byPage!=null)ShowSelection();
             else if(HasManual)MessageForProfile("Choix global pour cette analyse. Le tri conserve vos choix individuels.");
@@ -280,7 +280,7 @@ sealed partial class OcrWindow {
         try{
             profiles.Delete(active);
             active=null;global=true;edited=false;
-            LoadProfileNames();report.Find(searched,null,true,searchedCase);Display();
+            LoadProfileNames();report.Find(searched,null,true,searchedCase,searchedWhole);Display();
             MessageForProfile("Profil supprimé. Les propositions ont été recalculées sans profil.");
         }catch(Exception){MessageForProfile("Suppression impossible. Vérifiez que le profil est disponible et à jour.",true);}
     }

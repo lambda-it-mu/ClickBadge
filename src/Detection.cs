@@ -30,8 +30,13 @@ sealed class OcrGroup {
 
 sealed class OcrReport {
     const string Email="E-mail",Address="IPv4",Account="Identifiant",Code="Code possible",Phone="Téléphone";
-    internal const string Custom="Texte recherché",Exact="Texte (Aa)";
-    internal static bool IsLiteral(string kind){return kind==Custom||kind==Exact;}
+    internal const string Custom="Texte recherché",Exact="Texte (Aa)",Whole="Mot entier",WholeExact="Mot entier (Aa)";
+    internal static bool IsWhole(string kind){return kind==Whole||kind==WholeExact;}
+    internal static bool IsExact(string kind){return kind==Exact||kind==WholeExact;}
+    internal static string LiteralType(bool matchCase,bool wholeWord){
+        return wholeWord?(matchCase?WholeExact:Whole):(matchCase?Exact:Custom);
+    }
+    internal static bool IsLiteral(string kind){return kind==Custom||kind==Exact||IsWhole(kind);}
     readonly Size[] sizes;
     readonly List<ReadLine>[] pages;
     public List<OcrGroup> Groups {get;private set;}
@@ -77,8 +82,8 @@ sealed class OcrReport {
             ||(value.Contains("-")&&token.All(c=>Char.IsUpper(c)||Char.IsDigit(c)))
             ||(token.Length>=12&&token.All(c=>Uri.IsHexDigit(c))));
     }
-    internal static string CustomKey(string value,bool matchCase=false){
-        string kind=matchCase?Exact:Custom;
+    internal static string CustomKey(string value,bool matchCase=false,bool wholeWord=false){
+        string kind=LiteralType(matchCase,wholeWord);
         return MatchKey(kind,Canonical(kind,value));
     }
     static string Canonical(string type,string value){
@@ -88,7 +93,7 @@ sealed class OcrReport {
         }
         if(IsLiteral(type)){
             string term=Spaces.Replace(value.Trim()," ");
-            return type==Exact?term:term.ToLowerInvariant();
+            return IsExact(type)?term:term.ToLowerInvariant();
         }
         string compact=Spaces.Replace(value,"");
         if(type==Account)compact=compact.TrimStart('_');
@@ -107,15 +112,15 @@ sealed class OcrReport {
     }
     // Reuse the OCR classifier but require a match for the complete input.
     // A phrase containing an address must not be reduced to the address.
-    internal static OcrGroup Manual(string input,bool literal=false,bool matchCase=false){
+    internal static OcrGroup Manual(string input,bool literal=false,bool matchCase=false,bool wholeWord=false){
         string value=ReadLine.Normalize(input.Trim());
-        if(!literal&&!matchCase)foreach(var test in Detectors){
+        if(!literal&&!matchCase&&!wholeWord)foreach(var test in Detectors){
             var m=test.Value.Match(value);
             if(!m.Success||m.Index!=0||m.Length!=value.Length)continue;
             string normal=Canonical(test.Key,value);
             if(Valid(test.Key,normal))return new OcrGroup(test.Key,value,MatchKey(test.Key,normal));
         }
-        return new OcrGroup(matchCase?Exact:Custom,value,CustomKey(value,matchCase));
+        return new OcrGroup(LiteralType(matchCase,wholeWord),value,CustomKey(value,matchCase,wholeWord));
     }
     static string Alias(string type,int n){
         if(type==Email)return "contact."+n.ToString("D2")+"@example.org";
@@ -128,25 +133,26 @@ sealed class OcrReport {
         }
         return "Exemple "+n.ToString("D2");
     }
-    static List<KeyValuePair<string,Regex>> Patterns(string extra,OcrProfile profile,bool matchCase){
+    static List<KeyValuePair<string,Regex>> Patterns(string extra,OcrProfile profile,bool matchCase,bool wholeWord){
         var patterns=new List<KeyValuePair<string,Regex>>();
         var terms=extra.Split(';').Where(t=>!String.IsNullOrWhiteSpace(t))
-            .Select(t=>Manual(t,true,matchCase));
+            .Select(t=>Manual(t,true,matchCase,wholeWord));
         if(profile!=null)terms=terms.Concat(profile.Rules.Where(r=>r.Term.Length!=0)
-            .Select(r=>Manual(r.Term,true,r.MatchCase)));
+            .Select(r=>Manual(r.Term,true,r.MatchCase,r.WholeWord)));
         // Longer literals take priority. For identical spans, try the exact spelling first.
         foreach(var term in terms.GroupBy(t=>t.Key).Select(g=>g.First())
-                .OrderByDescending(t=>Canonical(t.Kind,t.Original).Length).ThenByDescending(t=>t.Kind==Exact)){
+                .OrderByDescending(t=>Canonical(t.Kind,t.Original).Length).ThenByDescending(t=>IsExact(t.Kind)).ThenByDescending(t=>IsWhole(t.Kind))){
             string escaped=String.Join(@"\s+",Spaces.Split(term.Original).Select(part=>Regex.Escape(part)));
-            patterns.Add(new KeyValuePair<string,Regex>(term.Kind,Pattern(escaped,term.Kind==Exact)));
+            if(IsWhole(term.Kind))escaped=@"(?<![\p{L}\p{M}\p{N}\p{Pc}])"+escaped+@"(?![\p{L}\p{M}\p{N}\p{Pc}])";
+            patterns.Add(new KeyValuePair<string,Regex>(term.Kind,Pattern(escaped,IsExact(term.Kind))));
         }
         patterns.AddRange(Detectors);
         return patterns;
     }
-    public void Find(string extra,OcrProfile profile=null,bool reset=false,bool matchCase=false){
-        FindPages(extra,Enumerable.Repeat(new PageProfile(profile,""),pages.Length).ToArray(),reset,matchCase);
+    public void Find(string extra,OcrProfile profile=null,bool reset=false,bool matchCase=false,bool wholeWord=false){
+        FindPages(extra,Enumerable.Repeat(new PageProfile(profile,""),pages.Length).ToArray(),reset,matchCase,wholeWord);
     }
-    internal void FindPages(string extra,PageProfile[] selection,bool reset=false,bool matchCase=false){
+    internal void FindPages(string extra,PageProfile[] selection,bool reset=false,bool matchCase=false,bool wholeWord=false){
         if(selection.Length!=pages.Length)throw new ArgumentException();
         var patternsByProfile=new Dictionary<string,List<KeyValuePair<string,Regex>>>();
         var found=new Dictionary<string,OcrGroup>();
@@ -157,7 +163,7 @@ sealed class OcrReport {
             string scope=profile==null?"":profile.Name;
             List<KeyValuePair<string,Regex>> patterns;
             if(!patternsByProfile.TryGetValue(scope,out patterns)){
-                patterns=Patterns(extra,profile,matchCase);
+                patterns=Patterns(extra,profile,matchCase,wholeWord);
                 patternsByProfile.Add(scope,patterns);
             }
             foreach(var line in pages[i]){

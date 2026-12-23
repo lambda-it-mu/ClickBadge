@@ -1,6 +1,6 @@
 # ClickBadge — Guide utilisateur
 
-WINDOWS 64 BITS / VERSION 1.27.0
+WINDOWS 64 BITS / VERSION 1.28.0
 
 Créez une série de captures pour illustrer une procédure. Chaque clic détecté donne une image originale et une copie avec un cercle numéroté.
 
@@ -176,6 +176,8 @@ La **Détection OCR** lit le texte de chaque capture avec le moteur Windows inst
 [![Table de contrôle OCR avec cinq valeurs fictives trouvées sur trois images de démonstration](OCR.png)](OCR.png)
 
 _Données de démonstration. Quatre valeurs sont reconnues automatiquement et le nom est ajouté à la recherche. Les valeurs lues sont cachées par défaut._
+
+Cochez **Mot entier uniquement** pour trouver `DUPONT` dans `(DUPONT)` ou `DUPONT-sud` et exclure `DUPONT2` et `DUPONT_test`. Les lettres accentuées et les chiffres font partie du mot. Le trait d’union et l’apostrophe séparent les mots. Cette option est décochée par défaut et se combine avec **Respecter la casse**. Cliquez sur **Rechercher** et contrôlez les zones détectées.
 
 Les lignes **Texte (Aa)** distinguent les majuscules des minuscules. Après un changement de casse, relancez la recherche et vérifiez les remplacements. Si l’OCR se trompe sur une majuscule, la recherche peut manquer la donnée. Les règles des profils et les catégories automatiques restent actives indépendamment de cette case.
 
@@ -403,9 +405,10 @@ Sur l’écran d’accueil, cliquez sur **Profils et règles OCR…**. Vous pouv
 
 1. Choisissez un **Profil OCR** ou cliquez sur **Nouveau profil…**. Donnez-lui un nom sans information sensible et cliquez sur **Continuer**.
 2. Cliquez sur **Ajouter…**. Dans **Source à rechercher**, saisissez la valeur complète. La saisie est masquée par défaut. Le type détecté s’affiche sous le champ.
-3. Pour limiter la règle à la graphie saisie, cochez **Respecter la casse**. Cette option active aussi **Forcer la recherche littérale**. Le profil chiffré conserve alors la source en toutes lettres.
-4. Saisissez le **Texte fictif** ou cochez **Masque noir**. Cliquez sur **Ajouter**. Répétez ces étapes pour les autres règles.
-5. Vérifiez les lignes du tableau puis cliquez sur **Enregistrer le profil**. Un nouveau profil est créé sur le disque au premier enregistrement de ses règles.
+3. Pour enregistrer une recherche sur des mots complets, cochez **Mot entier uniquement**. La colonne **Mot entier** indique le choix. À longueur et casse identiques, cette règle passe avant la recherche partielle.
+4. Pour limiter la règle à la graphie saisie, cochez **Respecter la casse**. Cette option active aussi **Forcer la recherche littérale**. Le profil chiffré conserve alors la source en toutes lettres.
+5. Saisissez le **Texte fictif** ou cochez **Masque noir**. Cliquez sur **Ajouter**. Répétez ces étapes pour les autres règles.
+6. Vérifiez les lignes du tableau puis cliquez sur **Enregistrer le profil**. Un nouveau profil est créé sur le disque au premier enregistrement de ses règles.
 
 [![Règle sensible à la casse pour remplacer Durand DUPONT par Contact 01](Regle-ajout.png)](Regle-ajout.png)
 
@@ -438,7 +441,7 @@ Pour abandonner les changements en attente, cliquez sur **Recharger** et confirm
 
 ## Partager un profil OCR avec un collègue
 
-Le partage utilise un fichier `.cgocrx` protégé par mot de passe. Il est accessible depuis l’accueil, sans ouvrir de session. Utilisez ClickBadge sur les deux postes. Les fichiers d’échange de Capture Guide 1.7 à 1.26 et de ClickBadge 1.26.0 restent compatibles. Si au moins une règle respecte la casse, tous les destinataires doivent utiliser ClickBadge 1.27.0 ou une version ultérieure. Le bouton **Partager…** de la fenêtre **Détection OCR** donne accès aux mêmes commandes.
+Le partage utilise un fichier `.cgocrx` protégé par mot de passe. Il est accessible depuis l’accueil, sans ouvrir de session. Utilisez ClickBadge sur les deux postes. Les fichiers d’échange de Capture Guide 1.7 à 1.26 et de ClickBadge 1.26.0 restent compatibles. Les règles de mot entier nécessitent ClickBadge 1.28.0 ou supérieur. Sinon, si au moins une règle respecte la casse, tous les destinataires doivent utiliser ClickBadge 1.27.0 ou une version ultérieure. Le bouton **Partager…** de la fenêtre **Détection OCR** donne accès aux mêmes commandes.
 
 ### Exporter un profil
 
@@ -714,4 +717,4 @@ _Le texte de la licence est intégré à ClickBadge._
 
 ---
 
-ClickBadge 1.27.0 · © 2026 lambda-it-mu · Windows 11 x64 avec .NET Framework 4.8 · Aucune installation ni extension requise. L’outil ne transmet pas les fichiers, n’enregistre pas les touches saisies et ne produit pas de vidéo. Le mode fenêtre utilise Windows Graphics Capture. Les captures sont enregistrées en clair.
+ClickBadge 1.28.0 · © 2026 lambda-it-mu · Windows 11 x64 avec .NET Framework 4.8 · Aucune installation ni extension requise. L’outil ne transmet pas les fichiers, n’enregistre pas les touches saisies et ne produit pas de vidéo. Le mode fenêtre utilise Windows Graphics Capture. Les captures sont enregistrées en clair.

@@ -23,8 +23,9 @@ sealed partial class OcrWindow : FluentForm {
     readonly Label note=Caption("");
     bool scanning=true;
     string searched="";
-    bool searchedCase;
-    bool SearchPending {get{return terms.Text!=searched||(!String.IsNullOrWhiteSpace(terms.Text)&&matchCase.Checked!=searchedCase);}}
+    readonly CheckBox wholeWord=new CheckBox{AutoSize=true,Anchor=AnchorStyles.Left,Text="Mot entier uniquement",Enabled=false};
+    bool searchedCase,searchedWhole;
+    bool SearchPending {get{return terms.Text!=searched||(!String.IsNullOrWhiteSpace(terms.Text)&&(matchCase.Checked!=searchedCase||wholeWord.Checked!=searchedWhole));}}
     public MaskPlan[] Result {get;private set;}
     static Label Caption(string text){
         return new Label{Text=text,UseMnemonic=false,AutoEllipsis=true,Dock=DockStyle.Fill,TextAlign=ContentAlignment.MiddleLeft,Margin=new Padding(5,0,5,0)};
@@ -63,8 +64,9 @@ sealed partial class OcrWindow : FluentForm {
         search=ActionFor("Rechercher",Blue,(s,e)=>FindTerms());search.Enabled=false;
         terms.KeyDown+=(s,e)=>{if(e.KeyCode==Keys.Enter){e.SuppressKeyPress=true;FindTerms();}};
         terms.TextChanged+=(s,e)=>UpdateActions();
+        wholeWord.CheckedChanged+=(s,e)=>UpdateActions();
         matchCase.CheckedChanged+=(s,e)=>UpdateActions();
-        page.Controls.Add(Line(terms,matchCase,search),0,5);
+        page.Controls.Add(Line(terms,matchCase,wholeWord,search),0,5);
         page.Controls.Add(Caption("Modifiez le texte fictif pour les captures de la ligne. Videz la cellule pour masquer en noir ou décochez pour ignorer."),0,6);
         grid.Dock=DockStyle.Fill;grid.BackgroundColor=Color.White;grid.BorderStyle=BorderStyle.None;
         grid.AllowUserToAddRows=grid.AllowUserToDeleteRows=grid.AllowUserToResizeRows=grid.RowHeadersVisible=false;
@@ -125,7 +127,7 @@ sealed partial class OcrWindow : FluentForm {
             cancellation.Token.ThrowIfCancellationRequested();
             await ApplyDefault();
             cancellation.Token.ThrowIfCancellationRequested();
-            scanning=false;terms.Enabled=matchCase.Enabled=search.Enabled=reveal.Enabled=true;
+            scanning=false;terms.Enabled=wholeWord.Enabled=matchCase.Enabled=search.Enabled=reveal.Enabled=true;
             Display();
             if(active!=null)ShowMatches(true);
             if(session.ChoicesUnreadable)MessageForProfile("Choix manuels illisibles. Vérifiez les profils de chaque capture avant de valider.",true);
@@ -149,7 +151,7 @@ sealed partial class OcrWindow : FluentForm {
         foreach(var group in report.Groups){
             var files=group.Hits.Select(h=>session.Rows[h.Index].Number).Distinct();
             int id=grid.Rows.Add(group.Enabled,group.Kind,"",group.Substitute,group.Hits.Count,String.Join(", ",files),"",group.Profile==null?"Sans profil":group.Profile.Name);
-            if(group.Kind==OcrReport.Exact)grid.Rows[id].Cells[1].ToolTipText="Respecter la casse";
+            if(OcrReport.IsLiteral(group.Kind))grid.Rows[id].Cells[1].ToolTipText=group.Kind;
             grid.Rows[id].Height=grid.Font.Height+16;grid.Rows[id].Tag=group;
             if(group.Choices!=null){
                 grid.Rows[id].Cells[6]=new DataGridViewButtonCell();
@@ -189,9 +191,9 @@ sealed partial class OcrWindow : FluentForm {
         if(scanning)return;
         ReadEdits();
         try{
-            if(byPage==null)report.Find(terms.Text,active,false,matchCase.Checked);
-            else report.FindPages(terms.Text,byPage,false,matchCase.Checked);
-            searched=terms.Text;searchedCase=matchCase.Checked;Display();
+            if(byPage==null)report.Find(terms.Text,active,false,matchCase.Checked,wholeWord.Checked);
+            else report.FindPages(terms.Text,byPage,false,matchCase.Checked,wholeWord.Checked);
+            searched=terms.Text;searchedCase=matchCase.Checked;searchedWhole=wholeWord.Checked;Display();
         }catch(System.Text.RegularExpressions.RegexMatchTimeoutException){
             note.Text="Recherche trop longue. Réduisez le nombre de termes.";accept.Enabled=false;ProfileActions(true);
         }

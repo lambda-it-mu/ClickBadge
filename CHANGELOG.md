@@ -1,5 +1,9 @@
 # ClickBadge — Historique des versions
 
+## 1.28.0
+
+- L’option « Mot entier uniquement » limite les recherches OCR aux mots complets. Elle peut être combinée avec « Respecter la casse ».
+
 ## 1.27.0
 
 - L’option « Respecter la casse » distingue les majuscules des minuscules dans les recherches et les règles OCR littérales. Elle est désactivée par défaut.

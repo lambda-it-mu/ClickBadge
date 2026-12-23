@@ -69,10 +69,13 @@ static class OcrTests {
                     if(screenshot!=null){
                         var literal=Field<CheckBox>(dialog,"literal");
                         option.Checked=true;
+                        var whole=Field<CheckBox>(dialog,"wholeWord");
+                        Check(!whole.Checked&&whole.Enabled,"mot entier facultatif");
+                        whole.Checked=true;
                         Check(literal.Checked,"la casse impose une recherche littérale");
                         literal.Checked=false;
-                        Check(!option.Checked,"la désactivation du mode littéral désactive la casse");
-                        option.Checked=true;
+                        Check(!option.Checked&&!whole.Checked,"la désactivation du mode littéral désactive la casse");
+                        option.Checked=true;whole.Checked=true;
                     }
                     Field<TextBox>(dialog,"replacement").Text=value;
                     if(screenshot!=null){
@@ -1142,6 +1145,9 @@ static class OcrTests {
                     Check(!Field<Button>(dialog,"accept").Enabled&&!Field<Button>(dialog,"create").Enabled,"nouvelle recherche exigée après changement de casse");
                     search.PerformClick();
                     Check(grid.Rows.Count==4,"recherche stricte sans effet sur les catégories automatiques");
+                    var whole=Field<CheckBox>(dialog,"wholeWord");
+                    Check(!whole.Checked,"recherche partielle par défaut");whole.Checked=true;
+                    Check(!Field<Button>(dialog,"accept").Enabled,"relancer après changement du mode mot entier");
                     input.Text="Durand DUPONT";search.PerformClick();
                     Field<CheckBox>(dialog,"reveal").Checked=true;
                     Check(grid.Rows.Count==5,"ajout de la recherche libre");
@@ -1149,7 +1155,7 @@ static class OcrTests {
                     await Task.Delay(320);
                     using(var image=await new Source(Target.Demo(dialog.Handle),false).Take(true,null,false))
                         image.Image.Save("ocr.png",ImageFormat.Png);
-                    option.Checked=false;search.PerformClick();
+                    option.Checked=false;whole.Checked=false;search.PerformClick();
                     grid.Rows[4].Cells[3].Value="Contact 01";
                     grid.Rows[3].Cells[3].Value="";
                     using(var enterName=new System.Windows.Forms.Timer{Interval=230}){
@@ -1725,6 +1731,33 @@ static class OcrTests {
         reloaded.Set(null,"Exemple","",true);reloaded.Save();
         Check(store.Load(first.Name).Count==1&&store.Load(first.Name).Aliases.Single()=="","réutilisation du profil vidé avec masque noir");
     }
+    static void WholeTests(){
+        var store=new ProfileStore(Path.GetFullPath("mots-"+Guid.NewGuid().ToString("N")));
+        var report=new OcrReport(1);
+        report.SetPage(0,new Size(1800,475),new System.Collections.Generic.List<ReadLine>{
+            Line("DUPONT","(Dupont)","DUPONTier","DUPONT2","ÉDUPONT","a_DUPONT","DUPONT-sud","l’DUPONT")});
+        report.Find("DUPONT",null,false,false,true);
+        Check(report.Groups.Single().Hits.Count==4,"frontières Unicode, chiffres, ponctuation, apostrophe et trait d’union");
+        report.Find("DUPONT",null,false,true,true);
+        Check(report.Groups.Single().Hits.Count==3,"mot entier sensible à la casse");
+        report.Groups.Single().Substitute="";
+        var saved=store.Save("Session",null,report.Groups);
+        Check(BitConverter.ToInt32(saved.Serialize(),0)==6&&BitConverter.ToInt32(saved.Serialize(true),0)==7,"formats mot entier");
+        var copy=store.Duplicate(store.Load("Session"),"Copie");
+        string path=Path.GetFullPath("test-"+Guid.NewGuid().ToString("N")+".cgocrx"),pwd=Guid.NewGuid().ToString("N")+"!Test";
+        ProfileExchange.Export(copy,path,pwd);
+        var imported=store.Import(path,pwd,"Import");
+        Check(imported.Rules.Single().WholeWord&&imported.Rules.Single().MatchCase,"partage et duplication des deux critères");
+        var book=new RuleBook(store,"Général",true);
+        book.Set(null,"DUPONT","Général",true);
+        book.Set(null,"DUPONT","Complet",true,false,true);
+        Check(book.BySource("Dupont").Count()==2,"recherche de variantes");
+        book.Save();
+        var merged=store.SaveMerge("Ensemble",new MergePlan(store.Load("Général"),imported,true));
+        report.Find("",merged,true);
+        Check(report.Groups.Count==3&&report.Groups.Single(g=>g.Substitute=="").Hits.Count==3&&
+            report.Groups.Single(g=>g.Substitute=="Complet").Hits.Count==1,"fusion et priorité des règles spécifiques");
+    }
     static void CaseTests(){
         string folder=Path.GetFullPath("demo-casse-"+Guid.NewGuid().ToString("N"));
         var store=new ProfileStore(folder);
@@ -1788,7 +1821,7 @@ static class OcrTests {
         Check(mixed.Groups.Count==2&&mixed.Groups.Single(g=>g.Kind==OcrReport.Exact).Hits.Count==1,"espaces OCR et détection automatique inchangée");
     }
     public static async Task ReadDemo(){
-        CaseTests();
+        WholeTests();CaseTests();
         TestAssociations();
         TestManualProfiles();
         TestRenameChoices();

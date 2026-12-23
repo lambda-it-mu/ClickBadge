@@ -27,12 +27,14 @@ sealed class RuleBook {
         var recognized=OcrReport.Manual(source);
         var matches=Draft.Matches(recognized);
         if(recognized.Kind!=OcrReport.Custom)matches=matches.Concat(Draft.Matches(OcrReport.Manual(source,true)));
-        return matches.Concat(Draft.Matches(OcrReport.Manual(source,true,true)));
+        return matches.Concat(Draft.Matches(OcrReport.Manual(source,true,true)))
+            .Concat(Draft.Matches(OcrReport.Manual(source,true,false,true)))
+            .Concat(Draft.Matches(OcrReport.Manual(source,true,true,true)));
     }
     static string Comparable(string value){
         return String.Concat(ReadLine.Normalize(value).Where(c=>!Char.IsWhiteSpace(c)));
     }
-    public ProfileRule Set(ProfileRule previous,string source,string substitute,bool literal,bool matchCase=false){
+    public ProfileRule Set(ProfileRule previous,string source,string substitute,bool literal,bool matchCase=false,bool wholeWord=false){
         if(previous!=null&&!Draft.Rules.Contains(previous))throw new ArgumentException("Sélectionnez une règle du profil.");
         string value=substitute.Trim();
         if(value.Length>512||value.Any(Char.IsControl))throw new ArgumentException("Le remplacement doit tenir sur une ligne de 512 caractères au maximum.");
@@ -42,8 +44,8 @@ sealed class RuleBook {
         }else{
             if(String.IsNullOrWhiteSpace(source)||source.Length>512||source.Contains(";")||source.Any(Char.IsControl))
                 throw new ArgumentException("Saisissez une seule source sans point-virgule, sur 512 caractères au maximum.");
-            var group=OcrReport.Manual(source,literal,matchCase);
-            if(BySource(source).Any(other=>other!=previous&&other.MatchCase==matchCase))
+            var group=OcrReport.Manual(source,literal,matchCase,wholeWord);
+            if(BySource(source).Any(other=>other!=previous&&other.MatchCase==matchCase&&other.WholeWord==wholeWord))
                 throw new ArgumentException("Une règle existe déjà pour cette source. Modifiez la règle existante.");
             string normalized=Comparable(source);
             if(String.Equals(normalized,Comparable(value),StringComparison.OrdinalIgnoreCase)||
