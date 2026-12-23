@@ -1,0 +1,7 @@
+# ClickBadge — Historique des versions
+
+## 1.26.0
+
+- ClickBadge permet de capturer une fenêtre, un onglet ou une zone de l’écran, de numéroter les clics, de trier les captures et de les recadrer.
+- Les masques, les textes fictifs et les profils OCR locaux permettent de préparer les images avant diffusion.
+- Les sessions, les réglages et les profils OCR de Capture Guide restent utilisables.

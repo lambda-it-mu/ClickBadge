@@ -1,0 +1,675 @@
+using System;
+using System.IO;
+using System.Drawing;
+using System.Drawing.Imaging;
+using System.Linq;
+using System.Windows.Forms;
+using System.Threading.Tasks;
+using System.Reflection;
+using System.Security.Cryptography;
+
+class SortTests {
+    static void Check(bool test,string name){if(!test)throw new Exception(name);Console.WriteLine("OK "+name);}
+    static string Fingerprint(string folder){
+        using(var sha=SHA256.Create()){
+            return String.Join("|",Directory.GetFiles(folder,"*",SearchOption.AllDirectories).OrderBy(n=>n)
+                .Select(p=>p.Substring(folder.Length)+Convert.ToBase64String(sha.ComputeHash(File.ReadAllBytes(p)))));
+        }
+    }
+    static void ExpectFailure(Action job,string label){
+        bool failed=false;
+        try{job();}catch(IOException){failed=true;}catch(InvalidOperationException){failed=true;}
+        Check(failed,label);
+    }
+    static string Sample(string root,bool activeCheck){
+        using(var a=new Album(root)){
+            string[] kind={"gauche","resultat","droit","manuel","repere","gauche","gauche","resultat","gauche","gauche","gauche","gauche"};
+            for(int i=0;i<kind.Length;i++){
+                using(var shot=new Shot{Image=new Bitmap(710,405,PixelFormat.Format32bppRgb)}){
+                    using(var g=Graphics.FromImage(shot.Image))
+                    using(var title=new Font("Segoe UI",32,FontStyle.Bold,GraphicsUnit.Pixel))
+                    using(var body=new Font("Segoe UI",19,FontStyle.Regular,GraphicsUnit.Pixel))
+                    using(var white=new SolidBrush(Color.White))
+                    using(var blue=new SolidBrush(Color.FromArgb(15,100,146)))
+                    using(var ink=new SolidBrush(Color.FromArgb(27,54,78))){
+                        g.Clear(Color.FromArgb(233,242,245));g.FillRectangle(white,36,26,638,350);
+                        g.DrawString("DÉMONSTRATION",body,blue,80,74);
+                        g.DrawString("Mes préférences",title,ink,80,120);
+                        g.DrawString("Langue de l’interface",body,ink,80,190);
+                        g.DrawString("Français",body,ink,460,190);
+                        g.FillRectangle(blue,80,260,163,53);g.DrawString("Enregistrer",body,white,101,271);
+                        g.DrawLine(Pens.Silver,80,239,600,239);
+                        g.FillRectangle(blue,48+i*4,344,5,5);
+                    }
+                    if(kind[i]!="resultat"&&kind[i]!="manuel")shot.Click=i==11?new Point(704,399):new Point(225,287);
+                    a.Save(shot,kind[i]);
+                }
+            }
+            if(activeCheck){
+                var open=new CaptureSession(a.Folder);
+                ExpectFailure(()=>open.Apply(open.Rows.Select(r=>true).ToArray(),true,true,null),"session active protégée");
+            }
+            return a.Folder;
+        }
+    }
+    static void Crop(string file,Rectangle rect){
+        using(var current=new Bitmap(file))
+        using(var part=current.Clone(rect,PixelFormat.Format32bppRgb))
+            part.Save(file+".crop",ImageFormat.Png);
+        File.Replace(file+".crop",file,null);
+    }
+    static void MenuTests(string root){
+        string folder;
+        using(var album=new Album(root))
+        using(var shot=new Shot{Area=new Rectangle(-500,150,500,350),Image=new Bitmap(500,350),Click=new Point(180,97)})
+        using(var menu=new Bitmap(220,260)){
+            folder=album.Folder;
+            using(var g=Graphics.FromImage(shot.Image))g.Clear(Color.White);
+            using(var g=Graphics.FromImage(menu))g.Clear(Color.DarkBlue);
+            Check(!Target.CanInclude(shot.Area,new Rectangle(5,150,220,260)),"fenêtre extérieure exclue");
+            Check(!Target.CanInclude(shot.Area,new Rectangle(-520,100,9000,9000)),"surface de menu excessive refusée");
+            Target.AddMenu(shot,new Rectangle(-600,30,220,260),menu);
+            Check(shot.Area==new Rectangle(-600,30,600,470)&&shot.Image.Size==shot.Area.Size,
+                "extension du cadre à gauche et en haut sur écran à coordonnées négatives");
+            Check(shot.Click==new Point(280,217),"repère translaté vers le nouveau cadre");
+            Check(shot.Image.GetPixel(300,10).ToArgb()==Color.FromArgb(235,238,242).ToArgb()&&
+                shot.Image.GetPixel(400,200).ToArgb()==Color.White.ToArgb()&&
+                shot.Image.GetPixel(130,150).ToArgb()==Color.DarkBlue.ToArgb(),"fond neutre, fenêtre et menu uniquement");
+            Target.AddMenu(shot,new Rectangle(-100,300,220,260),menu);
+            Check(shot.Area.Size==new Size(720,530)&&shot.Click==new Point(280,217),"extension à droite et en bas sans décaler le repère");
+            album.Save(shot,"droit");
+        }
+        var session=new CaptureSession(folder);
+        using(var image=session.Rows.Single().Clean()){
+            Check(image.Click==new Point(280,217)&&image.Image.Size==new Size(720,530),"relecture du clic et des dimensions par le tri");
+        }
+        string output=session.Apply(new[]{true},true,true,null);
+        var row=new CaptureSession(output).Rows.Single();
+        Check(row.Click==new Point(280,217)&&row.Width==720&&row.Height==530,"conservation après copie triée");
+    }
+    static async Task AreaVisual(){
+        var work=Screen.PrimaryScreen.WorkingArea;
+        int x=work.Left+work.Width/2-210,y=work.Top+work.Height/2-128;
+        using(var back=new Form{StartPosition=FormStartPosition.Manual,FormBorderStyle=FormBorderStyle.None,TopMost=true,BackColor=Color.Teal,Bounds=new Rectangle(x-80,y-50,540,370)})
+        using(var front=new Form{StartPosition=FormStartPosition.Manual,FormBorderStyle=FormBorderStyle.None,TopMost=true,BackColor=Color.Coral,Bounds=new Rectangle(x+190,y-50,360,360)}){
+            back.Show();front.Show();front.Activate();await Task.Delay(650);
+            var bounds=new Rectangle(x,y,420,256);
+            var region=new ScreenArea(bounds);
+            using(var src=new Source(region)){
+                src.Start();
+                Check(src.Active&&src.IsRegion&&!src.NeedsRestart,"zone active sans fenêtre cible");
+                Check(!src.CanMark(new Point(x+420,y))&&src.CanMark(new Point(x+419,y+255)),"limites des clics");
+                using(var shot=await src.Take(false,new Point(x+190,y+101),false)){
+                    Check(shot.Image.Size==bounds.Size&&shot.Click==new Point(190,101),"dimensions et repère relatifs");
+                    Check(shot.Image.GetPixel(40,130).ToArgb()==Color.Teal.ToArgb()&&shot.Image.GetPixel(370,130).ToArgb()==Color.Coral.ToArgb(),"deux fenêtres partiellement visibles");
+                }
+                using(var ui=new Dashboard(Target.Demo(back.Handle))){
+                    Field<Label>(ui,"folder").Text=@"C:\Captures";
+                    ui.Show();
+                    await Task.Delay(300);
+                    ui.Size=ui.MinimumSize;
+                    Field<ComboBox>(ui,"mode").SelectedIndex=2;
+                    typeof(Dashboard).GetField("areaChoice",BindingFlags.NonPublic|BindingFlags.Instance).SetValue(ui,region);
+                    await ui.Inspect();
+                    Check(Field<PictureBox>(ui,"preview").Image!=null,"aperçu de zone");
+                    await Task.Delay(400);
+                    using(var image=await new Source(Target.Demo(ui.Handle),false).Take(true,null,false))
+                        image.Image.Save("zone-ecran.png",ImageFormat.Png);
+                }
+                front.Hide();await Task.Delay(350);
+                using(var shot=await src.Take(false,null,false))
+                    Check(shot.Image.GetPixel(370,130).ToArgb()==Color.Teal.ToArgb(),"zone fixe après changement de fenêtre");
+            }
+        }
+    }
+    static void Run(){
+        string account=Path.GetFullPath("demo-account-"+Guid.NewGuid().ToString("N"));
+        string current=Path.Combine(account,"ClickBadge"),compatible=Path.Combine(account,"CaptureGuide");
+        Check(LocalPreference.ResolveFolder(account)==current,"dossier ClickBadge par défaut");
+        Directory.CreateDirectory(Path.Combine(compatible,"ProfilsOCR"));
+        File.WriteAllText(Path.Combine(compatible,"theme.txt"),"Light");
+        var before=Fingerprint(compatible);
+        Check(LocalPreference.ResolveFolder(account)==compatible,"préférences et profils existants");
+        Directory.CreateDirectory(current);
+        Check(LocalPreference.ResolveFolder(account)==current&&Fingerprint(compatible)==before,"priorité ClickBadge sans écrasement");
+        Check(AreaPicker.Between(new Point(-32,-61),new Point(-52,-42))==new Rectangle(-52,-61,21,20),"zone tracée en sens inverse sur un écran décalé");
+        Check(AreaPicker.Between(new Point(42,91),new Point(42,91)).Size==new Size(1,1),"sélection ponctuelle");
+        string root=Path.GetFullPath("demo-"+Guid.NewGuid().ToString("N"));
+        MenuTests(root);
+        var dir=Sample(root,true);
+        var all=new CaptureSession(dir);
+        File.Move(all.Rows[1].Marked,Path.Combine(root,"retire.png"));
+        Crop(all.Rows[4].Marked,new Rectangle(31,13,640,345));
+        var s=new CaptureSession(Path.Combine(dir,"Annotes"));
+        Check(!s.Rows[1].Present&&s.Rows.Count==12,"annotation manquante exclue");
+        var keep=s.Rows.Select(r=>r.Present&&r.Number!=1&&r.Number!=7).ToArray();
+        string hash=Fingerprint(dir);
+        ExpectFailure(()=>s.Apply(new bool[12],true,false,null),"sélection vide refusée");
+        ExpectFailure(()=>s.Apply(keep,true,false,(i,n)=>{if(i==2)throw new IOException();}),"interruption simulée");
+        Check(Fingerprint(dir)==hash&&Directory.GetDirectories(root,".tri_*").Length==0,"aucune écriture partielle");
+        string result=s.Apply(keep,true,true,null);
+        var c=new CaptureSession(result);
+        Check(c.Rows.Count==9&&c.Rows.Select((r,i)=>r.Number==i+1&&r.Present).All(b=>b),"paires 1 à 9");
+        Check(Fingerprint(dir)==hash,"copie sans modification de source");
+        Check(c.Rows.Select(r=>r.Time).SequenceEqual(s.Rows.Where((r,i)=>keep[i]).Select(r=>r.Time)),"horodatages préservés");
+        Check(c.Rows[2].Width==640&&c.Rows[2].Height==345&&c.Rows[2].Click.Value==new Point(194,274),"recadrage et coordonnées");
+        foreach(var row in c.Rows)using(var image=row.Clean())Check(image.Image.Width==row.Width,"repère exact "+row.Number);
+        Check(!File.ReadAllBytes(c.Rows[1].Marked).SequenceEqual(File.ReadAllBytes(c.Rows[1].Raw)),"badge sans clic");
+        TestFrames(s,keep,hash);
+        TestMasks(s,keep,hash);
+        TestReplacements(s,keep,hash);
+        string output=s.Apply(keep,true,false,null);
+        Check(output==dir&&Fingerprint(dir)==Fingerprint(result)&&Fingerprint(s.Backup)==hash,"remplacement et sauvegarde intégrale");
+        var second=new CaptureSession(output);
+        second.Apply(second.Rows.Select(r=>true).ToArray(),false,false,null);
+        var third=new CaptureSession(output);
+        Check(File.ReadAllBytes(third.Rows[1].Marked).SequenceEqual(File.ReadAllBytes(third.Rows[1].Raw)),"badge facultatif et second passage");
+        using(var im=new Bitmap(third.Rows[0].Marked)){
+            im.SetPixel(50,50,Color.Magenta);im.Save(third.Rows[0].Marked+".tmp",ImageFormat.Png);
+        }
+        File.Replace(third.Rows[0].Marked+".tmp",third.Rows[0].Marked,null);
+        var yes=third.Rows.Select(r=>true).ToArray();
+        ExpectFailure(()=>third.Apply(yes,true,false,null),"source modifiée pendant le tri");
+        var mod=new CaptureSession(output);
+        hash=Fingerprint(output);
+        ExpectFailure(()=>mod.Apply(yes,true,false,null),"retouche arbitraire préservée");
+        Check(hash==Fingerprint(output),"pas de réintroduction d’une zone masquée");
+        File.WriteAllText(Path.Combine(output,"notes.txt"),"Test");
+        var extra=new CaptureSession(output);
+        ExpectFailure(()=>extra.Apply(yes,true,false,null),"fichier annexe protégé");
+        ExpectFailure(()=>LocalSession.DirectoryPath(@"\\example.invalid\capturedemo"),"dossier de session réseau écarté avant accès");
+        var raw=third.Rows[0].Raw;
+        byte[] original=File.ReadAllBytes(raw);
+        File.WriteAllBytes(raw,original.Take(16).ToArray());
+        ExpectFailure(()=>third.Rows[0].ReadImage(true),"PNG incomplet refusé avant décodage");
+        original[19]^=1;File.WriteAllBytes(raw,original);
+        ExpectFailure(()=>third.Rows[0].ReadImage(true),"taille PNG différente du CSV refusée");
+        var csv=Path.Combine(output,"Etapes.csv");
+        using(var file=File.OpenWrite(csv))file.SetLength(16L*1024*1024+1);
+        ExpectFailure(()=>new CaptureSession(output),"taille maximale du CSV contrôlée");
+        Console.WriteLine("Tests terminés.");
+    }
+    static void TestFrames(CaptureSession session,bool[] keep,string hash){
+        var plan=new CropPlan(new Size(710,405),new Rectangle(40,25,630,340),false);
+        var adapted=new CropPlan(plan.Reference,plan.Frame,true);
+        Check(plan.Region(new Size(640,345))==new Rectangle(40,25,560,280),"marges identiques sur dimensions différentes");
+        Check(adapted.Region(new Size(1420,810))==new Rectangle(80,50,1260,680),"adaptation proportionnelle");
+        var plans=Enumerable.Repeat(plan,keep.Length).ToArray();
+        ExpectBadFrame(()=>plan.Validate(new Rectangle(0,0,710,405),new Point(670,287)),"bord droit exclu");
+        ExpectBadFrame(()=>plan.Validate(new Rectangle(0,0,710,405),new Point(225,365)),"bord bas exclu");
+        ExpectBadFrame(()=>plan.Region(new Size(132,80)),"petite image avec marges excessives");
+        plan.Validate(new Rectangle(0,0,710,405),new Point(40,25));
+        ExpectFailure(()=>session.Apply(keep,true,false,null,plans),"recadrage excluant un clic");
+        Check(Fingerprint(session.Folder)==hash,"session intacte après cadre impossible");
+        plans[11]=new CropPlan(plan.Reference,new Rectangle(40,25,670,380),false);
+        var result=new CaptureSession(session.Apply(keep,true,true,null,plans));
+        Check(result.Rows.Count==9&&result.Rows[0].Click.Value==new Point(185,262),"position du repère après décalage");
+        Check(result.Rows[2].Click.Value==new Point(154,249)&&result.Rows[2].Width==560&&result.Rows[2].Height==280,"recadrage cumulé avec un recadrage antérieur");
+        Check(result.Rows[1].Click==null&&result.Rows[1].Width==630&&result.Rows[1].Height==340,"capture manuelle sans faux clic");
+        Check(result.Rows[8].Click.Value==new Point(664,374),"cadre individuel en remplacement du cadre commun");
+        foreach(var row in result.Rows)using(var sample=row.Clean())Check(sample.Image.Size==new Size(row.Width,row.Height),"PNG et CSV recadrés "+row.Number);
+        using(var orig=new Bitmap(session.Rows[2].Raw))
+        using(var part=new Bitmap(result.Rows[0].Raw)){
+            bool identical=true;
+            for(int y=0;y<part.Height;y++)for(int x=0;x<part.Width;x++)
+                if(part.GetPixel(x,y)!=orig.GetPixel(x+40,y+25))identical=false;
+            Check(identical,"pixels préservés sans étirement");
+        }
+        var alone=new CropPlan[keep.Length];alone[2]=plan;
+        var single=new CaptureSession(session.Apply(keep,false,true,null,alone));
+        Check(single.Rows[0].Width==630&&single.Rows[1].Width==710,"recadrage individuel uniquement");
+        Check(Fingerprint(session.Folder)==hash,"copie recadrée sans modification de source");
+    }
+    static void TestMasks(CaptureSession session,bool[] keep,string hash){
+        var size=new Size(710,405);
+        var zones=new[]{new Rectangle(71,110,300,63),new Rectangle(455,188,100,35),
+            new Rectangle(200,265,50,45),new Rectangle(0,0,50,50),new Rectangle(708,403,2,2)};
+        var mask=new MaskPlan(size,zones);
+        Check(mask.Map(size).SequenceEqual(zones),"zones identiques à taille constante");
+        var scaled=mask.Map(new Size(640,345)).ToArray();
+        Check(scaled[0]==Rectangle.FromLTRB(64,93,335,148)&&scaled[4].Right==640&&scaled[4].Bottom==345,"arrondi vers l’extérieur et bord inférieur droit");
+        var plans=Enumerable.Repeat(mask,keep.Length).ToArray();
+        var crops=new CropPlan[keep.Length];
+        crops[4]=new CropPlan(size,new Rectangle(40,25,630,340),false);
+        var result=new CaptureSession(session.Apply(keep,true,true,null,crops,plans));
+        int black=Color.Black.ToArgb();
+        foreach(var row in result.Rows){
+            using(var raw=new Bitmap(row.Raw))
+            using(var marked=new Bitmap(row.Marked))
+            using(var clean=row.Clean()){
+                int x=row.Number==3?24:71,y=row.Number==3?68:110;
+                Check(raw.GetPixel(x,y).ToArgb()==black&&marked.GetPixel(x,y).ToArgb()==black&&
+                    raw.GetPixel(x-1,y).ToArgb()!=black&&marked.GetPixel(x-1,y).ToArgb()!=black,
+                    "masque opaque et limite exacte dans les deux PNG "+row.Number);
+                if(row.Number==3){
+                    Check(raw.GetPixel(0,0).ToArgb()==black&&raw.GetPixel(6,0).ToArgb()!=black&&
+                        marked.GetPixel(371,136).ToArgb()==black,"intersection avec deux recadrages et adaptation de la seconde zone");
+                }else{
+                    Check(raw.GetPixel(709,404).ToArgb()==black&&marked.GetPixel(503,195).ToArgb()==black,"zones multiples et dernier pixel "+row.Number);
+                }
+            }
+        }
+        using(var raw=new Bitmap(result.Rows[0].Raw))
+        using(var original=new Bitmap(session.Rows[2].Raw)){
+            bool exact=true;
+            for(int y=0;y<size.Height;y++)for(int x=0;x<size.Width;x++){
+                bool hidden=false;
+                foreach(var box in zones)if(box.Contains(x,y)){hidden=true;break;}
+                if(raw.GetPixel(x,y).ToArgb()!=(hidden?black:original.GetPixel(x,y).ToArgb()))exact=false;
+            }
+            Check(exact&&result.Rows[0].Click.Value==new Point(225,287),"tous les pixels vérifiés, y compris sous le clic");
+        }
+        var individual=new MaskPlan[keep.Length];individual[3]=mask;
+        var single=new CaptureSession(session.Apply(keep,false,true,null,null,individual));
+        using(var first=new Bitmap(single.Rows[0].Raw))
+        using(var manual=new Bitmap(single.Rows[1].Marked))
+            Check(first.GetPixel(71,110).ToArgb()!=black&&manual.GetPixel(71,110).ToArgb()==black&&
+                File.ReadAllBytes(single.Rows[1].Raw).SequenceEqual(File.ReadAllBytes(single.Rows[1].Marked)),"capture manuelle seule, sans badge");
+        var again=new CaptureSession(result.Apply(result.Rows.Select(r=>r.Number>1).ToArray(),true,false,null));
+        using(var shot=again.Rows[0].Clean())Check(shot.Image.GetPixel(71,110).ToArgb()==black,"masquage conservé après nouveau tri");
+        Check(Fingerprint(session.Folder)==hash,"session de départ intacte après masquage");
+    }
+    static bool SameRegion(Bitmap a,Bitmap b,Rectangle bounds){
+        for(int x=bounds.Left;x<bounds.Right;x++)for(int y=bounds.Top;y<bounds.Bottom;y++)
+            if(a.GetPixel(x,y).ToArgb()!=b.GetPixel(x,y).ToArgb())return false;
+        return true;
+    }
+    static bool HasGlyphs(Bitmap image,Rectangle rect){
+        int bg=image.GetPixel(rect.Left,rect.Top).ToArgb();
+        int ink=0;
+        for(int x=rect.Left;x<rect.Right;x++)for(int y=rect.Top;y<rect.Bottom;y++)
+            if(image.GetPixel(x,y).ToArgb()!=bg)ink++;
+        return ink>12;
+    }
+    static void TestReplacements(CaptureSession session,bool[] keep,string hash){
+        var size=new Size(710,405);
+        var first=new Rectangle(71,110,310,63);
+        var second=new Rectangle(455,188,115,35);
+        var mask=new Rectangle(50,280,50,45);
+        var sample=new[]{new MaskZone(first,"durand.dupont@example.org"),new MaskZone(second,"192.0.2.42",ZoneStyle.Dark),new MaskZone(mask)};
+        var plan=new MaskPlan(size,sample);
+        var mapped=plan.MapZones(new Size(1420,810)).ToArray();
+        Check(mapped[1].Bounds==new Rectangle(910,376,230,70)&&mapped[1].Value==sample[1].Value&&
+            mapped[1].Style==ZoneStyle.Dark&&plan.TextCount==2,"proportion, texte et fond de chaque zone");
+        var whole=new Rectangle(Point.Empty,size);
+        using(var a=new Bitmap(size.Width,size.Height))
+        using(var b=new Bitmap(size.Width,size.Height)){
+            using(var g=Graphics.FromImage(a))g.Clear(Color.Red);
+            using(var g=Graphics.FromImage(b))g.Clear(Color.Lime);
+            using(var x=plan.Render(a,whole,whole))
+            using(var y=plan.Render(b,whole,whole)){
+                Check(sample.All(z=>SameRegion(x,y,z.Bounds)),"rendu indépendant des données sous les trois zones");
+                Check(HasGlyphs(x,first)&&HasGlyphs(x,second)&&x.GetPixel(71,110).ToArgb()==Color.White.ToArgb()&&
+                    x.GetPixel(455,188).ToArgb()==Color.FromArgb(29,42,58).ToArgb(),"textes lisibles sur fond blanc et fond sombre");
+                Check(x.GetPixel(70,110).ToArgb()==Color.Red.ToArgb()&&x.GetPixel(381,162).ToArgb()==Color.Red.ToArgb()&&
+                    x.GetPixel(50,280).ToArgb()==Color.Black.ToArgb(),"limites et coexistence avec un masque noir");
+            }
+            var small=new Rectangle(160,115,350,195);
+            using(var x=plan.Render(a,whole,small))
+            using(var y=plan.Render(b,whole,small))
+                Check(SameRegion(x,y,new Rectangle(0,0,221,58))&&SameRegion(x,y,new Rectangle(295,73,55,35)),
+                    "zones partiellement recadrées sans donnée résiduelle");
+        }
+        var plans=Enumerable.Repeat(plan,keep.Length).ToArray();
+        var crops=new CropPlan[keep.Length];
+        crops[2]=new CropPlan(size,new Rectangle(40,25,630,340),false);
+        var result=new CaptureSession(session.Apply(keep,true,true,null,crops,plans));
+        foreach(var row in result.Rows){
+            using(var clean=row.Clean())
+            using(var marked=new Bitmap(row.Marked)){
+                var boxes=plan.Map(row.Number==3?new Size(640,345):size).ToArray();
+                if(row.Number==1)for(int i=0;i<boxes.Length;i++)boxes[i].Offset(-40,-25);
+                Check(HasGlyphs(clean.Image,boxes[0])&&HasGlyphs(clean.Image,boxes[1])&&
+                    boxes.All(box=>SameRegion(clean.Image,marked,box))&&
+                    clean.Image.GetPixel(boxes[2].X,boxes[2].Y).ToArgb()==Color.Black.ToArgb(),
+                    "textes et masque dans les deux PNG "+row.Number);
+            }
+        }
+        Check(!File.ReadAllText(Path.Combine(result.Folder,"Etapes.csv")).Contains("example.org")&&
+            Fingerprint(session.Folder)==hash,"CSV sans texte fictif et session initiale intacte");
+        var again=new CaptureSession(result.Apply(result.Rows.Select(r=>r.Number>1).ToArray(),false,true,null));
+        using(var source=new Bitmap(result.Rows[1].Raw))
+        using(var shot=again.Rows[0].Clean())
+            Check(SameRegion(source,shot.Image,whole),"remplacements conservés après renumérotation");
+    }
+    static void ExpectBadFrame(Action job,string label){
+        bool failed=false;try{job();}catch(InvalidDataException){failed=true;}Check(failed,label);
+    }
+    static void Mouse(ImageCanvas canvas,string method,Point where,MouseButtons button=MouseButtons.Left){
+        canvas.GetType().GetMethod(method,BindingFlags.NonPublic|BindingFlags.Instance).Invoke(canvas,
+            new object[]{new MouseEventArgs(button,1,where.X,where.Y,0)});
+    }
+    static void DrawZones(MaskCanvas canvas){
+        var v=canvas.View;
+        Func<int,int,Point> at=(x,y)=>Point.Round(new PointF(v.Left+x*v.Width/710,v.Top+y*v.Height/405));
+        Action<Point,Point> drag=(a,b)=>{Mouse(canvas,"OnMouseDown",a);Mouse(canvas,"OnMouseMove",b);Mouse(canvas,"OnMouseUp",b);};
+        drag(at(350,168),at(77,118));
+        drag(at(458,188),at(548,220));
+        Check(canvas.Count==2&&canvas.Plan().Map(new Size(710,405)).First().Contains(82,121),"tracé inverse et seconde zone");
+        Mouse(canvas,"OnMouseDown",at(85,123),MouseButtons.Right);
+        Check(canvas.Count==1,"retrait au clic droit");canvas.Undo();
+        canvas.ClearZones();Check(canvas.Count==0,"effacement de toutes les zones");canvas.Undo();
+        drag(at(689,383),at(810,501));
+        var box=canvas.Plan().Map(new Size(710,405)).Last();
+        Check(box.Right==710&&box.Bottom==405,"sélection bornée aux pixels de la capture");
+        canvas.Undo();Check(canvas.Count==2,"annulation et restauration des zones");
+    }
+    static T Field<T>(object instance,string name){
+        return (T)instance.GetType().GetField(name,BindingFlags.NonPublic|BindingFlags.Instance).GetValue(instance);
+    }
+    static async Task ReplaceDemo(SortWindow window,bool batch){
+        using(var timer=new System.Windows.Forms.Timer{Interval=200}){
+            Exception error=null;
+            timer.Tick+=async(sender,e)=>{
+                var dialog=Application.OpenForms.OfType<MaskWindow>().FirstOrDefault();
+                if(dialog==null)return;
+                timer.Stop();
+                try{
+                    var canvas=Field<MaskCanvas>(dialog,"canvas");
+                    var value=Field<TextBox>(dialog,"replacement");
+                    var style=Field<ComboBox>(dialog,"palette");
+                    var zone=Field<ComboBox>(dialog,"selector");
+                    if(batch){
+                        DrawZones(canvas);
+                        Check(zone.SelectedIndex==1&&value.Enabled,"nouvelle zone active");
+                        value.Text="Anglais";style.SelectedIndex=1;
+                        var v=canvas.View;
+                        var p=Point.Round(new PointF(v.Left+v.Width*.2f,v.Top+v.Height*.36f));
+                        Mouse(canvas,"OnMouseDown",p);Mouse(canvas,"OnMouseUp",p);
+                        Check(zone.SelectedIndex==0&&value.Text==""&&style.SelectedIndex==0,"sélection par clic et paramètres individuels");
+                        value.Text="Profil de Durand DUPONT";
+                        zone.SelectedIndex=1;
+                        Check(value.Text=="Anglais"&&style.SelectedIndex==1,"retour à la seconde zone");
+                        value.Text="Changement";canvas.Undo();
+                        Check(value.Text=="Anglais","annulation du texte");
+                        zone.SelectedIndex=0;
+                        await Task.Delay(280);
+                        using(var image=await new Source(Target.Demo(dialog.Handle),false).Take(true,null,false))
+                            image.Image.Save("remplacement.png",ImageFormat.Png);
+                    }else{
+                        Check(value.Text=="Profil de Durand DUPONT","réouverture du texte commun");
+                        value.Text="Profil de Durand DUPONT (test)";
+                    }
+                    Field<Button>(dialog,batch?"all":"single").PerformClick();
+                }catch(Exception ex){error=ex;dialog.Close();}
+            };
+            timer.Start();
+            await (Task)typeof(SortWindow).GetMethod("EditMasks",BindingFlags.NonPublic|BindingFlags.Instance).Invoke(window,null);
+            if(error!=null)throw error;
+            await Task.Delay(550);
+        }
+    }
+    static async Task Visual(Form parent){
+        var folder=Sample(Path.GetFullPath("demo-ui-"+Guid.NewGuid().ToString("N")),false);
+        using(var window=new SortWindow()){
+            if(!window.LoadSession(folder,parent))throw new Exception("Échec du chargement");
+            ((Label)typeof(SortWindow).GetField("location",BindingFlags.NonPublic|BindingFlags.Instance).GetValue(window)).Text=@"C:\Captures\Session_Demonstration";
+            window.Show();await Task.Delay(150);window.Hide();window.Show();
+            var grid=(DataGridView)typeof(SortWindow).GetField("grid",BindingFlags.NonPublic|BindingFlags.Instance).GetValue(window);
+            var results=(Button)typeof(SortWindow).GetField("results",BindingFlags.NonPublic|BindingFlags.Instance).GetValue(window);
+            for(int i=0;i<80&&(!results.CanSelect||Field<PictureBox>(window,"picture").Image==null);i++)
+                await Task.Delay(50);
+            if(!results.CanSelect)throw new Exception("Bouton de tri indisponible");
+            results.PerformClick();
+            Check(window.Count==10,"retirer deux résultats");
+            grid.Rows[3].Cells[0].Value=false;
+            grid.CurrentCell=grid.Rows[4].Cells[0];
+            Check(window.Count==9&&grid.Rows[4].Cells[2].Value.ToString()=="0003","mise à jour de la grille");
+            await Task.Delay(750);
+            var info=(Label)typeof(SortWindow).GetField("info",BindingFlags.NonPublic|BindingFlags.Instance).GetValue(window);
+            Check(info.Text.Contains("0003_repere.png"),"aperçu correspondant à la sélection");
+            using(var image=await new Source(Target.Demo(window.Handle),false).Take(true,null,false))image.Image.Save("tri.png",ImageFormat.Png);
+            var box=(CheckBox)typeof(SortWindow).GetField("badges",BindingFlags.NonPublic|BindingFlags.Instance).GetValue(window);
+            Check(box.Checked&&box.Width>=box.GetPreferredSize(Size.Empty).Width&&box.Height>=box.Font.Height,"option de numérotation visible à l’échelle de la fenêtre");
+            box.Checked=false;await Task.Delay(180);box.Checked=true;await Task.Delay(220);
+            Check(box.Checked,"réactivation de la numérotation");
+            var session=new CaptureSession(folder);
+            CropPlan plan=null;
+            using(var shot=session.Rows[4].Clean())
+            using(var frame=new CropWindow(shot,null,session.Rows[4].Name)){
+                frame.Show(window);await Task.Delay(250);
+                var canvas=(CropCanvas)typeof(CropWindow).GetField("canvas",BindingFlags.NonPublic|BindingFlags.Instance).GetValue(frame);
+                var view=canvas.View;
+                var a=Point.Round(new PointF(view.X+view.Width*0.09f,view.Y+view.Height*0.14f));
+                var b=Point.Round(new PointF(view.X+view.Width*0.87f,view.Y+view.Height*0.81f));
+                Mouse(canvas,"OnMouseDown",b);Mouse(canvas,"OnMouseMove",a);Mouse(canvas,"OnMouseUp",a);
+                Check(Math.Abs(canvas.Frame.X-64)<=1&&Math.Abs(canvas.Frame.Top-57)<=1&&Math.Abs(canvas.Frame.Width-554)<=2,"sélection inverse et mise à l’échelle");
+                var all=(Button)typeof(CropWindow).GetField("all",BindingFlags.NonPublic|BindingFlags.Instance).GetValue(frame);
+                canvas.SelectFrame(new Rectangle(300,10,360,360));
+                Check(!all.Enabled,"cadre sans le clic détecté");
+                canvas.SelectFrame(new Rectangle(45,34,620,333));await Task.Delay(250);
+                using(var image=await new Source(Target.Demo(frame.Handle),false).Take(true,null,false))image.Image.Save("recadrage.png",ImageFormat.Png);
+                all.PerformClick();
+                Check(frame.ForAll&&frame.Result.Frame==canvas.Frame,"application du cadre à la session");
+                plan=frame.Result;
+            }
+            await window.SetCrop(4,plan,true);
+            Action update=()=>typeof(SortWindow).GetMethod("Renumber",BindingFlags.NonPublic|BindingFlags.Instance).Invoke(window,null);
+            update();
+            var apply=(Button)typeof(SortWindow).GetField("apply",BindingFlags.NonPublic|BindingFlags.Instance).GetValue(window);
+            Check(!apply.Enabled&&grid.CurrentRow.Index==11&&grid.Rows[11].Cells[2].Value.ToString()=="!","conflit de recadrage sélectionné et validation bloquée");
+            await window.SetCrop(11,null,false);update();
+            grid.CurrentCell=grid.Rows[4].Cells[0];await Task.Delay(500);
+            Check(apply.Enabled&&info.Text.Contains("620 × 333"),"exception individuelle et aperçu du résultat");
+            using(var image=await new Source(Target.Demo(window.Handle),false).Take(true,null,false))image.Image.Save("apercu-recadrage.png",ImageFormat.Png);
+            var clear=(Button)typeof(SortWindow).GetField("clearCrops",BindingFlags.NonPublic|BindingFlags.Instance).GetValue(window);
+            clear.PerformClick();
+            await Task.Delay(350);
+            Check(info.Text.Contains("710 × 405")&&!clear.Enabled,"annulation des cadres sans perte du tri");
+            // Exercise the real modal path and the numeric margin editor on the demo only.
+            using(var timer=new System.Windows.Forms.Timer{Interval=120}){
+                timer.Tick+=(sender,e)=>{
+                    var dialog=Application.OpenForms.OfType<CropWindow>().FirstOrDefault();
+                    if(dialog==null)return;
+                    timer.Stop();
+                    var fields=(NumericUpDown[])typeof(CropWindow).GetField("fields",BindingFlags.NonPublic|BindingFlags.Instance).GetValue(dialog);
+                    fields[0].Value=20;fields[1].Value=15;
+                    var button=(Button)typeof(CropWindow).GetField("all",BindingFlags.NonPublic|BindingFlags.Instance).GetValue(dialog);
+                    button.PerformClick();
+                };
+                timer.Start();
+                await (Task)typeof(SortWindow).GetMethod("EditCrop",BindingFlags.NonPublic|BindingFlags.Instance).Invoke(window,null);
+                await Task.Delay(500);
+                Check(apply.Enabled&&clear.Enabled&&info.Text.Contains("690 × 390"),"édition des marges et application depuis la fenêtre de tri");
+                var views=(CropPlan[])typeof(SortWindow).GetField("crops",BindingFlags.NonPublic|BindingFlags.Instance).GetValue(window);
+                var exported=new CaptureSession(session.Apply(session.Rows.Select(r=>true).ToArray(),true,true,null,views));
+                Check(exported.Rows.All(r=>r.Width==690&&r.Height==390),"marges appliquées à la totalité de la session");
+                Check(exported.Rows[11].Click.Value==new Point(684,384),"dernier clic conservé en bordure");
+            }
+            using(var timer=new System.Windows.Forms.Timer{Interval=220}){
+                Exception error=null;
+                timer.Tick+=async(sender,e)=>{
+                    var dialog=Application.OpenForms.OfType<MaskWindow>().FirstOrDefault();
+                    if(dialog==null)return;
+                    timer.Stop();
+                    try{
+                        var canvas=(MaskCanvas)typeof(MaskWindow).GetField("canvas",BindingFlags.NonPublic|BindingFlags.Instance).GetValue(dialog);
+                        DrawZones(canvas);await Task.Delay(260);
+                        using(var image=await new Source(Target.Demo(dialog.Handle),false).Take(true,null,false))image.Image.Save("masquage.png",ImageFormat.Png);
+                        var button=(Button)typeof(MaskWindow).GetField("all",BindingFlags.NonPublic|BindingFlags.Instance).GetValue(dialog);
+                        button.PerformClick();
+                    }catch(Exception ex){error=ex;dialog.Close();}
+                };
+                timer.Start();
+                await (Task)typeof(SortWindow).GetMethod("EditMasks",BindingFlags.NonPublic|BindingFlags.Instance).Invoke(window,null);
+                if(error!=null)throw error;
+                await Task.Delay(500);
+                var masks=(MaskPlan[])typeof(SortWindow).GetField("masks",BindingFlags.NonPublic|BindingFlags.Instance).GetValue(window);
+                Check(masks.All(m=>m!=null&&m.Count==2)&&info.Text.Contains("2 zones"),"masquage sur toutes les lignes, y compris décochées");
+                var preview=(PictureBox)typeof(SortWindow).GetField("picture",BindingFlags.NonPublic|BindingFlags.Instance).GetValue(window);
+                Check(((Bitmap)preview.Image).GetPixel(80,115).ToArgb()==Color.Black.ToArgb(),"aperçu masqué après recadrage");
+                using(var image=await new Source(Target.Demo(window.Handle),false).Take(true,null,false))image.Image.Save("apercu-masquage.png",ImageFormat.Png);
+                clear.PerformClick();await Task.Delay(450);
+                Check(((Bitmap)preview.Image).GetPixel(100,130).ToArgb()==Color.Black.ToArgb(),"masque ancré après annulation du recadrage");
+                using(var adjust=new System.Windows.Forms.Timer{Interval=150}){
+                    adjust.Tick+=(sender,e)=>{
+                        var dialog=Application.OpenForms.OfType<MaskWindow>().FirstOrDefault();
+                        if(dialog==null)return;
+                        adjust.Stop();
+                        var canvas=(MaskCanvas)typeof(MaskWindow).GetField("canvas",BindingFlags.NonPublic|BindingFlags.Instance).GetValue(dialog);
+                        canvas.ClearZones();
+                        var single=(Button)typeof(MaskWindow).GetField("single",BindingFlags.NonPublic|BindingFlags.Instance).GetValue(dialog);
+                        single.PerformClick();
+                    };
+                    adjust.Start();
+                    await (Task)typeof(SortWindow).GetMethod("EditMasks",BindingFlags.NonPublic|BindingFlags.Instance).Invoke(window,null);
+                    Check(masks[4]==null&&masks.Count(m=>m!=null)==11,"correction individuelle après masquage de toute la session");
+                }
+                Array.Clear(masks,0,masks.Length);
+                await ReplaceDemo(window,true);
+                Check(masks.All(m=>m!=null&&m.TextCount==2)&&info.Text.Contains("2 textes"),"deux textes sur la session entière");
+                Check(HasGlyphs((Bitmap)preview.Image,new Rectangle(77,118,273,50)),"aperçu des remplacements");
+                using(var image=await new Source(Target.Demo(window.Handle),false).Take(true,null,false))
+                    image.Image.Save("apercu-remplacement.png",ImageFormat.Png);
+                await ReplaceDemo(window,false);
+                Check(masks.Select((m,i)=>m.MapZones(new Size(710,405)).First().Value==(i==4?"Profil de Durand DUPONT (test)":"Profil de Durand DUPONT")).All(x=>x),
+                    "seule la capture sélectionnée change de texte");
+                Array.Clear(masks,0,masks.Length);
+            }
+            window.Close();
+        }
+    }
+    static void CheckPlacement(){
+        var key=SourceLink.Token("secondaire");
+        var area=new Rectangle(-1920,-1080,1920,1040);
+        var original=new Rectangle(-1770,-950,900,610);
+        var layout=new WindowMemory(key,area,original,96,true);
+        Check(layout.Save(),"enregistrement de la géométrie locale");
+        var loaded=WindowMemory.Load();
+        Check(loaded.Monitor==key&&loaded.Maximized&&loaded.Fit(area,96,Size.Empty,true)==original,
+            "restauration exacte à coordonnées négatives et état maximisé");
+        Check(loaded.Fit(new Rectangle(2000,80,1920,1040),96,Size.Empty,true)==new Rectangle(2150,210,900,610),
+            "écran réorganisé et déplacement de la barre des tâches");
+        Check(loaded.Fit(new Rectangle(0,0,3840,2080),192,Size.Empty,true)==new Rectangle(300,260,1800,1220),
+            "passage de 100 à 200 pour cent en gardant la position relative");
+        Check(loaded.Fit(new Rectangle(0,0,1600,900),96,Size.Empty,false)==new Rectangle(350,145,900,610),
+            "centrage sur un autre écran en cas de déconnexion");
+        Check(loaded.TargetScreen().Primary,"écran principal pour une identité introuvable");
+        var small=new Rectangle(-500,200,500,400);
+        Check(loaded.Fit(small,192,new Size(1240,990),false)==small,"bureau plus petit que la taille minimale");
+        var edge=new WindowMemory(key,area,new Rectangle(-2000,-140,300,200),96,false);
+        Check(edge.Fit(area,96,new Size(640,525),true)==new Rectangle(-1920,-565,640,525),
+            "fenêtre partiellement hors écran et taille minimale");
+        var content=LocalPreference.Read(WindowMemory.FileName,192);
+        foreach(var value in new[]{"",new string('x',200),"1|invalide",content.Replace("|96|","|99999999999|"),
+            content.Replace("|900|","|-900|"),content.Replace("|610|1","|610|2")}){
+            Check(LocalPreference.Write(WindowMemory.FileName,value)&&WindowMemory.Load()==null,"préférence invalide ignorée");
+        }
+        LocalPreference.Write(WindowMemory.FileName,"");
+    }
+    static void LogWindow(Form form,string phase){
+        using(var g=form.CreateGraphics())
+            Console.WriteLine("{0} {1} {2} {3} normal={4} min={5} dpi={6} graphics={7}",phase,
+                Screen.FromControl(form).DeviceName,form.WindowState,form.Bounds,form.RestoreBounds,form.MinimumSize,
+                WindowMemory.Dpi(form),g.DpiX);
+    }
+    static async Task PlacementVisual(Form host){
+        CheckPlacement();
+        var target=Target.Demo(host.Handle);
+        foreach(var screen in Screen.AllScreens.OrderBy(x=>x.Primary)){
+            var area=screen.WorkingArea;
+            Console.WriteLine("Écran "+screen.DeviceName+" "+area);
+            Rectangle normal;
+            using(var ui=new Dashboard(target,true)){
+                ui.Show(host);
+                await Task.Delay(150);
+                LogWindow(ui,"départ");
+                ui.Bounds=new Rectangle(area.Left+48,area.Top+74,Math.Min(screen.Primary?1698:854,area.Width-80),Math.Min(screen.Primary?1180:600,area.Height-90));
+                await Task.Delay(250);
+                ui.Size=new Size(Math.Min(screen.Primary?1698:854,area.Width-80),Math.Min(screen.Primary?1180:600,area.Height-90));
+                await Task.Delay(200);
+                LogWindow(ui,"déplacée");
+                normal=ui.Bounds;
+                Check(Screen.FromControl(ui).DeviceName==screen.DeviceName,"déplacement sur le moniteur choisi");
+                ui.Close();
+            }
+            using(var ui=new Dashboard(target,true)){
+                ui.Show(host);await Task.Delay(300);LogWindow(ui,"rouverte");
+                using(var image=await new Source(Target.Demo(ui.Handle),false).Take(true,null,false))
+                    image.Image.Save(screen.Primary?"principal.png":"secondaire.png",ImageFormat.Png);
+                Check(ui.Bounds==normal&&ui.WindowState==FormWindowState.Normal,"taille et position exactes au redémarrage");
+                var panel=(TableLayoutPanel)typeof(Dashboard).GetField("recording",BindingFlags.Instance|BindingFlags.NonPublic).GetValue(ui);
+                Check(panel.Controls.Cast<Control>().All(c=>panel.ClientRectangle.Contains(c.Bounds)&&c.Height>10),
+                    "options visibles à la mise à l’échelle de l’écran");
+                ui.WindowState=FormWindowState.Minimized;await Task.Delay(180);LogWindow(ui,"réduite");
+                ui.Close();
+            }
+            using(var ui=new Dashboard(target,true)){
+                ui.Show(host);await Task.Delay(250);LogWindow(ui,"après réduction");
+                Check(ui.Bounds==normal&&ui.WindowState==FormWindowState.Normal,"réouverture visible après réduction");
+                ui.WindowState=FormWindowState.Maximized;await Task.Delay(250);LogWindow(ui,"maximisée");
+                ui.Close();
+            }
+            using(var ui=new Dashboard(target,true)){
+                ui.Show(host);await Task.Delay(350);LogWindow(ui,"après maximisation");
+                Check(ui.WindowState==FormWindowState.Maximized&&Screen.FromControl(ui).DeviceName==screen.DeviceName,
+                    "maximisation sur le bon écran");
+                ui.WindowState=FormWindowState.Normal;await Task.Delay(250);LogWindow(ui,"restaurée");
+                Check(ui.Bounds==normal,"rectangle normal conservé après maximisation");
+                ui.Close();
+            }
+        }
+        var missing=new WindowMemory(SourceLink.Token("absent"),new Rectangle(-5000,0,4800,3200),
+            new Rectangle(-4500,100,1500,1000),144,false);
+        missing.Save();
+        using(var ui=new Dashboard(target,true)){
+            ui.Show(host);await Task.Delay(200);
+            Check(Screen.PrimaryScreen.WorkingArea.Contains(ui.Bounds),"repli visible sur l’écran principal");
+            ui.Close();
+        }
+    }
+    static void RestartWindow(bool first){
+        using(var demo=new Form{ShowInTaskbar=false,Opacity=0})
+        using(var ui=new Dashboard(Target.Demo(demo.Handle),true)){
+            var screen=Screen.AllScreens.OrderBy(x=>x.Primary).First();
+            ui.Shown+=async (sender,e)=>{
+                try{
+                    await Task.Delay(180);
+                    if(first){
+                        var area=screen.WorkingArea;
+                        ui.Location=new Point(area.Left+57,area.Top+40);
+                        await Task.Delay(250);
+                        ui.Size=new Size(941,673);
+                        await Task.Delay(180);
+                        File.WriteAllText("normal.txt",ui.Bounds.ToString());
+                    }
+                    LogWindow(ui,"processus");
+                    Check(Screen.FromControl(ui).DeviceName==screen.DeviceName,"moniteur du processus de test");
+                    if(!first)Check(File.ReadAllText("normal.txt")==ui.Bounds.ToString(),"même rectangle après arrêt du processus");
+                }catch(Exception ex){Console.WriteLine(ex);Environment.ExitCode=1;}
+                ui.Close();
+            };
+            Application.Run(ui);
+        }
+    }
+    [STAThread] static void Main(string[] args){
+        Application.EnableVisualStyles();
+        Application.SetCompatibleTextRenderingDefault(false);
+        if(args.Length==2&&args[0]=="restart"){RestartWindow(args[1]=="save");return;}
+        if(args.Length==2&&args[0]=="theme"){OcrTests.CheckTheme(args[1]);return;}
+        if(args.Length>0&&args[0]=="ocr"){Task.Run(()=>OcrTests.ReadDemo()).GetAwaiter().GetResult();return;}
+        if(args.Length==0){Run();return;}
+        var host=new Form{ShowInTaskbar=false,Opacity=0};
+        host.Shown+=async (sender,ev)=>{
+            try{
+                if(args[0]=="homeui"||args[0]=="allui")await OcrTests.HomeVisual(host);
+                if(args[0]=="placement"||args[0]=="allui")await PlacementVisual(host);
+                if(args[0]=="zoneui")await AreaVisual();
+                else if(args[0]=="triui")await Visual(host);
+                else if(args[0]=="resetui")await OcrTests.ResetWindowsVisual(host);
+                else if(args[0]=="savewindows"||args[0]=="openwindows")await OcrTests.SecondaryVisual(host,args[0]=="savewindows");
+                else if(args[0]=="mixedui")await OcrTests.MixedVisual(host);
+                else if(args[0]!="homeui"&&args[0]!="placement"){
+                    if(args[0]=="ocrui"||args[0]=="rulesui"){host.Hide();host.Show();}
+                    else await Visual(host);
+                    if(args[0]!="rulesui")await OcrTests.Visual(host);
+                    if(args[0]!="ocrui")await OcrTests.RuleVisual(host);
+                }
+                File.WriteAllText("tri-test.txt","OK");
+            }
+            catch(Exception e){Environment.ExitCode=1;File.WriteAllText("tri-test.txt",e.ToString());}
+            host.Close();
+        };
+        Application.Run(host);
+    }
+}

@@ -1,0 +1,432 @@
+using System;
+using System.IO;
+using System.Linq;
+using System.Drawing;
+using System.Windows.Forms;
+using System.Threading;
+using System.Threading.Tasks;
+
+// The check mark and caption scale with the dialog font on the current monitor.
+sealed class NumberingBox : CheckBox {
+    const TextFormatFlags Flags=TextFormatFlags.NoPrefix|TextFormatFlags.SingleLine|TextFormatFlags.VerticalCenter;
+    public NumberingBox(){DoubleBuffered=true;Cursor=Cursors.Hand;SetStyle(ControlStyles.ResizeRedraw,true);}
+    int Side {get{return Math.Max(12,(int)Math.Round(Font.Height*.94));}}
+    public override Size GetPreferredSize(Size proposedSize){
+        var label=TextRenderer.MeasureText(Text,Font,Size.Empty,Flags);
+        return new Size(label.Width+Side+Side/2+6,Math.Max(Side,label.Height)+8);
+    }
+    protected override void OnPaint(PaintEventArgs e){
+        var g=e.Graphics;
+        g.Clear(Parent.BackColor);
+        int d=Side;
+        var box=new Rectangle(2,(Height-d)/2,d,d);
+        Color ink=Enabled?Fluent.Ink:Fluent.Disabled;
+        Color accent=Enabled?Fluent.Accent:Fluent.Disabled;
+        Fluent.Box(g,box,d*.22f,Checked?accent:Fluent.Input,Checked?accent:ink);
+        if(Checked){
+            var state=g.Save();
+            g.SmoothingMode=System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
+            using(var pen=new Pen(Fluent.OnAccent,Math.Max(1.6f,d*.12f))){
+                pen.LineJoin=System.Drawing.Drawing2D.LineJoin.Round;
+                g.DrawLines(pen,new[]{new PointF(box.X+.20f*d,box.Y+.49f*d),new PointF(box.X+.42f*d,box.Y+.70f*d),
+                    new PointF(box.X+.79f*d,box.Y+.28f*d)});
+            }
+            g.Restore(state);
+        }
+        int x=box.Right+d/2;
+        TextRenderer.DrawText(g,Text,Font,new Rectangle(x,0,Math.Max(0,Width-x),Height),ink,Flags);
+        if(Focused&&ShowFocusCues)ControlPaint.DrawFocusRectangle(g,Rectangle.Inflate(ClientRectangle,-1,-1),ink,Parent.BackColor);
+    }
+}
+
+sealed class SortWindow : FluentForm {
+    static Color Ink {get{return Fluent.Ink;}}
+    static Color Blue {get{return Fluent.Accent;}}
+    static Color Teal {get{return Fluent.Success;}}
+    static Color Gray {get{return Fluent.Subtle;}}
+    static Color Pale {get{return Fluent.Canvas;}}
+    readonly DataGridView grid=new DataGridView();
+    readonly PictureBox picture=new PictureBox{Dock=DockStyle.Fill,SizeMode=PictureBoxSizeMode.Zoom,BackColor=Fluent.Preview};
+    readonly CheckBox badges=new NumberingBox{Text="Numéroter aussi les images sans clic",AutoSize=true,Checked=true,Anchor=AnchorStyles.Left};
+    readonly Label location=Caption(""),info=Caption(""),summary=Caption(""),hint=Caption("");
+    readonly Button apply,copy,choose,reset,results,crop,clearCrops,mask,ocr;
+    readonly Label cropInfo=Caption("");
+    CropPlan[] crops;
+    MaskPlan[] masks;
+    Rectangle?[] visible;
+    string[] problems;
+    readonly SemaphoreSlim previewGate=new SemaphoreSlim(1);
+    CaptureSession session;
+    bool updating,working;
+    int request;
+    int[] numbers;
+    public string Output{get;private set;}
+    public int Count{get;private set;}
+    static Label Caption(string text){
+        return new Label{Text=text,UseMnemonic=false,AutoEllipsis=true,Dock=DockStyle.Fill,TextAlign=ContentAlignment.MiddleLeft,Margin=new Padding(5,0,5,0)};
+    }
+    Button ButtonFor(string text,Color color,EventHandler click){
+        var b=new FluentButton{Text=text,AutoSize=true,AutoSizeMode=AutoSizeMode.GrowAndShrink,Anchor=AnchorStyles.Left,Padding=new Padding(9,4,9,4),
+            ForeColor=Color.White,BackColor=color,FlatStyle=FlatStyle.Flat,Cursor=Cursors.Hand,Font=new Font("Segoe UI Semibold",9.5f)};
+        b.FlatAppearance.BorderSize=0;b.Click+=click;return b;
+    }
+    static TableLayoutPanel Line(params Control[] controls){
+        var t=new TableLayoutPanel{Dock=DockStyle.Fill,ColumnCount=controls.Length,RowCount=1,Margin=Padding.Empty};
+        t.RowStyles.Add(new RowStyle(SizeType.Percent,100));
+        for(int i=0;i<controls.Length;i++){
+            t.ColumnStyles.Add(controls[i] is Label?new ColumnStyle(SizeType.Percent,100):new ColumnStyle(SizeType.AutoSize));
+            t.Controls.Add(controls[i],i,0);
+        }
+        return t;
+    }
+    readonly ProfileStore profiles;
+    public SortWindow(ProfileStore store=null) : base(WindowRole.Tri){
+        profiles=store??new ProfileStore();
+        SuspendLayout();
+        Text="ClickBadge   •   Modifier les captures";
+        Font=new Font("Segoe UI",10f);
+        AutoScaleDimensions=new SizeF(96,96);
+        AutoScaleMode=AutoScaleMode.Dpi;
+        ClientSize=new Size(1024,682);
+        StartPosition=FormStartPosition.CenterParent;
+        BackColor=Pale;ForeColor=Ink;
+        AutoScroll=true;
+        choose=ButtonFor("Autre session…",Blue,(s,e)=>{
+            var dir=Choose(this,Directory.GetParent(session.Folder).FullName);
+            if(dir!=null&&CanDiscardMasks())LoadSession(dir,this);
+        });
+        reset=ButtonFor("Tout garder",Gray,(s,e)=>SelectAll(true));
+        results=ButtonFor("Retirer les résultats",Gray,(s,e)=>SelectAll(false));
+        apply=ButtonFor("Appliquer le tri",Teal,async(s,e)=>await Commit(false));
+        copy=ButtonFor("Créer une copie triée",Blue,async(s,e)=>await Commit(true));
+        var cancel=ButtonFor("Fermer",Gray,(s,e)=>{if(!working)Close();});
+        var title=Caption("Trier, recadrer, masquer ou remplacer");
+        title.Font=new Font("Segoe UI",17,FontStyle.Bold);
+        var page=new TableLayoutPanel{Dock=DockStyle.Fill,Padding=new Padding(15,9,15,12),ColumnCount=1,RowCount=8,MinimumSize=new Size(930,507)};
+        page.ColumnStyles.Add(new ColumnStyle(SizeType.Percent,100));
+        foreach(int h in new[]{48,30,31,0,48,49,32,49})page.RowStyles.Add(h==0?new RowStyle(SizeType.Percent,100):new RowStyle(SizeType.Absolute,h));
+        ocr=ButtonFor("Détection OCR…",Teal,async(s,e)=>await Detect());
+        page.Controls.Add(Line(title,ocr,choose),0,0);
+        location.ForeColor=Gray;
+        page.Controls.Add(location,0,1);
+        page.Controls.Add(Caption("Décochez les captures à retirer. Utilisez les flèches pour naviguer, Espace pour basculer et Suppr pour retirer."),0,2);
+        var body=new TableLayoutPanel{Dock=DockStyle.Fill,ColumnCount=2,RowCount=1,Margin=Padding.Empty};
+        body.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute,345));
+        body.ColumnStyles.Add(new ColumnStyle(SizeType.Percent,100));
+        body.RowStyles.Add(new RowStyle(SizeType.Percent,100));
+        grid.Dock=DockStyle.Fill;grid.BackgroundColor=Color.White;
+        grid.AllowUserToAddRows=grid.AllowUserToDeleteRows=grid.AllowUserToResizeRows=grid.AllowUserToResizeColumns=grid.RowHeadersVisible=false;
+        grid.BorderStyle=BorderStyle.None;grid.MultiSelect=false;grid.SelectionMode=DataGridViewSelectionMode.FullRowSelect;
+        grid.EnableHeadersVisualStyles=false;
+        grid.ColumnHeadersDefaultCellStyle.BackColor=Ink;grid.ColumnHeadersDefaultCellStyle.ForeColor=Color.White;
+        grid.ColumnHeadersDefaultCellStyle.SelectionBackColor=Ink;
+        grid.ColumnHeadersDefaultCellStyle.Alignment=DataGridViewContentAlignment.MiddleCenter;
+        grid.ColumnHeadersHeightSizeMode=DataGridViewColumnHeadersHeightSizeMode.AutoSize;
+        grid.ColumnHeadersDefaultCellStyle.Padding=new Padding(1,6,1,6);
+        grid.DefaultCellStyle.Alignment=DataGridViewContentAlignment.MiddleCenter;
+        grid.DefaultCellStyle.SelectionBackColor=Fluent.Selected;
+        grid.DefaultCellStyle.SelectionForeColor=Ink;
+        grid.CellBorderStyle=DataGridViewCellBorderStyle.SingleHorizontal;
+        grid.GridColor=Fluent.Border;
+        grid.Columns.Add(new DataGridViewCheckBoxColumn{HeaderText="Garder",Name="keep",FillWeight=21});
+        grid.Columns.Add(new DataGridViewTextBoxColumn{HeaderText="Avant",ReadOnly=true,FillWeight=20});
+        grid.Columns.Add(new DataGridViewTextBoxColumn{HeaderText="Après",ReadOnly=true,FillWeight=21});
+        grid.Columns.Add(new DataGridViewTextBoxColumn{HeaderText="Action",ReadOnly=true,FillWeight=38});
+        foreach(DataGridViewColumn col in grid.Columns)col.SortMode=DataGridViewColumnSortMode.NotSortable;
+        grid.AutoSizeColumnsMode=DataGridViewAutoSizeColumnsMode.Fill;
+        grid.CurrentCellDirtyStateChanged+=(s,e)=>{if(grid.IsCurrentCellDirty)grid.CommitEdit(DataGridViewDataErrorContexts.Commit);};
+        grid.CellValueChanged+=(s,e)=>{if(!updating&&e.RowIndex>=0&&e.ColumnIndex==0)Renumber();};
+        grid.CurrentCellChanged+=(s,e)=>{if(!updating)Preview();};
+        grid.KeyDown+=(s,e)=>{
+            if(e.KeyCode==Keys.Space&&grid.CurrentCell!=null&&grid.CurrentCell.ColumnIndex!=0){
+                e.SuppressKeyPress=true;
+                var cell=grid.CurrentRow.Cells[0];
+                if(!cell.ReadOnly)cell.Value=!(bool)cell.Value;
+                return;
+            }
+            if(e.KeyCode!=Keys.Delete||grid.CurrentRow==null)return;
+            e.SuppressKeyPress=true;
+            int i=grid.CurrentRow.Index;
+            grid.Rows[i].Cells[0].Value=false;
+            if(i+1<grid.Rows.Count)grid.CurrentCell=grid.Rows[i+1].Cells[0];
+        };
+        body.Controls.Add(grid,0,0);
+        var right=new TableLayoutPanel{Dock=DockStyle.Fill,ColumnCount=1,RowCount=2,Margin=new Padding(8,0,0,0)};
+        right.ColumnStyles.Add(new ColumnStyle(SizeType.Percent,100));
+        right.RowStyles.Add(new RowStyle(SizeType.Percent,100));right.RowStyles.Add(new RowStyle(SizeType.Absolute,44));
+        right.Controls.Add(picture,0,0);right.Controls.Add(info,0,1);
+        body.Controls.Add(right,1,0);page.Controls.Add(body,0,3);
+        crop=ButtonFor("Recadrer…",Blue,async(s,e)=>await EditCrop());
+        mask=ButtonFor("Masquer ou remplacer…",Teal,async(s,e)=>await EditMasks());
+        clearCrops=ButtonFor("Annuler les recadrages",Gray,(s,e)=>{
+            Array.Clear(crops,0,crops.Length);Array.Clear(problems,0,problems.Length);Renumber();
+        });
+        picture.DoubleClick+=async(s,e)=>{if(crop.Enabled)await EditCrop();};
+        page.Controls.Add(Line(crop,mask,clearCrops,cropInfo),0,4);
+        summary.Font=new Font("Segoe UI",10,FontStyle.Bold);summary.ForeColor=Teal;
+        page.Controls.Add(Line(reset,results,summary,badges),0,5);
+        hint.ForeColor=Gray;page.Controls.Add(hint,0,6);
+        page.Controls.Add(Line(Caption(""),cancel,copy,apply),0,7);
+        Controls.Add(page);
+        badges.CheckedChanged+=(s,e)=>Preview();
+        Shown+=(s,e)=>{grid.RowTemplate.Height=Math.Max(Font.Height,grid.Font.Height)+12;foreach(DataGridViewRow row in grid.Rows)row.Height=grid.RowTemplate.Height;Preview();grid.Focus();};
+        FormClosing+=(s,e)=>{
+            if(working||(Output==null&&e.CloseReason==CloseReason.UserClosing&&!CanDiscardMasks())){
+                e.Cancel=true;return;
+            }
+            request++;ShowImage(null);
+        };
+        ResumeLayout(true);
+    }
+    bool CanDiscardMasks(){
+        return masks==null||(!masks.Any(m=>m!=null)&&!session.ChoicesChanged)||MessageBox.Show(this,
+            "Les zones et choix de profils en attente ne sont pas enregistrés. Pour les conserver, choisissez « Créer une copie triée » ou « Appliquer le tri ».\n\nAbandonner les modifications ?",
+            "Modifications non enregistrées",MessageBoxButtons.YesNo,MessageBoxIcon.Warning,MessageBoxDefaultButton.Button2)==DialogResult.Yes;
+    }
+    public static string Choose(IWin32Window owner,string start){
+        using(var dialog=new FolderBrowserDialog{Description="Choisissez la session contenant Etapes.csv, ou son dossier Annotes ou Originaux.",
+            ShowNewFolderButton=false,SelectedPath=Directory.Exists(start)?start:""}){
+            return dialog.ShowDialog(owner)==DialogResult.OK?dialog.SelectedPath:null;
+        }
+    }
+    public bool LoadSession(string path,IWin32Window owner){
+        try{
+            var next=new CaptureSession(path);
+            updating=true;request++;ShowImage(null);
+            session=next;location.Text=session.Folder;
+            numbers=new int[session.Rows.Count];
+            masks=new MaskPlan[numbers.Length];
+            crops=new CropPlan[numbers.Length];problems=new string[numbers.Length];visible=new Rectangle?[numbers.Length];
+            grid.Rows.Clear();
+            foreach(var r in session.Rows){
+                int i=grid.Rows.Add(r.Present,r.Number.ToString("D4"),"",r.Present?r.ActionName:"Incomplète");
+                grid.Rows[i].Height=Math.Max(Font.Height,grid.Font.Height)+12;
+                if(!r.Present){
+                    grid.Rows[i].ReadOnly=true;
+                    grid.Rows[i].Cells[0].ToolTipText="Original ou annotation absent. Étape exclue.";
+                }
+            }
+            int first=session.Rows.FindIndex(r=>r.Present);
+            grid.CurrentCell=grid.Rows[Math.Max(0,first)].Cells[0];
+            updating=false;Renumber();return true;
+        }catch(Exception e){
+            MessageBox.Show(owner,e.Message,"Ouverture impossible",MessageBoxButtons.OK,MessageBoxIcon.Warning);return false;
+        }finally{updating=false;}
+    }
+    void SelectAll(bool all){
+        updating=true;
+        for(int i=0;i<numbers.Length;i++){
+            var row=session.Rows[i];
+            if(all||row.Kind=="resultat")grid.Rows[i].Cells[0].Value=all&&row.Present;
+        }
+        updating=false;Renumber();
+    }
+    void Renumber(){
+        int n=0,missing=0,conflicts=0,framed=0,masked=0;
+        for(int i=0;i<numbers.Length;i++){
+            var row=grid.Rows[i];
+            if(!session.Rows[i].Present)missing++;
+            bool keep=session.Rows[i].Present&&(bool)row.Cells[0].Value;
+            numbers[i]=keep?++n:0;
+            row.Cells[2].Value=keep?n.ToString("D4"):"—";
+            row.DefaultCellStyle.BackColor=keep?Fluent.Card:Fluent.DangerFill;
+            row.DefaultCellStyle.ForeColor=keep?Ink:Fluent.Danger;
+            row.Cells[2].ToolTipText="";
+            if(keep&&masks[i]!=null){
+                masked++;row.Cells[2].ToolTipText="Masque ou texte fictif prévu";
+                row.DefaultCellStyle.ForeColor=Teal;
+            }
+            if(keep && crops[i]!=null){
+                framed++;
+                row.Cells[2].ToolTipText=masks[i]==null?"Recadrage prévu":"Recadrage et zones prévus";
+                row.DefaultCellStyle.ForeColor=Teal;
+                if(problems[i]!=null){
+                    conflicts++;
+                    row.Cells[2].Value="!";
+                    row.Cells[2].ToolTipText=problems[i];
+                    row.DefaultCellStyle.ForeColor=Fluent.Danger;
+                    row.DefaultCellStyle.BackColor=Fluent.Warning;
+                }
+            }
+        }
+        Count=n;
+        summary.Text="  "+n+" à garder   ·   "+(numbers.Length-n)+" à retirer"+(missing>0?" dont "+missing+" incomplètes":"");
+        apply.Enabled=n>0&&!session.HasOtherFiles&&conflicts==0;copy.Enabled=n>0&&conflicts==0;
+        clearCrops.Enabled=crops.Any(c=>c!=null);
+        clearCrops.BackColor=clearCrops.Enabled?Gray:Fluent.Active;
+        cropInfo.ForeColor=conflicts>0?Fluent.Danger:Ink;
+        cropInfo.Text=conflicts>0?"  "+conflicts+" cadre(s) à ajuster. Vérifiez les lignes « ! ».":
+            framed+masked>0?"  Recadrage sur "+framed+" / "+n+"   •   Zones sur "+masked+" / "+n:
+            "  Modifiez une seule capture ou toute la session.";
+        hint.Text=n==0?"Conservez au moins une capture complète.":session.ChoicesUnreadable?
+            "Choix de profils illisibles. Vérifiez l’OCR avant de créer une copie.":session.HasOtherFiles?
+            "Des fichiers supplémentaires sont présents. Seule la copie triée est disponible.":
+            session.ChoicesChanged?"Les choix de profils seront enregistrés avec les captures conservées lors du tri.":
+            "Appliquer le tri remplace la session et conserve une sauvegarde complète à côté du dossier initial.";
+        Preview();
+    }
+    void ShowImage(Image b){
+        var old=picture.Image;picture.Image=b;if(old!=null)old.Dispose();
+    }
+    void Working(bool state){
+        working=state;
+        if(state){request++;ShowImage(null);}
+        foreach(Control item in new Control[]{grid,apply,copy,reset,results,choose,badges,crop,clearCrops,mask,ocr})item.Enabled=!state;
+    }
+    async Task Detect(){
+        if(working||session==null)return;
+        Working(true);info.Text="Détection OCR…";
+        await previewGate.WaitAsync();
+        try{
+            using(var dialog=new OcrWindow(session,masks,profiles)){
+                if(dialog.ShowDialog(this)!=DialogResult.OK)return;
+                masks=dialog.Result;
+                session.SetChoices(dialog.ProfileChoices);
+                int first=Array.FindIndex(masks,m=>m!=null&&m.HasOcr);
+                if(first>=0&&numbers[first]>0)grid.CurrentCell=grid.Rows[first].Cells[0];
+            }
+        }catch(Exception){
+            MessageBox.Show(this,"L’analyse OCR n’a pas pu aboutir. Vérifiez le moteur OCR Windows et les fichiers de la session.",
+                "Détection OCR",MessageBoxButtons.OK,MessageBoxIcon.Warning);
+        }finally{
+            previewGate.Release();Working(false);Renumber();
+        }
+    }
+    async Task EditMasks(){
+        if(working||grid.CurrentRow==null)return;
+        int i=grid.CurrentRow.Index;
+        if(numbers[i]==0)return;
+        Working(true);info.Text="Chargement des zones…";
+        await previewGate.WaitAsync();
+        try{
+            var row=session.Rows[i];
+            using(var shot=await Task.Run(()=>row.Clean())){
+                visible[i]=shot.Area;
+                Rectangle? frame=null;
+                if(crops[i]!=null&&problems[i]==null)frame=crops[i].Region(shot.Image.Size);
+                using(var dialog=new MaskWindow(shot,masks[i],frame,row.Name)){
+                    if(dialog.ShowDialog(this)!=DialogResult.OK)return;
+                    if(!dialog.ForAll){masks[i]=dialog.Result;return;}
+                    if(masks.Any(m=>m!=null)){
+                        string question=dialog.Result==null?"Retirer les masques et textes fictifs manuels en attente de toute la session ?":
+                            "Remplacer les zones manuelles sur toutes les captures par celles de cette image ?";
+                        if(masks.Any(m=>m!=null&&m.HasOcr))question+=" Les zones OCR des autres captures resteront à leurs propres positions.";
+                        if(MessageBox.Show(this,question,"Zones de toute la session",MessageBoxButtons.YesNo,
+                            MessageBoxIcon.Warning,MessageBoxDefaultButton.Button2)!=DialogResult.Yes)return;
+                    }
+                    for(int j=0;j<masks.Length;j++)if(session.Rows[j].Present)
+                        masks[j]=j==i?dialog.Result:MaskPlan.FixedForOther(masks[j],dialog.Result);
+                }
+            }
+        }catch(Exception e){
+            MessageBox.Show(this,e.Message,"Modification des zones impossible",MessageBoxButtons.OK,MessageBoxIcon.Warning);
+        }finally{
+            previewGate.Release();Working(false);Renumber();
+        }
+    }
+    async Task EditCrop(){
+        if(working||grid.CurrentRow==null)return;
+        int i=grid.CurrentRow.Index;
+        if(numbers[i]==0)return;
+        Working(true);info.Text="Chargement du cadre…";
+        await previewGate.WaitAsync();
+        try{
+            var row=session.Rows[i];
+            using(var shot=await Task.Run(()=>row.Clean(null,masks[i])))
+            using(var dialog=new CropWindow(shot,crops[i],row.Name)){
+                visible[i]=shot.Area;
+                if(dialog.ShowDialog(this)!=DialogResult.OK)return;
+                info.ForeColor=Ink;
+                await SetCrop(i,dialog.Result,dialog.ForAll);
+            }
+        }catch(Exception e){
+            MessageBox.Show(this,e.Message,"Recadrage impossible",MessageBoxButtons.OK,MessageBoxIcon.Warning);
+        }finally{
+            previewGate.Release();Working(false);Renumber();
+        }
+    }
+    // Validate all selected frames in memory before allowing any file writes.
+    internal async Task SetCrop(int selected,CropPlan plan,bool batch){
+        var rows=session.Rows;
+        int first=-1;
+        var next=(CropPlan[])crops.Clone();
+        var errors=(string[])problems.Clone();
+        for(int i=0;i<rows.Count;i++){
+            if((!batch&&i!=selected)||!rows[i].Present)continue;
+            next[i]=plan;errors[i]=null;
+            if(plan==null)continue;
+            var row=rows[i];
+            try{
+                if(!visible[i].HasValue){
+                    info.Text="Contrôle des repères   •   "+(i+1)+" / "+rows.Count;
+                    visible[i]=await Task.Run(()=>{using(var shot=row.Clean())return shot.Area;});
+                }
+                plan.Validate(visible[i].Value,row.Click);
+            }catch(Exception ex){
+                errors[i]=ex.Message;
+                if(numbers[i]>0&&first<0)first=i;
+            }
+        }
+        crops=next;problems=errors;
+        if(first>=0)grid.CurrentCell=grid.Rows[first].Cells[0];
+    }
+    async void Preview(){
+        if(!Visible||working||updating||session==null||grid.CurrentRow==null)return;
+        int i=grid.CurrentRow.Index,id=numbers[i],key=++request;
+        var row=session.Rows[i];bool add=badges.Checked;
+        var plan=crops[i];string error=problems[i];
+        var zones=masks[i];
+        mask.Enabled=id>0;mask.BackColor=mask.Enabled?Teal:Fluent.Active;
+        crop.Enabled=id>0;crop.BackColor=crop.Enabled?Blue:Fluent.Active;
+        ShowImage(null);info.Text="Chargement…";
+        if(!row.Present){info.ForeColor=Fluent.Danger;info.Text="Fichier manquant. Cette étape sera retirée du CSV.";return;}
+        await Task.Delay(70);
+        if(key!=request)return;
+        await previewGate.WaitAsync();
+        try{
+            if(key!=request)return;
+            Bitmap image=await Task.Run(()=>{
+                if(id==0&&zones==null){using(var old=row.ReadImage(false))return new Bitmap(old.Image);}
+                using(var clean=row.Clean(error==null?plan:null,zones)){
+                    CaptureRow.Draw(clean.Image,clean.Click,id==0?row.Number:id,add);
+                    return new Bitmap(clean.Image);
+                }
+            });
+            if(key!=request){image.Dispose();return;}
+            ShowImage(image);
+            info.ForeColor=id==0||error!=null?Fluent.Danger:Ink;
+            info.Text=id==0?"À retirer   •   "+row.Name:error!=null?"Avant recadrage   •   "+error:
+                (plan==null?"Aperçu":"Recadrée")+"   •   "+row.FileName(id)+"   •   "+image.Width+" × "+image.Height+" px"+
+                (zones==null?"":"   •   "+zones.Count+(zones.Count>1?" zones":" zone")+(zones.TextCount==0?"":" dont "+zones.TextCount+(zones.TextCount>1?" textes":" texte")));
+        }catch(Exception e){if(key==request){info.ForeColor=Fluent.Danger;info.Text=e.Message;}}
+        finally{previewGate.Release();}
+    }
+    async Task Commit(bool asCopy){
+        if(working||Count==0)return;
+        int removed=numbers.Length-Count;
+        int framed=crops.Where((plan,i)=>plan!=null&&numbers[i]>0).Count();
+        int masked=masks.Where((plan,i)=>plan!=null&&numbers[i]>0).Count();
+        string message=Count+" capture(s) conservée(s), "+removed+" retirée(s), "+framed+" recadrée(s).\n\n"+
+            (asCopy?"Créer une nouvelle session triée à côté de la session actuelle ? La session initiale restera intacte.":
+            "Remplacer la session et renuméroter les fichiers, les repères et le CSV ?\n\nUne sauvegarde complète, y compris les captures retirées, restera dans un dossier voisin.");
+        if(session.ChoicesChanged)message+="\n\nLes choix manuels de profils seront enregistrés dans la session de sortie. Les associations automatiques resteront inchangées.";
+        if(masked>0)message+="\n\nMasques ou textes fictifs sur "+masked+" / "+Count+" captures dans Originaux et Annotes. Vérifiez chaque image avant diffusion. "+
+            (asCopy?"La session initiale":"La sauvegarde")+" conserve les données avant modification.";
+        if(MessageBox.Show(this,message,"Confirmer le tri",MessageBoxButtons.YesNo,MessageBoxIcon.Question,MessageBoxDefaultButton.Button2)!=DialogResult.Yes)return;
+        bool[] keep=numbers.Select(v=>v>0).ToArray();
+        bool add=badges.Checked;
+        Working(true);info.Text="Préparation des fichiers…";
+        await previewGate.WaitAsync();
+        try{
+            Output=await Task.Run(()=>session.Apply(keep,add,asCopy,(n,total)=>BeginInvoke(new Action(()=>info.Text="Traitement   •   "+n+" / "+total)),crops,masks));
+        }catch(Exception e){
+            MessageBox.Show(this,e.Message,"Tri interrompu",MessageBoxButtons.OK,MessageBoxIcon.Warning);
+        }finally{
+            Working(false);previewGate.Release();
+        }
+        if(Output==null){Renumber();return;}
+        MessageBox.Show(this,"Session triée\n"+Output+(asCopy?"":"\n\nSauvegarde de la session initiale\n"+session.Backup),
+            "Tri terminé",MessageBoxButtons.OK,MessageBoxIcon.Information);
+        DialogResult=DialogResult.OK;
+    }
+}
