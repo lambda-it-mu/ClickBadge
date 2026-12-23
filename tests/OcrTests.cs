@@ -64,6 +64,16 @@ static class OcrTests {
                     if(source!=null){
                         Field<CheckBox>(dialog,"show").Checked=true;box.Text=source;
                     }else Check(!box.Enabled&&box.Text=="","source automatique conservée sans divulgation");
+                    var option=Field<CheckBox>(dialog,"matchCase");
+                    Check(!option.Checked&&option.Enabled==adding,"option de casse par défaut et protection des sources automatiques");
+                    if(screenshot!=null){
+                        var literal=Field<CheckBox>(dialog,"literal");
+                        option.Checked=true;
+                        Check(literal.Checked,"la casse impose une recherche littérale");
+                        literal.Checked=false;
+                        Check(!option.Checked,"la désactivation du mode littéral désactive la casse");
+                        option.Checked=true;
+                    }
                     Field<TextBox>(dialog,"replacement").Text=value;
                     if(screenshot!=null){
                         await Task.Delay(280);
@@ -1045,6 +1055,7 @@ static class OcrTests {
             Check(grid.Rows.Count==5,"annulation dans le gestionnaire");
             grid.CurrentCell=grid.Rows[4].Cells[0];remove.PerformClick();
             await RuleAction(manager,true,"Durand DUPONT","Contact 01","regle-ajout.png");
+            Check(grid.Rows.Cast<DataGridViewRow>().Count(r=>Convert.ToString(r.Cells[4].Value)=="Oui")==1,"indicateur de casse dans la grille");
             Field<CheckBox>(manager,"reveal").Checked=true;
             await Task.Delay(340);
             using(var image=await new Source(Target.Demo(manager.Handle),false).Take(true,null,false))
@@ -1053,6 +1064,16 @@ static class OcrTests {
             var saved=store.Load(draft.Draft.Name);
             Check(saved.Terms.Single()=="Durand DUPONT"&&saved.Aliases.Contains("assistance@example.org")&&saved.Count==5,
                 "enregistrement groupé depuis le gestionnaire sans session");
+            var inspect=new RuleBook(store,saved.Name,false);
+            using(var edit=new RuleManager.RuleDialog(inspect,inspect.Draft.Rules.Single(r=>r.MatchCase))){
+                edit.Show(manager);await Task.Delay(180);
+                var option=Field<CheckBox>(edit,"matchCase");
+                Check(option.Enabled&&option.Checked&&Field<TextBox>(edit,"source").Text=="","modification de la casse sans afficher la source");
+                option.Checked=false;
+                Field<Button>(edit,"apply").PerformClick();
+                Check(edit.Result!=null&&!edit.Result.MatchCase&&edit.Result.Term=="Durand DUPONT","désactivation de la casse en conservant la source");
+                edit.Close();
+            }
             ProfileAction(manager,"create","Nouvelle équipe");
             Check(grid.Rows.Count==0&&store.Names().Length==1,"profil vierge sans écriture sur disque");
             await RuleAction(manager,true,"agent@example.org","contact@example.org",null);
@@ -1111,14 +1132,25 @@ static class OcrTests {
                 try{
                     var grid=Field<DataGridView>(dialog,"grid");
                     Check(grid.Rows.Count==4&&grid.Rows[0].Cells[2].Value.ToString()=="••••••","données cachées par défaut");
-                    Field<TextBox>(dialog,"terms").Text="Durand DUPONT";
-                    Field<Button>(dialog,"search").PerformClick();
+                    var option=Field<CheckBox>(dialog,"matchCase");
+                    var input=Field<TextBox>(dialog,"terms");
+                    var search=Field<Button>(dialog,"search");
+                    Check(!option.Checked&&option.Enabled,"recherche complémentaire sans distinction de casse par défaut");
+                    input.Text="Durand Dupont";search.PerformClick();
+                    Check(grid.Rows.Count==5,"casse ignorée dans la recherche complémentaire");
+                    option.Checked=true;
+                    Check(!Field<Button>(dialog,"accept").Enabled&&!Field<Button>(dialog,"create").Enabled,"nouvelle recherche exigée après changement de casse");
+                    search.PerformClick();
+                    Check(grid.Rows.Count==4,"recherche stricte sans effet sur les catégories automatiques");
+                    input.Text="Durand DUPONT";search.PerformClick();
                     Field<CheckBox>(dialog,"reveal").Checked=true;
                     Check(grid.Rows.Count==5,"ajout de la recherche libre");
                     grid.Rows[4].Cells[3].Value="Contact 01";
                     await Task.Delay(320);
                     using(var image=await new Source(Target.Demo(dialog.Handle),false).Take(true,null,false))
                         image.Image.Save("ocr.png",ImageFormat.Png);
+                    option.Checked=false;search.PerformClick();
+                    grid.Rows[4].Cells[3].Value="Contact 01";
                     grid.Rows[3].Cells[3].Value="";
                     using(var enterName=new System.Windows.Forms.Timer{Interval=230}){
                         enterName.Tick+=async(a,b)=>{
@@ -1693,7 +1725,70 @@ static class OcrTests {
         reloaded.Set(null,"Exemple","",true);reloaded.Save();
         Check(store.Load(first.Name).Count==1&&store.Load(first.Name).Aliases.Single()=="","réutilisation du profil vidé avec masque noir");
     }
+    static void CaseTests(){
+        string folder=Path.GetFullPath("demo-casse-"+Guid.NewGuid().ToString("N"));
+        var store=new ProfileStore(folder);
+        var report=new OcrReport(2);
+        var words=new System.Collections.Generic.List<ReadLine>{Line("DUPONT","Dupont","dupont"),Line("ÉCOLE","école")};
+        for(int i=0;i<2;i++)report.SetPage(i,new Size(920,475),words);
+        report.Find("DUPONT;Dupont");
+        Check(report.Groups.Single().Hits.Count==6,"variantes regroupées par défaut");
+        report.Find("DUPONT;Dupont;DUPONT;ÉCOLE",null,false,true);
+        Check(report.Groups.Count==3&&report.Groups.All(g=>g.Hits.Count==2&&g.Kind==OcrReport.Exact),
+            "variantes strictes distinctes, accents et doublons");
+        report.Groups.Single(g=>g.Original=="DUPONT").Substitute="";
+        report.Groups.Single(g=>g.Original=="Dupont").Substitute="Contact 01";
+        var profile=store.Save("Session",null,report.Groups);
+        var saved=store.Load(profile.Name);
+        Check(saved.Count==3&&saved.Terms.Count()==3&&saved.Rules.All(r=>r.MatchCase),"casse mémorisée par règle après la session");
+        report.Find("",saved,true);
+        Check(report.Groups.Count==3&&report.Groups.Single(g=>g.Original=="DUPONT").Substitute==""&&
+            report.Groups.Single(g=>g.Original=="Dupont").Substitute=="Contact 01","masque et remplacement indépendants");
+        var copy=store.Duplicate(saved,"Copie");
+        store.Rename(copy,"Renommé");
+        Check(store.Load("Renommé").Rules.All(r=>r.MatchCase),"duplication et renommage avec casse");
+        string path=Path.Combine(folder,"test.cgocrx"),pwd=Guid.NewGuid().ToString("N")+"!Test";
+        ProfileExchange.Export(saved,path,pwd);
+        var imported=store.Import(path,pwd,"Import");
+        Check(imported.Count==3&&imported.Rules.All(r=>r.MatchCase)&&imported.LocalToken!=saved.LocalToken,"partage sans identité locale et respect de la casse");
+        var book=new RuleBook(store,"Général",true);
+        book.Set(null,"dupont","Général",true);
+        book.Save();
+        Check(BitConverter.ToInt32(book.Draft.Serialize(),0)==2&&BitConverter.ToInt32(book.Draft.Serialize(true),0)==3,
+            "formats compatibles sans règle sensible à la casse");
+        var old=store.Load("Général");
+        report.Find("",old,true);
+        Check(report.Groups.Single().Hits.Count==6&&!old.Rules.Single().MatchCase,"profil standard sans distinction de casse");
+        var plan=new MergePlan(old,imported,true);
+        var merged=store.SaveMerge("Ensemble",plan);
+        report.Find("",merged,true);
+        Check(merged.Count==4&&report.Groups.Count==4&&report.Groups.Single(g=>g.Original=="dupont").Substitute=="Général"&&
+            report.Groups.Single(g=>g.Original=="DUPONT").Substitute=="","priorité à la casse exacte et repli général après fusion");
+        var duplicate=new MergePlan(imported,saved,true);
+        Check(duplicate.Duplicates==3&&duplicate.Items.Count==3&&duplicate.Pending==0,"doublons des mêmes graphies");
+        report.FindPages("",new[]{new PageProfile(old,""),new PageProfile(imported,"")},true);
+        Check(report.Groups.Count==4&&report.Groups.Single(g=>g.Profile==old).Hits.Count==3&&
+            report.Groups.Where(g=>g.Profile==imported).All(g=>g.Hits.Single().Index==1),"isolation de la casse par capture");
+        var edit=new RuleBook(store,"Session",false);
+        Check(edit.BySource("DUPONT").Single().Value==""&&!edit.BySource("dupont").Any(),"filtrage par source et casse");
+        var original=edit.BySource("Dupont").Single();
+        edit.Set(original,null,"Autre",true);
+        Check(edit.BySource("Dupont").Single().MatchCase,"modification du remplacement sans changer la casse");
+        Rejected(()=>edit.Set(null,"Dupont","Valeur",true,true),"doublon strict refusé");
+        edit.Save();
+        Check(new MergePlan(edit.Draft,imported,true).Pending==1,"conflit de remplacement pour une même graphie");
+        var change=new RuleBook(store,"Général",false);
+        var exact=change.Set(change.Draft.Rules.Single(),"dupont","Général",true,true);
+        Check(exact.MatchCase&&!change.BySource("DUPONT").Any(),"activation de la casse sur une règle existante");
+        change.Undo();
+        Check(!change.Dirty&&change.BySource("DUPONT").Any(),"annulation du choix de casse");
+        var mixed=new OcrReport(1);
+        mixed.SetPage(0,new Size(800,200),new System.Collections.Generic.List<ReadLine>{Line("Durand","DUPONT"),Line("Durand","Dupont"),Line("192.0.2.1")});
+        mixed.Find("Durand  DUPONT",null,false,true);
+        Check(mixed.Groups.Count==2&&mixed.Groups.Single(g=>g.Kind==OcrReport.Exact).Hits.Count==1,"espaces OCR et détection automatique inchangée");
+    }
     public static async Task ReadDemo(){
+        CaseTests();
         TestAssociations();
         TestManualProfiles();
         TestRenameChoices();

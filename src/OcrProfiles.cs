@@ -11,6 +11,7 @@ using System.Text.RegularExpressions;
 // without writing the recognized text (except explicit literal searches).
 sealed class ProfileRule {
     public readonly string Scope,Id,Kind,Tag,Term,Value;
+    internal bool MatchCase {get{return Kind==OcrReport.Exact;}}
     public string Address {get{return Scope+Id;}}
     public ProfileRule(string scope,string id,string kind,string tag,string term,string value){
         Scope=scope;Id=id;Kind=kind;Tag=tag;Term=term;Value=value;
@@ -28,7 +29,7 @@ sealed class ProfileRule {
 }
 
 sealed class OcrProfile {
-    const int Version=2, LocalVersion=3, MaxRules=20000, MaxBytes=16*1024*1024;
+    const int Version=2, LocalVersion=3, CaseExchange=4, CaseLocal=5, MaxRules=20000, MaxBytes=16*1024*1024;
     static readonly byte[] Purpose=Encoding.UTF8.GetBytes("CaptureGuide.OCR.profile.v1");
     readonly byte[] secret;
     readonly Dictionary<string,ProfileRule> rules=new Dictionary<string,ProfileRule>();
@@ -43,7 +44,7 @@ sealed class OcrProfile {
     internal string PreferenceTag {get{return Id(secret,"CaptureGuide.OCR.default.v1");}}
     public IEnumerable<ProfileRule> Rules {get{return rules.Values;}}
     public IEnumerable<string> Aliases {get{return Rules.Select(r=>r.Value);}}
-    public IEnumerable<string> Terms {get{return Rules.Where(r=>r.Term.Length!=0).Select(r=>r.Term).Distinct(StringComparer.OrdinalIgnoreCase);}}
+    public IEnumerable<string> Terms {get{return Rules.Where(r=>r.Term.Length!=0).GroupBy(r=>OcrReport.CustomKey(r.Term,r.MatchCase)).Select(g=>g.First().Term);}}
     OcrProfile(string name,byte[] key){
         Name=name;secret=key;
         LocalToken=SourceLink.Token(Guid.NewGuid().ToString("N"));
@@ -70,7 +71,7 @@ sealed class OcrProfile {
     }
     internal ProfileRule NewRule(OcrGroup source,string value){
         return new ProfileRule(Convert.ToBase64String(secret),Id(secret,source.Key),source.Kind,
-            ProfileRule.CompareTag(source.Key),source.Kind==OcrReport.Custom?source.Original:"",value);
+            ProfileRule.CompareTag(source.Key),OcrReport.IsLiteral(source.Kind)?source.Original:"",value);
     }
     internal OcrProfile Edited(IEnumerable<ProfileRule> items,string name=null){
         var result=new OcrProfile(name??Name,secret);
@@ -100,19 +101,22 @@ sealed class OcrProfile {
             var scope=existing.Length>0?existing[0].Scope:Convert.ToBase64String(key);
             var id=existing.Length>0?existing[0].Id:Id(key,group.Key);
             var rule=new ProfileRule(scope,id,group.Kind,ProfileRule.CompareTag(group.Key),
-                group.Kind==OcrReport.Custom?group.Original:"",group.Substitute);
+                OcrReport.IsLiteral(group.Kind)?group.Original:"",group.Substitute);
             keep[rule.Address]=rule;
         }
         foreach(var rule in keep.Values)result.Add(rule);
         if(result.Count<1)throw new InvalidDataException();
         return result;
     }
-    // Keep exchange files in v2. Only protected local files carry the stable token.
+    // Keep the existing format unless the profile needs case-sensitive literals.
+    // Only local files carry the stable token. Older readers must reject unsupported rules.
     internal byte[] Serialize(bool local=false){
         using(var data=new MemoryStream())
         using(var writer=new BinaryWriter(data,Encoding.UTF8)){
             try{
-                writer.Write(local?LocalVersion:Version);writer.Write(Revision.ToByteArray());writer.Write(secret);
+                bool exact=Rules.Any(r=>r.MatchCase);
+                writer.Write(exact?(local?CaseLocal:CaseExchange):(local?LocalVersion:Version));
+                writer.Write(Revision.ToByteArray());writer.Write(secret);
                 if(local)writer.Write(Convert.FromBase64String(LocalToken));
                 writer.Write(Count);
                 foreach(var rule in Rules){
@@ -144,10 +148,12 @@ sealed class OcrProfile {
             using(var data=new MemoryStream(plain,false))
             using(var reader=new BinaryReader(data,new UTF8Encoding(false,true))){
                 int version=reader.ReadInt32();
-                if(version!=1&&version!=Version&&(imported||version!=LocalVersion))throw new InvalidDataException();
+                bool hasToken=version==LocalVersion||version==CaseLocal;
+                bool caseFormat=version==CaseLocal||version==CaseExchange;
+                if(version!=1&&version!=Version&&version!=CaseExchange&&!(hasToken&&!imported))throw new InvalidDataException();
                 var revision=new Guid(reader.ReadBytes(16));
                 var key=reader.ReadBytes(32);
-                var token=version==LocalVersion?reader.ReadBytes(32):null;
+                var token=hasToken?reader.ReadBytes(32):null;
                 if(token!=null&&token.Length!=32)throw new InvalidDataException();
                 int count=reader.ReadInt32();
                 if(key.Length!=32||count<0||(count==0&&(imported||version==1))||count>MaxRules)throw new InvalidDataException();
@@ -169,10 +175,11 @@ sealed class OcrProfile {
                         kind.Length>40||kind.Any(Char.IsControl)||(tag!=""&&(tag.Length!=44||Convert.FromBase64String(tag).Length!=32)))
                         throw new InvalidDataException();
                     var rule=new ProfileRule(scope,id,kind,tag,term,value);
+                    if(rule.MatchCase&&(!caseFormat||String.IsNullOrWhiteSpace(term)))throw new InvalidDataException();
                     if(term.Length>0){
-                        string canonical=OcrReport.CustomKey(term);
+                        string canonical=OcrReport.CustomKey(term,rule.MatchCase);
                         if(Id(Convert.FromBase64String(scope),canonical)!=id)throw new InvalidDataException();
-                        rule=rule.Identified(OcrReport.Custom,canonical);
+                        rule=rule.Identified(rule.MatchCase?OcrReport.Exact:OcrReport.Custom,canonical);
                     }
                     profile.Add(rule);
                 }

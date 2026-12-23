@@ -1,6 +1,6 @@
 # ClickBadge — Guide utilisateur
 
-WINDOWS 64 BITS / VERSION 1.26.0
+WINDOWS 64 BITS / VERSION 1.27.0
 
 Créez une série de captures pour illustrer une procédure. Chaque clic détecté donne une image originale et une copie avec un cercle numéroté.
 
@@ -171,11 +171,13 @@ La **Détection OCR** lit le texte de chaque capture avec le moteur Windows inst
 1. Arrêtez l’enregistrement puis ouvrez **Modifier les captures…**. Choisissez la session et cliquez sur **Détection OCR…** en haut à droite.
 2. Attendez la fin de la lecture des captures complètes. L’outil analyse les images avant les recadrages en attente et sans les repères. Il inclut les lignes décochées pour pouvoir les réactiver ensuite. Seules les lignes conservées seront enregistrées.
 3. La liste regroupe les adresses e-mail, les IPv4, certains identifiants tels que `12345-jdoe`, les téléphones français usuels et les codes de récupération possibles. Vérifiez le nombre d’occurrences et les numéros des captures d’origine.
-4. Pour ajouter un nom ou une référence, saisissez le texte à rechercher puis cliquez sur **Rechercher**. Séparez plusieurs expressions par un point-virgule. La recherche utilise le texte lu sur une même ligne et ignore les différences de casse.
+4. Pour ajouter un nom ou une référence, saisissez le texte à rechercher puis cliquez sur **Rechercher**. Séparez plusieurs expressions par un point-virgule. La recherche porte sur une même ligne. Par défaut, **Respecter la casse** est décoché. Pour trouver uniquement `DUPONT` et ignorer `Dupont` ou `dupont`, cochez cette option puis cliquez sur **Rechercher**. Le choix vaut pour toutes les expressions saisies dans ce champ.
 
 [![Table de contrôle OCR avec cinq valeurs fictives trouvées sur trois images de démonstration](OCR.png)](OCR.png)
 
 _Données de démonstration. Quatre valeurs sont reconnues automatiquement et le nom est ajouté à la recherche. Les valeurs lues sont cachées par défaut._
+
+Les lignes **Texte (Aa)** distinguent les majuscules des minuscules. Après un changement de casse, relancez la recherche et vérifiez les remplacements. Si l’OCR se trompe sur une majuscule, la recherche peut manquer la donnée. Les règles des profils et les catégories automatiques restent actives indépendamment de cette case.
 
 ### Contrôler les propositions
 
@@ -401,10 +403,11 @@ Sur l’écran d’accueil, cliquez sur **Profils et règles OCR…**. Vous pouv
 
 1. Choisissez un **Profil OCR** ou cliquez sur **Nouveau profil…**. Donnez-lui un nom sans information sensible et cliquez sur **Continuer**.
 2. Cliquez sur **Ajouter…**. Dans **Source à rechercher**, saisissez la valeur complète. La saisie est masquée par défaut. Le type détecté s’affiche sous le champ.
-3. Saisissez le **Texte fictif** ou cochez **Masque noir**. Cliquez sur **Ajouter**. Répétez ces étapes pour les autres règles.
-4. Vérifiez les lignes du tableau puis cliquez sur **Enregistrer le profil**. Un nouveau profil est créé sur le disque au premier enregistrement de ses règles.
+3. Pour limiter la règle à la graphie saisie, cochez **Respecter la casse**. Cette option active aussi **Forcer la recherche littérale**. Le profil chiffré conserve alors la source en toutes lettres.
+4. Saisissez le **Texte fictif** ou cochez **Masque noir**. Cliquez sur **Ajouter**. Répétez ces étapes pour les autres règles.
+5. Vérifiez les lignes du tableau puis cliquez sur **Enregistrer le profil**. Un nouveau profil est créé sur le disque au premier enregistrement de ses règles.
 
-[![Formulaire d’ajout d’une règle pour remplacer un nom fictif par un autre](Regle-ajout.png)](Regle-ajout.png)
+[![Règle sensible à la casse pour remplacer Durand DUPONT par Contact 01](Regle-ajout.png)](Regle-ajout.png)
 
 _Exemple avec des données de démonstration. La source est affichée ici pour illustrer la saisie._
 
@@ -413,6 +416,7 @@ _Exemple avec des données de démonstration. La source est affichée ici pour i
 Filtrez les lignes par type ou par remplacement. Si vous connaissez la donnée initiale, cochez **Source exacte** puis saisissez-la en entier. La recherche utilise les mêmes conventions que l’OCR, notamment pour la casse des adresses e-mail et les espaces dans les numéros de téléphone.
 
 - **Empreinte uniquement** signifie que le texte original n’a pas été conservé. Vous pouvez retrouver sa règle et modifier la valeur fictive sans afficher l’original.
+- La colonne **Casse** indique **Oui** pour une règle sensible à la casse, **Non** pour une recherche littérale sans distinction de casse et **—** pour une catégorie automatique. Pour modifier ce choix, ouvrez la règle et changez la case **Respecter la casse**. Si seule une empreinte est disponible, cochez **Changer la source** et ressaisissez le texte.
 - Les recherches libres restent masquées jusqu’à ce que vous cochiez **Afficher les recherches libres**. Vous pouvez alors les filtrer par leur contenu.
 - Double-cliquez sur une règle ou choisissez **Modifier…**. Changez le texte fictif ou le masque noir. Pour remplacer aussi la valeur à rechercher, cochez **Changer la source**. Cliquez sur **Valider**.
 
@@ -434,7 +438,7 @@ Pour abandonner les changements en attente, cliquez sur **Recharger** et confirm
 
 ## Partager un profil OCR avec un collègue
 
-Le partage utilise un fichier `.cgocrx` protégé par mot de passe. Il est accessible depuis l’accueil, sans ouvrir de session. Utilisez ClickBadge sur les deux postes. Les fichiers d’échange créés avec Capture Guide 1.7 à 1.26 sont compatibles. Le bouton **Partager…** de la fenêtre **Détection OCR** donne accès aux mêmes commandes.
+Le partage utilise un fichier `.cgocrx` protégé par mot de passe. Il est accessible depuis l’accueil, sans ouvrir de session. Utilisez ClickBadge sur les deux postes. Les fichiers d’échange de Capture Guide 1.7 à 1.26 et de ClickBadge 1.26.0 restent compatibles. Si au moins une règle respecte la casse, tous les destinataires doivent utiliser ClickBadge 1.27.0 ou une version ultérieure. Le bouton **Partager…** de la fenêtre **Détection OCR** donne accès aux mêmes commandes.
 
 ### Exporter un profil
 
@@ -480,6 +484,8 @@ Utilisez la fusion pour réunir les règles de votre équipe et les vôtres. Cli
 _Pour deux profils locaux, sélectionnez le second dans la liste. Aucun mot de passe d’échange n’est demandé dans ce cas._
 
 ### Choisir les valeurs à conserver
+
+Deux graphies distinctes avec **Respecter la casse** restent deux règles après fusion. Pour le même texte, la règle qui respecte la casse est prioritaire. Si elle ne correspond pas, une règle sans distinction de casse peut s’appliquer. Par exemple, la règle stricte `DUPONT` peut masquer ce nom en noir, tandis que la règle générale remplace `Dupont` et `dupont` par `Contact 01`.
 
 | État | Résultat |
 | --- | --- |
@@ -708,4 +714,4 @@ _Le texte de la licence est intégré à ClickBadge._
 
 ---
 
-ClickBadge 1.26.0 · © 2026 lambda-it-mu · Windows 11 x64 avec .NET Framework 4.8 · Aucune installation ni extension requise. L’outil ne transmet pas les fichiers, n’enregistre pas les touches saisies et ne produit pas de vidéo. Le mode fenêtre utilise Windows Graphics Capture. Les captures sont enregistrées en clair.
+ClickBadge 1.27.0 · © 2026 lambda-it-mu · Windows 11 x64 avec .NET Framework 4.8 · Aucune installation ni extension requise. L’outil ne transmet pas les fichiers, n’enregistre pas les touches saisies et ne produit pas de vidéo. Le mode fenêtre utilise Windows Graphics Capture. Les captures sont enregistrées en clair.

@@ -88,6 +88,12 @@ Les raccourcis prennent la priorité dans la fenêtre capturée au premier plan.
 
 Le fichier local `%LOCALAPPDATA%\ClickBadge\raccourcis.txt` contient uniquement quatre paires de caractères ASCII, chacune formée du modificateur (C, A ou G) puis de la lettre. Les valeurs par défaut donnent `AQAZADAF`. Un fichier absent, invalide ou contenant un doublon rétablit ces quatre valeurs en mémoire. Les raccourcis sont indépendants des placements de fenêtres et des profils OCR.
 
+## Casse des recherches OCR
+
+Dans **Détection OCR…**, la case **Respecter la casse** est décochée par défaut. Elle s’applique aux expressions de la recherche complémentaire. Cliquez sur **Rechercher** après toute modification. La recherche de `DUPONT` avec cette option ne trouve ni `Dupont` ni `dupont`. Vérifiez les aperçus, car une erreur de casse de l’OCR peut empêcher un masquage.
+
+Dans **Profils et règles OCR…**, la colonne **Casse** indique le choix enregistré pour chaque recherche littérale. Les règles **Texte (Aa)** conservent les majuscules et minuscules de la source dans le profil chiffré. La duplication, le partage et la fusion préservent ce choix. Une règle sensible à la casse a priorité sur une règle générale pour le même texte. Les catégories automatiques gardent leur fonctionnement propre.
+
 ## OCR par capture
 
 Configurez les associations de sites avant l’enregistrement. À l’ouverture de **Détection OCR…**, le mode **Automatique • par capture** apparaît quand les empreintes des sites varient. **Profils par capture…** indique le profil et le motif du choix de chaque image. La priorité s’applique séparément à chaque capture, dans l’ordre site exact, application locale, profil par défaut, puis sans profil.
@@ -112,7 +118,7 @@ La validation recalcule les propositions sur le texte déjà lu. Les corrections
 Dans **Profils et règles OCR…**, sélectionnez le profil et utilisez **Renommer…**. Les affectations enregistrées suivent son nouveau nom, y compris après plusieurs renommages ou une modification de ses règles. Les sessions fermées restent intactes. Dupliquer un profil ou importer un fichier crée une identité indépendante.
 
 - Le profil local chiffré contient un identifiant stable propre à cette copie. Pour les profils sans identifiant stable, ClickBadge conserve l’identifiant associé au nom initial lors de la première modification ou du premier renommage. Le fichier de session reste inchangé. Si un lien est rompu, sélectionnez de nouveau le profil et enregistrez le tri.
-- ClickBadge lit le format local v3, également pris en charge par Capture Guide à partir de la version 1.15. Le format d’échange protégé `.cgocrx` utilise la version 2 et exclut l’identifiant local. Les choix manuels restent propres au compte Windows et au poste.
+- ClickBadge lit les profils existants sans conversion préalable. Sans règle sensible à la casse, le format local reste en v3 et le contenu du fichier d’échange protégé `.cgocrx` en v2. Les profils avec au moins une règle sensible à la casse exigent ClickBadge 1.27.0 ou supérieur (format local v5, contenu d’échange v4). Le fichier d’échange exclut l’identifiant local. Les choix manuels restent propres au compte Windows et au poste.
 - Un profil dont le fichier a été copié à l’identique en dehors du gestionnaire peut devenir ambigu. Dans ce cas, le logiciel signale le choix comme indisponible. Utilisez **Dupliquer…** pour créer une copie indépendante.
 
 ## Accueil et navigation
@@ -161,7 +167,7 @@ Le fichier local `%LOCALAPPDATA%\ClickBadge\theme.txt` ne contient que le choix 
 
 ## Dépendances et fonctionnement hors ligne
 
-L’[inventaire des dépendances directes](lambda-it-mu_Dependances_ClickBadge_v1.26.0.json) est produit à partir des métadonnées de l’exécutable, des références du compilateur et des ressources HTML. Il ne recense pas les dépendances internes de Windows. Les numéros des références WinRT et .NET sont ceux des contrats du binaire. Les mises à jour des composants sont gérées sur le poste.
+L’[inventaire des dépendances directes](lambda-it-mu_Dependances_ClickBadge_v1.27.0.json) est produit à partir des métadonnées de l’exécutable, des références du compilateur et des ressources HTML. Il ne recense pas les dépendances internes de Windows. Les numéros des références WinRT et .NET sont ceux des contrats du binaire. Les mises à jour des composants sont gérées sur le poste.
 
 | Composant | Usage |
 | --- | --- |

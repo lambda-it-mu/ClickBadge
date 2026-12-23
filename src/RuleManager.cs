@@ -95,10 +95,11 @@ sealed partial class RuleManager : FluentForm {
         grid.DefaultCellStyle.Padding=new Padding(4,0,4,0);
         grid.DefaultCellStyle.SelectionBackColor=Fluent.Selected;grid.DefaultCellStyle.SelectionForeColor=Ink;
         grid.GridColor=Fluent.Border;grid.AutoSizeColumnsMode=DataGridViewAutoSizeColumnsMode.Fill;
-        string[] labels={"Type","Source","Remplacement","État"};
-        int[] widths={20,30,34,16};
+        string[] labels={"Type","Source","Remplacement","État","Casse"};
+        int[] widths={18,27,30,14,11};
         for(int i=0;i<labels.Length;i++)grid.Columns.Add(new DataGridViewTextBoxColumn{
             HeaderText=labels[i],FillWeight=widths[i],SortMode=DataGridViewColumnSortMode.NotSortable});
+        grid.Columns[4].ToolTipText="Respecter la casse pour cette recherche littérale";
         grid.Columns[2].DefaultCellStyle.BackColor=Fluent.Positive;
         grid.Columns[2].DefaultCellStyle.ForeColor=Teal;
         page.Controls.Add(grid,0,5);
@@ -279,7 +280,8 @@ sealed partial class RuleManager : FluentForm {
                 }
                 foreach(var rule in rows){
                     string term=rule.Term==""?"Empreinte uniquement":reveal.Checked?rule.Term:"••••••";
-                    int i=grid.Rows.Add(rule.Kind,term,MergeItem.Describe(rule.Value),book.State(rule));
+                    int i=grid.Rows.Add(rule.Kind,term,MergeItem.Describe(rule.Value),book.State(rule),
+                        rule.Term==""?"—":rule.MatchCase?"Oui":"Non");
                     grid.Rows[i].Height=grid.Font.Height+16;grid.Rows[i].Tag=rule;
                     if(rule==focus)grid.CurrentCell=grid.Rows[i].Cells[0];
                 }
@@ -323,7 +325,7 @@ sealed partial class RuleManager : FluentForm {
         readonly ProfileRule previous;
         readonly TextBox source=new TextBox{Anchor=AnchorStyles.Left|AnchorStyles.Right,MaxLength=512,UseSystemPasswordChar=true,AccessibleName="Source à rechercher"};
         readonly TextBox replacement=new TextBox{Anchor=AnchorStyles.Left|AnchorStyles.Right,MaxLength=512,AccessibleName="Texte fictif"};
-        readonly CheckBox change=Toggle("Changer la source"),show=Toggle("Afficher la saisie"),literal=Toggle("Forcer la recherche littérale"),mask=Toggle("Masque noir");
+        readonly CheckBox change=Toggle("Changer la source"),show=Toggle("Afficher la saisie"),literal=Toggle("Forcer la recherche littérale"),matchCase=Toggle("Respecter la casse"),mask=Toggle("Masque noir");
         readonly Label kind=Caption(""),message=Caption("",true);
         readonly Button apply;
         public ProfileRule Result {get;private set;}
@@ -335,7 +337,7 @@ sealed partial class RuleManager : FluentForm {
             var title=Caption(adding?"Ajouter une règle":"Modifier une règle",true);title.Font=new Font("Segoe UI",16,FontStyle.Bold);
             page.Controls.Add(title,0,0);
             page.Controls.Add(Line(Caption("Source à rechercher",true),change,show),0,1);
-            page.Controls.Add(source,0,2);page.Controls.Add(Line(kind,literal),0,3);
+            page.Controls.Add(source,0,2);page.Controls.Add(Line(kind,literal,matchCase),0,3);
             page.Controls.Add(Caption("Une recherche littérale conserve le texte saisi dans le profil chiffré. Il sera accessible aux destinataires en cas de partage."),0,4);
             page.Controls.Add(Line(Caption("Texte fictif",true),mask),0,5);
             page.Controls.Add(replacement,0,6);page.Controls.Add(message,0,7);
@@ -344,25 +346,39 @@ sealed partial class RuleManager : FluentForm {
             page.Controls.Add(Line(Caption("Enregistrement définitif dans la fenêtre des règles"),back,apply),0,8);
             Controls.Add(page);AcceptButton=apply;CancelButton=back;
             change.Checked=adding;change.Visible=!adding;
-            if(!adding){replacement.Text=item.Value;mask.Checked=item.Value.Length==0;literal.Checked=item.Term!="";}
+            if(!adding){replacement.Text=item.Value;mask.Checked=item.Value.Length==0;literal.Checked=item.Term!="";matchCase.Checked=item.MatchCase;}
             foreach(var input in new[]{source,replacement})input.TextChanged+=(s,e)=>RefreshFields();
+            bool literalBeforeCase=literal.Checked;
             change.CheckedChanged+=(s,e)=>{
+                if(!change.Checked){matchCase.Checked=previous.MatchCase;literal.Checked=previous.Term!="";literalBeforeCase=literal.Checked;}
                 source.Text=change.Checked?previous.Term:"";RefreshFields();
                 if(change.Checked)source.Focus();
             };
             show.CheckedChanged+=(s,e)=>source.UseSystemPasswordChar=!show.Checked;
-            literal.CheckedChanged+=(s,e)=>RefreshFields();mask.CheckedChanged+=(s,e)=>RefreshFields();
+            matchCase.CheckedChanged+=(s,e)=>{
+                if(matchCase.Checked){literalBeforeCase=literal.Checked;literal.Checked=true;}
+                else literal.Checked=literalBeforeCase;
+                RefreshFields();
+            };
+            literal.CheckedChanged+=(s,e)=>{
+                if(!literal.Checked&&matchCase.Checked){literalBeforeCase=false;matchCase.Checked=false;}
+                RefreshFields();
+            };
+            mask.CheckedChanged+=(s,e)=>RefreshFields();
             Shown+=(s,e)=>{if(adding)source.Focus();else if(!mask.Checked)replacement.Focus();};
             RefreshFields();ResumeLayout(true);
         }
         void RefreshFields(){
             bool changing=change.Checked;
-            source.Enabled=show.Enabled=literal.Enabled=changing;
+            source.Enabled=show.Enabled=changing;
+            matchCase.Enabled=changing||(previous!=null&&previous.Term.Length>0);
+            literal.Enabled=changing;
             replacement.Enabled=!mask.Checked;
             bool hasSource=!changing||!String.IsNullOrWhiteSpace(source.Text);
             try{
-                string type=changing&&hasSource?OcrReport.Manual(source.Text,literal.Checked).Kind:null;
-                kind.Text=!changing?"Source conservée   •   "+previous.Kind:!hasSource?"Saisissez la valeur complète.":
+                string type=changing&&hasSource?OcrReport.Manual(source.Text,literal.Checked,matchCase.Checked).Kind:null;
+                kind.Text=!changing?"Source conservée":!hasSource?"Saisissez la source.":
+                    type==OcrReport.Exact?"Type   •   Texte (Aa)":
                     type==OcrReport.Custom?"Type   •   Recherche littérale":"Type   •   "+type;
                 message.ForeColor=Gray;
                 message.Text=mask.Checked?"La zone sera remplacée par un rectangle noir opaque.":
@@ -374,7 +390,9 @@ sealed partial class RuleManager : FluentForm {
         }
         void ApplyRule(){
             try{
-                Result=book.Set(previous,change.Checked?source.Text:null,mask.Checked?"":replacement.Text,literal.Checked);
+                bool caseChanged=previous!=null&&previous.Term!=""&&matchCase.Checked!=previous.MatchCase;
+                string term=change.Checked?source.Text:caseChanged?previous.Term:null;
+                Result=book.Set(previous,term,mask.Checked?"":replacement.Text,literal.Checked,matchCase.Checked);
                 DialogResult=DialogResult.OK;
             }catch(ArgumentException ex){message.ForeColor=Fluent.Danger;message.Text=ex.Message;}
             catch(Exception){message.ForeColor=Fluent.Danger;message.Text="Règle non ajoutée. Vérifiez la saisie et la taille du profil.";}
