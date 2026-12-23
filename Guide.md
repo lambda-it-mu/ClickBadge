@@ -1,6 +1,6 @@
 # ClickBadge — Guide utilisateur
 
-WINDOWS 64 BITS / VERSION 1.34.0
+WINDOWS 64 BITS / VERSION 1.35.0
 
 Créez une série de captures pour illustrer une procédure. Chaque clic détecté donne une image originale et une copie avec un cercle numéroté.
 
@@ -170,6 +170,17 @@ _Guide bleu (2) et Validation sont ajoutés. Le style Guide bleu existant et le 
 - **Créer une copie** conserve le style local et ajoute le style reçu sous un nom disponible, par exemple **Guide bleu (2)**.
 
 La copie est proposée par défaut. Si une copie numérotée identique existe déjà, **Conserver** est proposé. Décochez puis recochez un conflit pour revenir à la copie. Le remplacement nécessite toujours un choix explicite.
+
+### Appliquer un choix à tous les conflits
+
+1. À partir de deux conflits, ouvrez **Tous les conflits** sous la liste. Le nombre entre parenthèses indique combien de lignes sont concernées.
+2. Choisissez **Conserver**, **Remplacer** ou **Créer une copie**. Ce choix s’applique à tous les conflits, même décochés. Les nouveaux styles et les doublons identiques gardent leur état.
+3. Pour faire une exception, modifiez la colonne **Action** sur la ligne concernée. Si vous réutilisez **Tous les conflits**, le nouveau choix s’applique aussi aux exceptions.
+4. Contrôlez le nombre de remplacements avant de confirmer l’import. Vous pouvez encore tout annuler.
+
+[![Trois conflits avec un remplacement, une conservation et une copie](Styles-conflits.png)](Styles-conflits.png)
+
+_Après avoir choisi Remplacer pour les trois conflits, on conserve Guide et on crée une copie de Navigation. Seul Contrôle est remplacé._
 
 L’import ne change ni les préférences ni les sessions. Un fichier illisible ou incompatible est refusé en entier. Si la bibliothèque a changé dans une autre fenêtre, rouvrez l’éditeur pour actualiser les styles.
 
@@ -817,4 +828,4 @@ _Le texte de la licence est intégré à ClickBadge._
 
 ---
 
-ClickBadge 1.34.0 · © 2026 lambda-it-mu · Windows 11 x64 avec .NET Framework 4.8 · Aucune installation ni extension requise. L’outil ne transmet pas les fichiers, n’enregistre pas les touches saisies et ne produit pas de vidéo. Le mode fenêtre utilise Windows Graphics Capture. Les captures sont enregistrées en clair.
+ClickBadge 1.35.0 · © 2026 lambda-it-mu · Windows 11 x64 avec .NET Framework 4.8 · Aucune installation ni extension requise. L’outil ne transmet pas les fichiers, n’enregistre pas les touches saisies et ne produit pas de vidéo. Le mode fenêtre utilise Windows Graphics Capture. Les captures sont enregistrées en clair.

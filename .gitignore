@@ -27,7 +27,7 @@
 /tests/*
 !/tests/*.cs
 !/tests/Verifier-Dependances.ps1
-!/lambda-it-mu_Dependances_ClickBadge_v1.34.0.json
+!/lambda-it-mu_Dependances_ClickBadge_v1.35.0.json
 
 !/Apercu-masquage.png
 !/Apercu-OCR.png
@@ -48,6 +48,7 @@
 !/Annotations.png
 !/Style-repere.png
 !/Styles-import.png
+!/Styles-conflits.png
 !/Styles-export.png
 !/Reperes.png
 !/Reperes-selection.png

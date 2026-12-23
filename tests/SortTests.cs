@@ -697,6 +697,76 @@ class SortTests {
         grid.EndEdit();
         Check((string)grid.Rows[row].Cells[3].Value==action,"choix dans la liste de la ligne "+(row+1)+" : "+action);
     }
+    static async Task ConflictVisual(Form parent,string root,string original,MarkerStyle blue,MarkerStyle green){
+        string file=Path.Combine(root,"conflits.cbstyles");
+        Environment.CurrentDirectory=Directory.CreateDirectory(Path.Combine(root,"conflits")).FullName;
+        MarkerLibrary.Export(file,new[]{
+            new MarkerTransfer("Contrôle",blue),new MarkerTransfer("Guide",green),
+            new MarkerTransfer("Navigation",blue),new MarkerTransfer("Repère rouge",MarkerStyle.Standard),
+            new MarkerTransfer("Validation",green)
+        });
+        var book=new MarkerLibrary();
+        using(var empty=new MarkerExchangeWindow(book,book.PreviewImport(file),true))
+            Check(Field<Button>(empty,"allConflicts")==null,"commande collective absente sans conflit");
+        book.Create("Contrôle",green);book.Create("Guide",blue);book.Create("Navigation",green);
+        book.Create("Repère rouge",MarkerStyle.Standard);
+        string before=Fingerprint(LocalPreference.Folder);
+        var entries=book.PreviewImport(file);
+        using(var dialog=new MarkerExchangeWindow(book,entries,true)){
+            dialog.Show(parent);await Task.Delay(180);
+            var menu=Field<ContextMenuStrip>(dialog,"conflictMenu");
+            var button=Field<Button>(dialog,"allConflicts");
+            var grid=Field<DataGridView>(dialog,"grid");
+            var accept=Field<Button>(dialog,"accept");
+            Check(button.Visible&&button.Text.Contains("(3)")&&button.Right<=button.Parent.ClientSize.Width,
+                "nombre de conflits et commande visibles");
+            button.PerformClick();await Task.Delay(100);
+            Check(menu.Visible&&menu.Items.Count==3,"menu collectif ouvert depuis la fenêtre d’import");
+            menu.Items[0].PerformClick();menu.Close();
+            Check(dialog.Selection().Single().Name=="Validation"&&grid.Rows[3].ReadOnly,
+                "conservation collective sans modifier le nouveau style ni le doublon");
+            grid.Rows[4].Cells[0].Value=false;
+            Check(!accept.Enabled,"aucune écriture si tout est conservé ou écarté");
+            menu.Items[1].PerformClick();
+            Check(dialog.Count==3&&dialog.Selection().All(e=>e.Action==MarkerAction.Replace)&&accept.Text.Contains("(3)"),
+                "remplacement des trois conflits sans réactiver le style écarté");
+            menu.Items[2].PerformClick();
+            Check(dialog.Count==3&&dialog.Selection().All(e=>e.Action==MarkerAction.Copy&&e.Target.EndsWith(" (2)"))&&
+                accept.Text=="Importer","copies collectives et actualisation des noms locaux");
+            ChooseImport(grid,0,"Remplacer");
+            menu.Items[0].PerformClick();
+            Check(dialog.Count==0&&Fingerprint(LocalPreference.Folder)==before,"choix collectif réappliqué sans écriture");
+            menu.Items[1].PerformClick();
+            ((Button)dialog.CancelButton).PerformClick();
+            Check(dialog.DialogResult==DialogResult.Cancel&&Fingerprint(LocalPreference.Folder)==before,
+                "annulation du remplacement collectif");
+            dialog.Close();
+        }
+        using(var dialog=new MarkerExchangeWindow(book,entries,true)){
+            dialog.Show(parent);await Task.Delay(180);
+            var menu=Field<ContextMenuStrip>(dialog,"conflictMenu");
+            var grid=Field<DataGridView>(dialog,"grid");
+            var accept=Field<Button>(dialog,"accept");
+            Check(dialog.Selection().Count(e=>e.Action==MarkerAction.Copy)==3,"réouverture sans choix collectif mémorisé");
+            menu.Items[1].PerformClick();
+            ChooseImport(grid,1,"Conserver");
+            ChooseImport(grid,2,"Créer une copie");
+            grid.CurrentCell=grid.Rows[0].Cells[1];
+            Check(dialog.Count==3&&accept.Text.Contains("(1)")&&dialog.Selection()[0].Action==MarkerAction.Replace&&
+                dialog.Selection()[1].Action==MarkerAction.Copy&&dialog.Selection()[2].Action==MarkerAction.Add,
+                "deux exceptions individuelles et un seul remplacement compté");
+            await Task.Delay(250);
+            using(var image=await new Source(Target.Demo(dialog.Handle),false).Take(true,null,false))
+                image.Image.Save(Path.Combine(original,"styles-conflits.png"),ImageFormat.Png);
+            accept.PerformClick();
+            var saved=new MarkerLibrary();
+            Check(dialog.DialogResult==DialogResult.OK&&saved.Names.Count()==6&&saved.Get("Contrôle").Encode()==blue.Encode()&&
+                saved.Get("Guide").Encode()==blue.Encode()&&saved.Get("Navigation").Encode()==green.Encode()&&
+                saved.Get("Navigation (2)").Encode()==blue.Encode()&&saved.Get("Validation").Encode()==green.Encode()&&
+                saved.Get("Repère rouge").Encode()==MarkerStyle.Standard.Encode(),"résultat du lot et des exceptions après réouverture");
+            dialog.Close();
+        }
+    }
     static async Task TransferVisual(Form parent){
         string original=Environment.CurrentDirectory;
         string root=Directory.CreateDirectory(Path.GetFullPath("partage-"+Guid.NewGuid().ToString("N"))).FullName;
@@ -710,6 +780,7 @@ class SortTests {
             sender.Create("Repère rouge",MarkerStyle.Standard);sender.Create("Usage personnel",blue);
             using(var export=new MarkerExchangeWindow(sender,sender.ExportList(),false,"Guide bleu")){
                 export.Show(parent);await Task.Delay(320);
+                Check(Field<Button>(export,"allConflicts")==null,"commande collective absente à l’export");
                 Check(export.Selection().Single().Name=="Guide bleu","export limité par défaut au style choisi");
                 export.SelectStyles(false);
                 Check(!Field<Button>(export,"accept").Enabled,"export désactivé sans sélection");
@@ -736,6 +807,7 @@ class SortTests {
             using(var dialog=new MarkerExchangeWindow(target,rows,true)){
                 dialog.Show(parent);await Task.Delay(350);
                 var grid=Field<DataGridView>(dialog,"grid");
+                Check(Field<Button>(dialog,"allConflicts")==null,"choix individuel seul pour un conflit unique");
                 Check(dialog.Count==2&&grid.Rows[1].ReadOnly&&grid.Rows[0].Cells[2].Value.ToString()=="Guide bleu (2)",
                     "aperçu des copies et des doublons");
                 dialog.SelectStyles(false);dialog.SelectStyles(true);
@@ -779,6 +851,7 @@ class SortTests {
                     "remplacement du style initial après un premier import en copie");
                 dialog.Close();
             }
+            await ConflictVisual(parent,root,original,blue,green);
         }finally{Environment.CurrentDirectory=original;}
     }
     static async Task Visual(Form parent){

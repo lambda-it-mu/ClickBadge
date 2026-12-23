@@ -1,5 +1,9 @@
 # ClickBadge — Historique des versions
 
+## 1.35.0
+
+- Une même décision peut s’appliquer à tous les conflits d’un import. Chaque choix reste modifiable individuellement avant validation.
+
 ## 1.34.0
 
 - Lorsque deux styles portent le même nom, l’aperçu permet de les comparer et de conserver le style existant, de le remplacer ou de créer une copie.

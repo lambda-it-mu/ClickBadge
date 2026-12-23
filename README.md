@@ -116,6 +116,8 @@ Si deux styles de même nom diffèrent, comparez les aperçus et choisissez une 
 - **Remplacer** applique les réglages reçus sous le nom local.
 - **Créer une copie** ajoute un style sous un nom numéroté disponible.
 
+Avec ClickBadge 1.35.0 ou supérieur, le menu **Tous les conflits** apparaît dès que deux styles ou plus sont en conflit. Choisissez une action commune, puis ajustez les exceptions dans la colonne **Action**. Chaque utilisation du menu s’applique à tous les conflits, y compris les lignes décochées et les exceptions. Les nouveaux styles et les doublons identiques gardent leur état. Vous pouvez annuler sans modifier la bibliothèque.
+
 La copie est proposée par défaut, sauf si une copie numérotée identique existe déjà. Seuls les remplacements explicitement choisis sont comptés sur le bouton de confirmation. L’import enregistre le lot en une seule écriture. Les sessions et les réglages par défaut restent inchangés. Voir le [guide illustré](Guide.md#styles-partage).
 
 ## Couleur des masques
@@ -205,7 +207,7 @@ Le fichier local `%LOCALAPPDATA%\ClickBadge\theme.txt` ne contient que le choix 
 
 ## Dépendances et fonctionnement hors ligne
 
-L’[inventaire des dépendances directes](lambda-it-mu_Dependances_ClickBadge_v1.34.0.json) est produit à partir des métadonnées de l’exécutable, des références du compilateur et des ressources HTML. Il ne recense pas les dépendances internes de Windows. Les numéros des références WinRT et .NET sont ceux des contrats du binaire. Les mises à jour des composants sont gérées sur le poste.
+L’[inventaire des dépendances directes](lambda-it-mu_Dependances_ClickBadge_v1.35.0.json) est produit à partir des métadonnées de l’exécutable, des références du compilateur et des ressources HTML. Il ne recense pas les dépendances internes de Windows. Les numéros des références WinRT et .NET sont ceux des contrats du binaire. Les mises à jour des composants sont gérées sur le poste.
 
 | Composant | Usage |
 | --- | --- |

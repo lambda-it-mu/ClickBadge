@@ -160,6 +160,8 @@ sealed class MarkerExchangeWindow : FluentForm {
     const string Keep="Conserver",Replace="Remplacer",Copy="Créer une copie";
     readonly MarkerLibrary library;
     readonly MarkerTransfer[] choices;
+    readonly ContextMenuStrip conflictMenu;
+    readonly Button allConflicts;
     readonly PictureBox localPreview=new PictureBox{Dock=DockStyle.Fill,SizeMode=PictureBoxSizeMode.Zoom,AccessibleName="Style existant"};
     readonly Label localLabel=Caption("Existant"),incomingLabel=Caption("Reçu");
     readonly TableLayoutPanel comparison=new TableLayoutPanel{Dock=DockStyle.Fill,RowCount=2,ColumnCount=2};
@@ -194,7 +196,11 @@ sealed class MarkerExchangeWindow : FluentForm {
             page.RowStyles.Add(h==0?new RowStyle(SizeType.Percent,100):new RowStyle(SizeType.Absolute,h));
         var heading=Caption(title);heading.Font=new Font("Segoe UI",16,FontStyle.Bold);
         page.Controls.Add(heading,0,0);
-        page.Controls.Add(Caption(import?"Pour chaque conflit, choisissez une action dans la liste. Comparez les deux styles avant de confirmer l’import.":
+        int conflicts=import?rows.Count(r=>r.Conflict):0;
+        string instructions=conflicts>1?"Choisissez une action pour tous les conflits, puis ajustez chaque ligne dans la colonne Action.":
+            conflicts==1?"Comparez les deux styles, puis choisissez une action pour le conflit.":
+            "Vérifiez les styles à importer. Les styles identiques de même nom sont ignorés.";
+        page.Controls.Add(Caption(import?instructions:
             "Cochez les styles enregistrés à partager. Le fichier contient leurs noms et leurs réglages en clair. Vérifiez les noms avant de le transmettre."),0,1);
         grid.Dock=DockStyle.Fill;grid.AllowUserToAddRows=grid.AllowUserToDeleteRows=grid.AllowUserToResizeRows=false;
         grid.EnableHeadersVisualStyles=false;
@@ -232,13 +238,25 @@ sealed class MarkerExchangeWindow : FluentForm {
             }
         }
         page.Controls.Add(grid,0,2);
-        var tools=new TableLayoutPanel{Dock=DockStyle.Fill,Margin=Padding.Empty,ColumnCount=3,RowCount=1};
+        var tools=new TableLayoutPanel{Dock=DockStyle.Fill,Margin=Padding.Empty,ColumnCount=4,RowCount=1};
         tools.ColumnStyles.Add(new ColumnStyle(SizeType.Percent,100));
-        tools.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));tools.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
+        for(int i=1;i<4;i++)tools.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
         tools.RowStyles.Add(new RowStyle(SizeType.Percent,100));
         tools.Controls.Add(summary,0,0);
-        tools.Controls.Add(ActionFor("Tout cocher",Fluent.Ink,(s,e)=>SelectStyles(true)),1,0);
-        tools.Controls.Add(ActionFor("Tout décocher",Fluent.Ink,(s,e)=>SelectStyles(false)),2,0);
+        if(conflicts>1){
+            conflictMenu=new ContextMenuStrip();
+            conflictMenu.Items.Add(Keep,null,(s,e)=>ApplyToConflicts(MarkerAction.Keep));
+            conflictMenu.Items.Add(Replace,null,(s,e)=>ApplyToConflicts(MarkerAction.Replace));
+            conflictMenu.Items.Add(Copy,null,(s,e)=>ApplyToConflicts(MarkerAction.Copy));
+            allConflicts=ActionFor("Tous les conflits ("+conflicts+") ▾",Fluent.Ink,
+                (s,e)=>conflictMenu.Show(allConflicts,0,allConflicts.Height));
+            allConflicts.AccessibleName="Appliquer à tous les conflits";
+            allConflicts.AccessibleDescription="Les choix restent modifiables dans la colonne Action jusqu’à la confirmation.";
+            tools.Controls.Add(allConflicts,1,0);
+            Disposed+=(s,e)=>conflictMenu.Dispose();
+        }
+        tools.Controls.Add(ActionFor("Tout cocher",Fluent.Ink,(s,e)=>SelectStyles(true)),2,0);
+        tools.Controls.Add(ActionFor("Tout décocher",Fluent.Ink,(s,e)=>SelectStyles(false)),3,0);
         page.Controls.Add(tools,0,3);
         preview.AccessibleName="Aperçu du style actif";
         comparison.ColumnStyles.Add(new ColumnStyle(SizeType.Percent,50));
@@ -312,6 +330,14 @@ sealed class MarkerExchangeWindow : FluentForm {
         Render(preview,style);Render(localPreview,compare?entry.LocalStyle:null);
         details.Text=(compare?"Reçu   •   ":"")+"Cercle "+OpaqueColor.Hex(style.Ring)+"   •   "+style.Thickness+" px   •   Fond "+OpaqueColor.Hex(style.Fill)+
             "   •   Numéro "+OpaqueColor.Hex(style.Ink)+(style.Automatic?" (auto)":"")+"   •   "+style.Percent+" %";
+    }
+    void ApplyToConflicts(MarkerAction action){
+        if(!grid.EndEdit())return;
+        updating=true;
+        try{
+            for(int i=0;i<rows.Length;i++)
+                if(rows[i].Conflict)SetAction(i,action);
+        }finally{updating=false;RefreshCount();}
     }
     internal void SelectStyles(bool value){
         updating=true;

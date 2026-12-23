@@ -1,5 +1,5 @@
 {
-  "Application": "ClickBadge 1.34.0",
+  "Application": "ClickBadge 1.35.0",
   "Plateforme": "Windows 11 x64, .NET Framework 4.8 ou compatible",
   "ReferencesDirectes": [
     "mscorlib 4.0.0.0",
@@ -103,6 +103,7 @@
     "Reperes-selection.png",
     "Reperes.png",
     "Style-repere.png",
+    "Styles-conflits.png",
     "Styles-export.png",
     "Styles-import.png",
     "Tri.png",
