@@ -882,6 +882,21 @@ static class OcrTests {
         Check(Shortcuts.Save(defaults),"réécriture des préférences de test");
         key(Keys.Escape);Field<FluentButton>(ui,"home").PerformClick();
     }
+    [System.Runtime.InteropServices.DllImport("user32.dll",EntryPoint="SendMessageW")]
+    static extern IntPtr GetWindowIcon(IntPtr window,uint message,IntPtr size,IntPtr dpi);
+    static void CheckWindowIcons(Form window){
+        const uint WM_GETICON=0x007F;
+        Check(window.ShowInTaskbar&&window.ShowIcon&&window.Icon!=null,"icône de la fenêtre principale et présence dans la barre des tâches");
+        foreach(int size in new[]{0,1}){
+            IntPtr handle=GetWindowIcon(window.Handle,WM_GETICON,new IntPtr(size),IntPtr.Zero);
+            Check(handle!=IntPtr.Zero,"icône Windows "+(size==0?"petite":"grande"));
+            using(var bitmap=Icon.FromHandle(handle).ToBitmap()){
+                Color ring=bitmap.GetPixel(bitmap.Width/5,bitmap.Height/2);
+                Color badge=bitmap.GetPixel(bitmap.Width*2/3,bitmap.Height/4);
+                Check(ring.B>ring.R&&badge.R>badge.B&&bitmap.GetPixel(0,0).A==0,"anneau bleu, pastille rouge et fond transparent");
+            }
+        }
+    }
     public static async Task HomeVisual(Form parent){
         using(var shot=new CaptureSession(Sample()).Rows[0].Clean())
         using(var demo=new Form{Text="Démonstration",ClientSize=shot.Image.Size,ShowIcon=false,
@@ -891,6 +906,7 @@ static class OcrTests {
                 Field<Label>(ui,"folder").Text=@"C:\Captures";
                 ui.Show(parent);
                 await Task.Delay(400);
+                CheckWindowIcons(ui);
                 await ui.Inspect();
                 await Task.Delay(350);
                 using(var image=await new Source(Target.Demo(ui.Handle),false).Take(true,null,false))

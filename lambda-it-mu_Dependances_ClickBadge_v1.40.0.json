@@ -1,5 +1,5 @@
 {
-  "Application": "ClickBadge 1.39.0",
+  "Application": "ClickBadge 1.40.0",
   "Plateforme": "Windows 11 x64, .NET Framework 4.8 ou compatible",
   "ReferencesDirectes": [
     "mscorlib 4.0.0.0",
@@ -50,6 +50,7 @@
     "user32.dll!UnregisterHotKey",
     "user32.dll!WindowFromPoint"
   ],
+  "IconeWindows": "src/ClickBadge.ico",
   "ReferencesCompilation": [
     "System.Runtime.dll",
     "System.Runtime.InteropServices.WindowsRuntime.dll",
@@ -73,6 +74,7 @@
     "Apercu-recadrage.png",
     "Apercu-remplacement.png",
     "Associations-OCR.png",
+    "ClickBadge.svg",
     "Duplication-profil.png",
     "Essai.html",
     "Fusion-OCR.png",

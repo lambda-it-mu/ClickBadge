@@ -1,5 +1,10 @@
 # ClickBadge — Historique des versions
 
+## 1.40.0
+
+- Le logo de ClickBadge apparaît dans l’Explorateur de fichiers, les barres de titre et la barre des tâches Windows. L’icône s’adapte à dix tailles, de 16 à 256 pixels.
+- Le README et le guide utilisateur affichent le même logo, y compris hors ligne.
+
 ## 1.39.0
 
 - La commande `ClickBadge.exe -check` vérifie onze prérequis locaux et propose des actions correctives. Son code de retour indique la gravité des anomalies.

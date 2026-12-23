@@ -1,4 +1,4 @@
-# ClickBadge
+# <img src="ClickBadge.svg" width="48" height="48" align="middle" alt=""> ClickBadge
 
 ClickBadge est un outil Windows x64 de capture de zones d’écran, d’onglets et de fenêtres, y compris les fenêtres Citrix et RDP. Il enregistre les images originales, des copies avec les clics entourés et numérotés et un fichier CSV chronologique. Les captures peuvent être triées, recadrées et masquées avant diffusion.
 
@@ -257,7 +257,7 @@ Le fichier local `%LOCALAPPDATA%\ClickBadge\theme.txt` ne contient que le choix 
 
 ## Dépendances et fonctionnement hors ligne
 
-L’[inventaire des dépendances directes](lambda-it-mu_Dependances_ClickBadge_v1.39.0.json) est produit à partir des métadonnées de l’exécutable, des références du compilateur et des ressources HTML. Il ne recense pas les dépendances internes de Windows. Les numéros des références WinRT et .NET sont ceux des contrats du binaire. Les mises à jour des composants sont gérées sur le poste.
+L’[inventaire des dépendances directes](lambda-it-mu_Dependances_ClickBadge_v1.40.0.json) est produit à partir des métadonnées de l’exécutable, des références du compilateur et des ressources HTML. Il ne recense pas les dépendances internes de Windows. Les numéros des références WinRT et .NET sont ceux des contrats du binaire. Les mises à jour des composants sont gérées sur le poste.
 
 | Composant | Usage |
 | --- | --- |
@@ -270,7 +270,7 @@ L’[inventaire des dépendances directes](lambda-it-mu_Dependances_ClickBadge_v
 | Windows.Security.Cryptography et DPAPI | Échanges protégés, profils, préférences et métadonnées locales |
 | Navigateur local et police Segoe UI | Consultation facultative du guide et de la page d’exercice |
 | Compilateur C# du Framework x64, WPF et WinMetadata | Compilation locale sans restauration NuGet |
-| PowerShell 7.2 ou ultérieur | Contrôle de l’inventaire et génération du guide Markdown |
+| PowerShell 7.2 ou ultérieur | Contrôle de l’inventaire, génération du guide Markdown et de l’icône Windows avec WPF |
 
 L’application ne télécharge ni moteur OCR, ni modèle, ni bibliothèque. L’installation initiale des composants Windows doit être prévue sur le poste. Les adresses de sites sont analysées localement. Le guide et l’exercice n’utilisent aucun CDN. Aucune connexion Internet n’est nécessaire au fonctionnement de ClickBadge avec des fichiers locaux. La connexion de l’application capturée, les emplacements de partage choisis par l’utilisateur, les services Windows et la synchronisation éventuelle des dossiers sont indépendants de ce contrôle.
 
@@ -326,6 +326,19 @@ Avec PowerShell 7.2 ou supérieur, compilez l’exécutable puis lancez ce contr
 ```
 
 Le contrôle lit les métadonnées PE sans charger le programme, compare les références et les imports, vérifie les liens et les ressources des deux pages HTML et signale les usages réseau courants à examiner. Il ne trace pas les paquets réseau. Pour régénérer le JSON après examen des dépendances, utilisez `-Actualiser`, relisez les différences puis relancez le contrôle sans option.
+
+### Logo et icône Windows
+
+Le README et le guide utilisent le [logo vectoriel](ClickBadge.svg). La compilation intègre [ClickBadge.ico](src/ClickBadge.ico) dans l’exécutable pour l’Explorateur, les fenêtres et la barre des tâches. Aucune image externe n’est nécessaire au lancement.
+
+Le [générateur d’icône](tools/Generer-Icone.ps1) lit les quatre tracés du SVG et produit dix tailles de 16 à 256 pixels. Pour régénérer l’icône après modification du logo, utilisez PowerShell 7.2 ou supérieur sous Windows, puis recompilez l’application.
+
+```powershell
+.\tools\Generer-Icone.ps1
+.\src\Compiler.cmd
+```
+
+La commande `.\tools\Generer-Icone.ps1 -Verifier` compare le rendu local au fichier ICO sans le modifier.
 
 ### Synchroniser les deux formats du guide
 

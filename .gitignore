@@ -27,7 +27,7 @@
 /tests/*
 !/tests/*.cs
 !/tests/Verifier-Dependances.ps1
-!/lambda-it-mu_Dependances_ClickBadge_v1.39.0.json
+!/lambda-it-mu_Dependances_ClickBadge_v1.40.0.json
 
 !/Apercu-masquage.png
 !/Apercu-OCR.png
@@ -76,3 +76,7 @@
 !/Renommage-profil.png
 !/Tri.png
 !/Zone-ecran.png
+
+!/ClickBadge.svg
+!/src/ClickBadge.ico
+!/tools/Generer-Icone.ps1

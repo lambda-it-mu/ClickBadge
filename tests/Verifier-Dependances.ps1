@@ -42,6 +42,16 @@ $sources = Get-ChildItem -LiteralPath (Join-Path $root 'src') -Filter '*.cs'
 $unexpected = $sources | Select-String -Pattern 'https?://[a-z0-9]|WebRequest|WebClient|HttpClient|TcpClient|UdpClient|Socket\b|DllImport\("(?!user32.dll|d3d11.dll|dwmapi.dll|kernel32.dll)|Assembly\.Load|BinaryFormatter'
 if ($unexpected) { throw "Référence à examiner — $unexpected" }
 
+$logoPath = Join-Path $root 'ClickBadge.svg'
+$logo = Get-Content -Raw -LiteralPath $logoPath
+if ($logo -match '(?i)<!|<\?|<(?!/?(?:svg|title|path)\b)|\bon\w+\s*=|href|url\s*\(|style\s*=|@import') {
+    throw 'Contenu actif ou externe à examiner dans le logo'
+}
+foreach ($document in 'README.md','Guide.md','Guide.html') {
+    if ((Get-Content -Raw -LiteralPath (Join-Path $root $document)) -cnotmatch '<img src="ClickBadge\.svg"') {
+        throw "Logo absent — $document"
+    }
+}
 $assets = foreach ($page in 'Guide.html','Essai.html') {
     $html = Get-Content -Raw -Encoding utf8 -LiteralPath (Join-Path $root $page)
     if ($html -notmatch 'http-equiv="Content-Security-Policy"' -or $html -notmatch "default-src 'none'" -or
@@ -60,7 +70,7 @@ $assets = foreach ($page in 'Guide.html','Essai.html') {
         if ($value.StartsWith('#')) {
             if (!$html.Contains('id="' + $value.Substring(1) + '"')) { throw "Ancre absente — $value" }
         } else {
-            if ($value -notmatch '^[a-z0-9_-]+\.(png|html)$' -or
+            if (($value -cne 'ClickBadge.svg' -and $value -notmatch '^[a-z0-9_-]+\.(png|html)$') -or
                 !(Test-Path -LiteralPath (Join-Path $root $value) -PathType Leaf)) { throw "Lien à vérifier — $value" }
             $value
         }
@@ -71,6 +81,7 @@ $inventory = [ordered]@{
     Plateforme = 'Windows 11 x64, .NET Framework 4.8 ou compatible'
     ReferencesDirectes = @($assemblies | Sort-Object -Unique)
     ImportsNatifs = @($imports | Sort-Object -Unique)
+    IconeWindows = 'src/ClickBadge.ico'
     ReferencesCompilation = @($refs | Sort-Object -Unique)
     PagesEtRessourcesLocales = @(('Guide.html','Essai.html') + @($assets) | Sort-Object -Unique)
     PolicesInterface = @('Segoe UI','Segoe UI Semibold','Segoe Fluent Icons')

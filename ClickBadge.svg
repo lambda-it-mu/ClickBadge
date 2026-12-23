@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-labelledby="titre">
+  <title id="titre">ClickBadge — curseur et repère numéro 1</title>
+  <path fill="#0067C0" d="M330 75 A200 200 0 1 0 318 442 L293 366 A120 120 0 1 1 296 147 A82 82 0 0 1 330 75 Z"/>
+  <path fill="#0067C0" d="M280 286 Q276 274 288 279 L439 341 Q452 347 439 353 L404 368 L454 418 Q463 427 454 436 L436 454 Q427 463 418 454 L368 404 L349 433 Q341 445 336 431 Z"/>
+  <path fill="#E02C37" d="M450 142 A72 72 0 1 1 306 142 A72 72 0 1 1 450 142 Z"/>
+  <path fill="#FFFFFF" d="M350 118 L379 98 H395 V168 H411 V186 H348 V168 H372 V126 L350 140 Z"/>
+</svg>

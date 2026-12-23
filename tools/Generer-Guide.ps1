@@ -41,7 +41,9 @@ function Add-GuideBlock([Xml.XmlElement]$Node) {
             foreach ($child in $Node.SelectNodes('./*')) { Add-GuideBlock $child }
         }
         '^header$' {
-            $blocks.Add('# ' + $Node.h1 + ' — Guide utilisateur')
+            $logo = $Node.SelectSingleNode('h1/img')
+            if (!$logo -or $logo.GetAttribute('src') -cne 'ClickBadge.svg') { throw 'Logo du guide introuvable' }
+            $blocks.Add('# <img src="ClickBadge.svg" width="48" height="48" align="middle" alt=""> ' + $Node.h1.InnerText + ' — Guide utilisateur')
             $blocks.Add(($Node.small -replace '\s+', ' '))
             $blocks.Add((Format-GuideInline $Node.SelectSingleNode('p')))
             $blocks.Add("Pour utiliser la page d’exercice, décompressez l’archive et ouvrez Essai.html dans un navigateur. Le fichier [Guide.html](Guide.html) permet de consulter ce guide hors ligne avec ses illustrations.")

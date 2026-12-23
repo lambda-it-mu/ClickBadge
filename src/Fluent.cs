@@ -133,11 +133,17 @@ class FluentComboBox : ComboBox {
 }
 
 partial class FluentForm : Form {
+    static readonly Icon AppIcon=LoadAppIcon();
+    static Icon LoadAppIcon(){
+        using(var stream=typeof(FluentForm).Assembly.GetManifestResourceStream("ClickBadge.ico"))
+            return new Icon(stream,SystemInformation.IconSize);
+    }
     internal readonly WindowRole Role;
     internal FluentForm(WindowRole role){
         Role=role;
         Disposed+=(s,e)=>{foreach(var font in scaledFonts.Values)font.Dispose();};
-        ShowIcon=false;
+        Icon=AppIcon;
+        ShowIcon=true;
         if(role!=WindowRole.Accueil)RememberWindow();
     }
     [DllImport("dwmapi.dll")] static extern int DwmSetWindowAttribute(IntPtr hwnd,int flag,ref int value,int length);
