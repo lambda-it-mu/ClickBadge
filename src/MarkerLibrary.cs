@@ -43,6 +43,7 @@ sealed partial class MarkerLibrary {
         using(var reader=new StringReader(snapshot)){
             if(reader.ReadLine()!=Header)throw new InvalidDataException();
             ReadEntries(reader,items,false);
+            undo=LoadUndo(ReadUndo());
         }
     }
     static void ReadEntries(StringReader reader,SortedDictionary<string,MarkerStyle> target,bool exchange){
@@ -70,10 +71,10 @@ sealed partial class MarkerLibrary {
             if(next.ContainsKey(name))throw new ArgumentException("Ce nom de style est déjà utilisé.");
             next.Add(name,style);
         }else if(previous==null||input!=null)throw new ArgumentNullException("style");
-        Commit(next);
+        Commit(next,UndoTouches(previous)?null:undo);
         return name;
     }
-    void Commit(SortedDictionary<string,MarkerStyle> next){
+    void Commit(SortedDictionary<string,MarkerStyle> next,SortedDictionary<string,MarkerStyle> nextUndo){
         string data=Header+"\n"+String.Concat(next.Select(p=>p.Key+"\t"+p.Value.Encode()+"\n"));
         if(Utf8.GetByteCount(data)>MaxBytes)throw new InvalidOperationException("La bibliothèque est pleine.");
         // Check the revision under the same lock as the atomic replacement.
@@ -83,8 +84,8 @@ sealed partial class MarkerLibrary {
             }catch(AbandonedMutexException){}
             try{
                 if(Read()!=snapshot)throw new InvalidOperationException("Les styles ont changé. Rouvrez l’éditeur pour les actualiser.");
-                if(!LocalPreference.Write(FileName,data))throw new IOException();
-                snapshot=data;items=next;
+                CommitWithUndo(data,nextUndo);
+                snapshot=data;items=next;undo=nextUndo;
             }finally{gate.ReleaseMutex();}
         }
     }
@@ -98,6 +99,7 @@ sealed partial class MarkerWindow {
     readonly Label libraryLabel=LabelFor("Style");
     readonly ContextMenuStrip styleMenu=new ContextMenuStrip();
     readonly ToolStripMenuItem updateStyle=new ToolStripMenuItem("Mettre à jour…");
+    readonly ToolStripMenuItem undoImport=new ToolStripMenuItem("Annuler le dernier import…");
     readonly ToolStripMenuItem exportStyles=new ToolStripMenuItem("Exporter des styles…");
     ToolStripItem renameStyle,removeStyle;
     Button saveAs,manage;
@@ -129,6 +131,8 @@ sealed partial class MarkerWindow {
         exportStyles.Click+=(s,e)=>ExchangeStyles(false);
         styleMenu.Items.Add(exportStyles);
         styleMenu.Items.Add("Importer des styles…",null,(s,e)=>ExchangeStyles(true));
+        undoImport.Click+=(s,e)=>UndoLastImport();
+        styleMenu.Items.Add(undoImport);
         Disposed+=(s,e)=>styleMenu.Dispose();
         libraryRow.Controls.Add(libraryLabel,0,0);libraryRow.Controls.Add(presets,1,0);
         libraryRow.Controls.Add(styleName,2,0);libraryRow.Controls.Add(saveAs,3,0);libraryRow.Controls.Add(manage,4,0);
@@ -173,6 +177,8 @@ sealed partial class MarkerWindow {
         libraryLabel.Text=naming?"Nom du style":changed?"Style modifié":"Style";
         renameStyle.Enabled=removeStyle.Enabled=name!=null;
         exportStyles.Enabled=library.Names.Any();
+        undoImport.Enabled=library.CanUndo;
+        undoImport.ToolTipText=library.CanUndo?"Voir les styles à restaurer ou à retirer.":"Aucun import à annuler dans cette bibliothèque.";
         saveAs.Enabled=naming?(renaming||ValidFields)&&!String.IsNullOrWhiteSpace(styleName.Text):ValidFields;
         updateStyle.Enabled=name!=null&&changed&&ValidFields;
     }
@@ -183,7 +189,7 @@ sealed partial class MarkerWindow {
         presets.Visible=false;styleName.Visible=true;
         saveAs.Text=rename?"Renommer":"Créer";manage.Text="Annuler";
         apply.Parent.Enabled=false;AcceptButton=saveAs;
-        hint.Text=rename?"Le changement de nom est enregistré immédiatement.":"Le style sera disponible dans toutes vos sessions dès sa création.";
+        hint.Text=rename?(library.UndoTouches(SelectedName)?"Renommer ce style empêchera d’annuler le dernier import.":"Le changement de nom est enregistré immédiatement."):"Le style sera disponible dans toutes vos sessions dès sa création.";
         RefreshLibrary();styleName.Focus();styleName.SelectAll();
     }
     void EndName(){
@@ -211,6 +217,7 @@ sealed partial class MarkerWindow {
         if(name==null||(!remove&&!apply.Enabled))return;
         string question=(remove?"Supprimer le style « "+name+" » ?":"Remplacer le style « "+name+" » par les réglages affichés ?")+
             "\n\nLes sessions enregistrées et les préférences resteront inchangées.";
+        if(library.UndoTouches(name))question+="\nCette opération empêchera d’annuler le dernier import.";
         if(MessageBox.Show(this,question,"Styles de repères",MessageBoxButtons.YesNo,MessageBoxIcon.Question,
             MessageBoxDefaultButton.Button2)!=DialogResult.Yes)return;
         try{

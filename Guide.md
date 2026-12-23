@@ -1,6 +1,6 @@
 # ClickBadge — Guide utilisateur
 
-WINDOWS 64 BITS / VERSION 1.36.0
+WINDOWS 64 BITS / VERSION 1.37.0
 
 Créez une série de captures pour illustrer une procédure. Chaque clic détecté donne une image originale et une copie avec un cercle numéroté.
 
@@ -191,6 +191,23 @@ La [préférence du compte](#conflits-styles) détermine le choix proposé à ch
 _Après avoir choisi Remplacer pour les trois conflits, on conserve Guide et on crée une copie de Navigation. Seul Contrôle est remplacé._
 
 L’import ne change ni les préférences ni les sessions. Un fichier illisible ou incompatible est refusé en entier. Si la bibliothèque a changé dans une autre fenêtre, rouvrez l’éditeur pour actualiser les styles.
+
+<a name="annuler-import"></a>
+
+### Annuler le dernier import de styles de repères
+
+1. Ouvrez **Paramètres → Annotations et masquage…** ou **Modifier les captures… → Repères…**.
+2. Choisissez **Gérer → Annuler le dernier import…**. La liste présente uniquement les styles que cet import a modifiés ou créés.
+3. Sélectionnez un style à restaurer pour comparer le rendu actuel avec celui d’avant l’import. Vérifiez aussi les styles à supprimer, y compris les copies numérotées.
+4. Cliquez sur **Annuler cet import** pour annuler le lot entier. **Retour** ferme l’aperçu sans rien modifier.
+
+[![Aperçu de la restauration de Contrôle et de la suppression de Navigation (2) et Validation](Styles-annulation.png)](Styles-annulation.png)
+
+_Contrôle retrouve ses réglages d’origine. Navigation (2) et Validation disparaissent de la bibliothèque. Navigation reste disponible._
+
+L’annulation est disponible une seule fois pour le dernier import confirmé avec ClickBadge 1.37.0 ou supérieur, même après redémarrage. Un nouvel import réussi remplace cette possibilité. Un import abandonné ou refusé la conserve.
+
+Si vous modifiez, renommez ou supprimez un style concerné, l’annulation du lot devient indisponible. Les modifications apportées aux autres styles sont conservées. Les captures déjà annotées et les préférences restent inchangées.
 
 <a name="selection"></a>
 
@@ -836,4 +853,4 @@ _Le texte de la licence est intégré à ClickBadge._
 
 ---
 
-ClickBadge 1.36.0 · © 2026 lambda-it-mu · Windows 11 x64 avec .NET Framework 4.8 · Aucune installation ni extension requise. L’outil ne transmet pas les fichiers, n’enregistre pas les touches saisies et ne produit pas de vidéo. Le mode fenêtre utilise Windows Graphics Capture. Les captures sont enregistrées en clair.
+ClickBadge 1.37.0 · © 2026 lambda-it-mu · Windows 11 x64 avec .NET Framework 4.8 · Aucune installation ni extension requise. L’outil ne transmet pas les fichiers, n’enregistre pas les touches saisies et ne produit pas de vidéo. Le mode fenêtre utilise Windows Graphics Capture. Les captures sont enregistrées en clair.

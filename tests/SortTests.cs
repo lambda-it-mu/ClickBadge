@@ -291,6 +291,79 @@ class SortTests {
             ExpectFailure(()=>other.Import(new[]{copied.Resolve(MarkerAction.Replace)}),"aperçu périmé écarté après relecture");
         }finally{Environment.CurrentDirectory=original;}
     }
+    static void UndoTests(string root){
+        string original=Environment.CurrentDirectory;
+        string folder=Directory.CreateDirectory(Path.Combine(root,"annulation")).FullName;
+        var blue=new MarkerStyle(Color.SteelBlue,Color.Navy,Color.Gold,false,7,160);
+        var green=new MarkerStyle(Color.Teal,Color.DarkGreen,Color.White,true,3,115);
+        try{
+            Environment.CurrentDirectory=folder;
+            var library=new MarkerLibrary();
+            Check(!library.CanUndo,"pas d’annulation avant le premier import");
+            ExpectFailure(()=>library.UndoImport(),"absence de lot sans effet");
+            library.Create("Guide",green);library.Create("Sélection",blue);library.Create("Autre",blue);
+            var file=Path.Combine(folder,"lot.cbstyles");
+            MarkerLibrary.Export(file,new[]{new MarkerTransfer("GUIDE",blue),new MarkerTransfer("Sélection",green),
+                new MarkerTransfer("Nouveau",blue),new MarkerTransfer("Autre",blue)});
+            var selected=library.PreviewImport(file).Where(x=>!x.Skipped).Select(x=>x.Name=="GUIDE"?x.Resolve(MarkerAction.Replace):x).ToArray();
+            library.Import(selected);
+            Check(library.CanUndo&&library.UndoPreview().Length==3&&library.UndoPreview().Count(x=>x.Conflict)==1,
+                "annulation limitée à un remplacement, une copie et un ajout");
+            library.Update("Autre",green);library.Create("Indépendant",green);
+            library.Rename("Indépendant","Manuel");
+            var reloaded=new MarkerLibrary();
+            string before=Fingerprint(LocalPreference.Folder);
+            Check(reloaded.CanUndo&&reloaded.PreviewImport(file).Length==4&&Fingerprint(LocalPreference.Folder)==before,
+                "aperçu sans perte du dernier import");
+            ExpectFailure(()=>reloaded.Import(selected),"lot invalide refusé après un import réussi");
+            Check(reloaded.CanUndo&&Fingerprint(LocalPreference.Folder)==before,"historique intact après échec de validation");
+            var blocked=new[]{new MarkerTransfer("Échec",green)};
+            using(var locked=new FileStream(Path.Combine(LocalPreference.Folder,MarkerLibrary.FileName),FileMode.Open,FileAccess.Read,FileShare.Read))
+                ExpectFailure(()=>reloaded.Import(blocked),"échec d’écriture du nouvel import");
+            Check(Fingerprint(LocalPreference.Folder)==before&&new MarkerLibrary().CanUndo,"dernier import conservé après échec d’écriture");
+            reloaded.UndoImport();
+            var restored=new MarkerLibrary();
+            Check(!restored.CanUndo&&restored.Names.Count()==4&&restored.Names.Contains("Guide")&&
+                restored.Get("Guide").Encode()==green.Encode()&&restored.Get("Sélection").Encode()==blue.Encode()&&
+                !restored.Names.Contains("Sélection (2)")&&!restored.Names.Contains("Nouveau"),"restauration exacte et suppression des ajouts");
+            Check(restored.Get("Autre").Encode()==green.Encode()&&restored.Get("Manuel").Encode()==green.Encode(),
+                "modifications indépendantes conservées");
+            ExpectFailure(()=>reloaded.UndoImport(),"annulation unique");
+            ExpectFailure(()=>library.UndoImport(),"fenêtre obsolète sans écrasement");
+            restored.Import(new[]{new MarkerTransfer("Lot 1",blue)});
+            restored.Import(new[]{new MarkerTransfer("Lot 2",green)});
+            restored.UndoImport();
+            Check(new MarkerLibrary().Names.Contains("Lot 1")&&!restored.Names.Contains("Lot 2")&&!new MarkerLibrary().CanUndo,
+                "seul le dernier lot peut être annulé");
+            foreach(string operation in new[]{"renommer","modifier","supprimer"}){
+                string name="Exemple "+operation;
+                restored.Import(new[]{new MarkerTransfer(name,green)});
+                if(operation=="renommer")restored.Rename(name,"Autre nom");
+                else if(operation=="modifier")restored.Update(name,blue);
+                else restored.Remove(name);
+                Check(!restored.CanUndo&&!new MarkerLibrary().CanUndo,"protection des retouches après import pour "+operation);
+            }
+            restored.Import(new[]{new MarkerTransfer("Essai",blue)});
+            string journal=Path.Combine(LocalPreference.Folder,MarkerLibrary.UndoFile);
+            File.AppendAllText(journal,"invalide");
+            Check(!new MarkerLibrary().CanUndo&&new MarkerLibrary().Names.Contains("Essai"),"historique illisible isolé de la bibliothèque");
+            ExpectFailure(()=>restored.UndoImport(),"historique modifié après ouverture protégé");
+            Environment.CurrentDirectory=Directory.CreateDirectory(Path.Combine(folder,"vierge")).FullName;
+            var empty=new MarkerLibrary();
+            empty.Import(new[]{new MarkerTransfer("Premier",blue)});
+            string pending=File.ReadAllText(Path.Combine(LocalPreference.Folder,MarkerLibrary.UndoFile));
+            empty.UndoImport();
+            Check(!new MarkerLibrary().Names.Any()&&!new MarkerLibrary().CanUndo,"retour à une bibliothèque vide");
+            File.WriteAllText(Path.Combine(LocalPreference.Folder,MarkerLibrary.UndoFile),pending);
+            new MarkerLibrary().Create("Premier",blue);
+            Check(!new MarkerLibrary().CanUndo,"un enregistrement interrompu ne peut pas cibler une création manuelle");
+            Environment.CurrentDirectory=Directory.CreateDirectory(Path.Combine(folder,"bloque")).FullName;
+            Directory.CreateDirectory(Path.Combine(LocalPreference.Folder,MarkerLibrary.UndoFile));
+            var missing=new MarkerLibrary();
+            ExpectFailure(()=>missing.Import(blocked),"écriture de l’historique impossible avant import");
+            Check(!new MarkerLibrary().Names.Any(),"bibliothèque intacte sans historique inscriptible");
+        }finally{Environment.CurrentDirectory=original;}
+    }
     static void LibraryTests(string root){
         string original=Environment.CurrentDirectory;
         string folder=Directory.CreateDirectory(Path.Combine(root,"styles")).FullName;
@@ -388,6 +461,7 @@ class SortTests {
         MarkerTests(root);
         LibraryTests(root);
         TransferTests(root);
+        UndoTests(root);
         MenuTests(root);
         var dir=Sample(root,true);
         var all=new CaptureSession(dir);
@@ -715,6 +789,32 @@ class SortTests {
         grid.EndEdit();
         Check((string)grid.Rows[row].Cells[3].Value==action,"choix dans la liste de la ligne "+(row+1)+" : "+action);
     }
+    static void ConfirmUndo(MarkerWindow editor,string original,bool confirm){
+        using(var timer=new System.Windows.Forms.Timer{Interval=300}){
+            Exception error=null;
+            bool fired=false;
+            timer.Tick+=async(sender,e)=>{
+                var dialog=Application.OpenForms.OfType<MarkerExchangeWindow>().FirstOrDefault();
+                if(dialog==null)return;
+                timer.Stop();fired=true;
+                try{
+                    var grid=Field<DataGridView>(dialog,"grid");
+                    Check(grid.ReadOnly&&grid.Rows.Count==3&&Field<Label>(dialog,"summary").Text.Contains("2 styles à supprimer")&&
+                        Field<Label>(dialog,"summary").Text.Contains("1 style à restaurer"),"liste et décompte avant annulation");
+                    Check(dialog.AcceptButton==dialog.CancelButton&&Field<PictureBox>(dialog,"localPreview").Visible,
+                        "retour par défaut et comparaison avant restauration");
+                    if(confirm){
+                        using(var image=await new Source(Target.Demo(dialog.Handle),false).Take(true,null,false))
+                            image.Image.Save(Path.Combine(original,"styles-annulation.png"),ImageFormat.Png);
+                        Field<Button>(dialog,"accept").PerformClick();
+                    }else ((Button)dialog.CancelButton).PerformClick();
+                }catch(Exception ex){error=ex;dialog.Close();}
+            };
+            timer.Start();Field<ToolStripMenuItem>(editor,"undoImport").PerformClick();timer.Stop();
+            if(error!=null)throw error;
+            Check(fired,"aperçu de l’annulation depuis le menu Gérer");
+        }
+    }
     static async Task ConflictVisual(Form parent,string root,string original,MarkerStyle blue,MarkerStyle green){
         string file=Path.Combine(root,"conflits.cbstyles");
         Environment.CurrentDirectory=Directory.CreateDirectory(Path.Combine(root,"conflits")).FullName;
@@ -808,6 +908,20 @@ class SortTests {
                 saved.Get("Navigation (2)").Encode()==blue.Encode()&&saved.Get("Validation").Encode()==green.Encode()&&
                 saved.Get("Repère rouge").Encode()==MarkerStyle.Standard.Encode(),"résultat du lot et des exceptions après réouverture");
             dialog.Close();
+        }
+        foreach(bool settings in new[]{false,true}){
+            using(var editor=new MarkerWindow(MarkerStyle.Standard,settings)){
+                editor.Show(parent);await Task.Delay(170);
+                var menu=Field<ToolStripMenuItem>(editor,"undoImport");
+                var presets=Field<ComboBox>(editor,"presets");
+                Check(menu.Enabled,"annulation disponible après réouverture");
+                presets.SelectedItem="Contrôle";
+                ConfirmUndo(editor,original,settings);
+                Check(settings?!menu.Enabled&&editor.Result.Encode()==green.Encode()&&presets.Items.Count==5:
+                    menu.Enabled&&editor.Result.Encode()==blue.Encode()&&presets.Items.Count==7,
+                    settings?"liste et aperçu restaurés après confirmation":"retour sans modification de la bibliothèque");
+                editor.Close();
+            }
         }
     }
     static async Task TransferVisual(Form parent){
@@ -1229,6 +1343,17 @@ class SortTests {
     [STAThread] static void Main(string[] args){
         Application.EnableVisualStyles();
         Application.SetCompatibleTextRenderingDefault(false);
+        if(args.Length==2&&args[0]=="undo"){
+            var library=new MarkerLibrary();
+            if(args[1]=="save"){
+                library.Import(new[]{new MarkerTransfer("Essai",MarkerStyle.Standard)});
+                Check(library.CanUndo,"import mémorisé");
+            }else{
+                library.UndoImport();
+                Check(!library.CanUndo&&!new MarkerLibrary().Names.Any(),"annulation après redémarrage");
+            }
+            return;
+        }
         if(args.Length==2&&args[0]=="conflict"){
             if(args[1]=="save")Check(MarkerConflictPreference.Save(MarkerAction.Replace),"préférence enregistrée sur disque");
             else Check(MarkerConflictPreference.Load()==MarkerAction.Replace,"préférence retrouvée dans un autre processus");

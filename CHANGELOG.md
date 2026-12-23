@@ -1,5 +1,9 @@
 # ClickBadge — Historique des versions
 
+## 1.37.0
+
+- L’annulation du dernier import de styles restaure les styles remplacés et supprime les styles ajoutés.
+
 ## 1.36.0
 
 - Les paramètres permettent de choisir la décision proposée par défaut en cas de conflit à l’import de styles de repères.

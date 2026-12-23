@@ -122,6 +122,14 @@ Dans **Paramètres → Import de styles de repères**, choisissez **Conserver**,
 
 Les choix individuels et collectifs dans l’aperçu restent limités à l’import en cours. Avant de confirmer, vérifiez le nombre de remplacements indiqué sur le bouton. L’import enregistre le lot en une seule écriture. Les sessions et les réglages par défaut restent inchangés. Voir le [guide illustré](Guide.md#styles-partage).
 
+### Annuler le dernier import de styles
+
+Dans **Annotations et masquage…** ou **Repères…**, choisissez **Gérer → Annuler le dernier import…**. Vérifiez la liste des styles à restaurer et à supprimer. **Annuler cet import** restaure les réglages remplacés et retire les ajouts, copies comprises. **Retour** ferme l’aperçu sans modification.
+
+Seul le dernier import confirmé avec ClickBadge 1.37.0 ou supérieur peut être annulé, une seule fois. La modification, le renommage ou la suppression d’un style concerné désactive l’annulation du lot. Les changements apportés aux autres styles restent indépendants. Les sessions, les préférences et les fichiers .cbstyles ne changent pas.
+
+Le fichier local `annulation-styles.txt` contient les noms concernés et les réglages à restaurer en clair. Son empreinte lie ces données à la version de la bibliothèque. Il reste sur le poste, à côté de `styles-reperes.txt`, et permet l’annulation après redémarrage. Si ClickBadge ne peut pas enregistrer les données d’annulation, il refuse l’import. Consultez le [guide illustré](Guide.md#annuler-import).
+
 ## Couleur des masques
 
 Choisissez **Paramètres** puis **Annotations et masquage…** pour régler la couleur des masques manuels et OCR du compte Windows. Le noir est utilisé par défaut. Dans **Masquer ou remplacer…**, choisissez une couleur opaque par zone, par capture ou pour les masques en attente de la session. La pipette lit les pixels de l’image d’origine. Le fond d’un texte fictif reste indépendant. Les masques enregistrés font partie des pixels des deux PNG.
@@ -209,7 +217,7 @@ Le fichier local `%LOCALAPPDATA%\ClickBadge\theme.txt` ne contient que le choix 
 
 ## Dépendances et fonctionnement hors ligne
 
-L’[inventaire des dépendances directes](lambda-it-mu_Dependances_ClickBadge_v1.36.0.json) est produit à partir des métadonnées de l’exécutable, des références du compilateur et des ressources HTML. Il ne recense pas les dépendances internes de Windows. Les numéros des références WinRT et .NET sont ceux des contrats du binaire. Les mises à jour des composants sont gérées sur le poste.
+L’[inventaire des dépendances directes](lambda-it-mu_Dependances_ClickBadge_v1.37.0.json) est produit à partir des métadonnées de l’exécutable, des références du compilateur et des ressources HTML. Il ne recense pas les dépendances internes de Windows. Les numéros des références WinRT et .NET sont ceux des contrats du binaire. Les mises à jour des composants sont gérées sur le poste.
 
 | Composant | Usage |
 | --- | --- |
