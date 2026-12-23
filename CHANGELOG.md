@@ -1,5 +1,9 @@
 # ClickBadge — Historique des versions
 
+## 1.34.0
+
+- Lorsque deux styles portent le même nom, l’aperçu permet de les comparer et de conserver le style existant, de le remplacer ou de créer une copie.
+
 ## 1.33.0
 
 - L’export et l’import de fichiers `.cbstyles` permettent de partager les styles de repères sélectionnés, sans inclure les captures ni les profils OCR.

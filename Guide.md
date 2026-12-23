@@ -1,6 +1,6 @@
 # ClickBadge — Guide utilisateur
 
-WINDOWS 64 BITS / VERSION 1.33.0
+WINDOWS 64 BITS / VERSION 1.34.0
 
 Créez une série de captures pour illustrer une procédure. Chaque clic détecté donne une image originale et une copie avec un cercle numéroté.
 
@@ -136,7 +136,7 @@ Les sessions conservent leurs propres réglages. La modification ou la suppressi
 
 ## Partager des styles de repères
 
-Utilisez ClickBadge 1.33.0 ou supérieur sur les deux postes. Les commandes de partage se trouvent dans **Paramètres → Annotations et masquage… → Gérer** et dans **Modifier les captures… → Repères… → Gérer**.
+Le partage de fichiers est disponible à partir de ClickBadge 1.33.0. Pour choisir comment résoudre les conflits, utilisez la version 1.34.0 ou supérieure sur le poste destinataire. Les commandes de partage se trouvent dans **Paramètres → Annotations et masquage… → Gérer** et dans **Modifier les captures… → Repères… → Gérer**.
 
 ### Exporter un ou plusieurs styles
 
@@ -154,13 +154,22 @@ _Le style Usage personnel est décoché et reste sur ce poste._
 ### Importer les styles reçus
 
 1. Choisissez **Gérer → Importer des styles…** et ouvrez le fichier `.cbstyles`. Cette commande fonctionne aussi avec une bibliothèque vide.
-2. Vérifiez les colonnes **Nom reçu**, **Nom local** et **État**. Un style identique de même nom est ignoré. Si le nom est pris par un style différent, ClickBadge prépare une copie avec un numéro disponible.
-3. Décochez les styles à écarter. Cliquez sur **Importer** pour enregistrer la sélection ou sur **Annuler** pour conserver la bibliothèque telle quelle.
-4. Choisissez le style importé dans la liste. Pour l’appliquer, utilisez **Appliquer** dans la session ou **Enregistrer** dans les paramètres.
+2. Sélectionnez une ligne pour comparer les rendus **Existant** et **Reçu** si deux styles de même nom diffèrent. Les styles identiques de même nom sont ignorés.
+3. Dans la colonne **Action**, choisissez **Conserver**, **Remplacer** ou **Créer une copie** pour chaque conflit. Vérifiez le **Nom local**.
+4. Décochez les styles à écarter. Validez avec **Importer** ou **Importer et remplacer**. Le nombre entre parenthèses indique combien de styles seront remplacés. **Annuler** abandonne toutes les décisions.
+5. Choisissez le style importé dans la liste. Pour l’appliquer, utilisez **Appliquer** dans la session ou **Enregistrer** dans les paramètres.
 
 [![Import de Guide bleu sous un nouveau nom, doublon ignoré et style Validation disponible](Styles-import.png)](Styles-import.png)
 
 _Guide bleu (2) et Validation sont ajoutés. Le style Guide bleu existant et le doublon Repère rouge sont conservés._
+
+### Choisir une action pour chaque conflit
+
+- **Conserver** laisse le style local intact et décoche la ligne. Le style reçu est ignoré.
+- **Remplacer** applique les réglages reçus au style existant en conservant son nom. Les autres styles restent inchangés.
+- **Créer une copie** conserve le style local et ajoute le style reçu sous un nom disponible, par exemple **Guide bleu (2)**.
+
+La copie est proposée par défaut. Si une copie numérotée identique existe déjà, **Conserver** est proposé. Décochez puis recochez un conflit pour revenir à la copie. Le remplacement nécessite toujours un choix explicite.
 
 L’import ne change ni les préférences ni les sessions. Un fichier illisible ou incompatible est refusé en entier. Si la bibliothèque a changé dans une autre fenêtre, rouvrez l’éditeur pour actualiser les styles.
 
@@ -808,4 +817,4 @@ _Le texte de la licence est intégré à ClickBadge._
 
 ---
 
-ClickBadge 1.33.0 · © 2026 lambda-it-mu · Windows 11 x64 avec .NET Framework 4.8 · Aucune installation ni extension requise. L’outil ne transmet pas les fichiers, n’enregistre pas les touches saisies et ne produit pas de vidéo. Le mode fenêtre utilise Windows Graphics Capture. Les captures sont enregistrées en clair.
+ClickBadge 1.34.0 · © 2026 lambda-it-mu · Windows 11 x64 avec .NET Framework 4.8 · Aucune installation ni extension requise. L’outil ne transmet pas les fichiers, n’enregistre pas les touches saisies et ne produit pas de vidéo. Le mode fenêtre utilise Windows Graphics Capture. Les captures sont enregistrées en clair.

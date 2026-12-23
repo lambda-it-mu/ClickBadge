@@ -108,7 +108,15 @@ La bibliothèque `styles-reperes.txt` est enregistrée en UTF-8 dans le dossier 
 
 Dans **Annotations et masquage…** ou **Repères…**, ouvrez **Gérer → Exporter des styles…**. Cochez les styles enregistrés à partager, vérifiez l’aperçu puis choisissez un nom de fichier `.cbstyles` disponible. Ce fichier UTF-8 contient en clair les noms et les réglages sélectionnés. Il exclut les images, les profils OCR et les préférences. Vérifiez les noms avant de le transmettre.
 
-Sur le poste destinataire, choisissez **Gérer → Importer des styles…**. Contrôlez les noms proposés et cochez les styles à importer. Les doublons identiques portant le même nom sont ignorés. Si les réglages diffèrent, le style reçu est enregistré sous un nom numéroté disponible. L’import est validé en une seule écriture. Les sessions et les réglages par défaut restent inchangés. Les deux postes doivent disposer de ClickBadge 1.33.0 ou supérieur. Voir le [guide illustré](Guide.md#styles-partage).
+Sur le poste destinataire, choisissez **Gérer → Importer des styles…**. Les fichiers sont compatibles avec ClickBadge 1.33.0 ou supérieur. La résolution des conflits nécessite la version 1.34.0 ou supérieure à l’import. Les styles identiques de même nom sont ignorés.
+
+Si deux styles de même nom diffèrent, comparez les aperçus et choisissez une **Action** pour chaque ligne.
+
+- **Conserver** ignore le style reçu.
+- **Remplacer** applique les réglages reçus sous le nom local.
+- **Créer une copie** ajoute un style sous un nom numéroté disponible.
+
+La copie est proposée par défaut, sauf si une copie numérotée identique existe déjà. Seuls les remplacements explicitement choisis sont comptés sur le bouton de confirmation. L’import enregistre le lot en une seule écriture. Les sessions et les réglages par défaut restent inchangés. Voir le [guide illustré](Guide.md#styles-partage).
 
 ## Couleur des masques
 
@@ -197,7 +205,7 @@ Le fichier local `%LOCALAPPDATA%\ClickBadge\theme.txt` ne contient que le choix 
 
 ## Dépendances et fonctionnement hors ligne
 
-L’[inventaire des dépendances directes](lambda-it-mu_Dependances_ClickBadge_v1.33.0.json) est produit à partir des métadonnées de l’exécutable, des références du compilateur et des ressources HTML. Il ne recense pas les dépendances internes de Windows. Les numéros des références WinRT et .NET sont ceux des contrats du binaire. Les mises à jour des composants sont gérées sur le poste.
+L’[inventaire des dépendances directes](lambda-it-mu_Dependances_ClickBadge_v1.34.0.json) est produit à partir des métadonnées de l’exécutable, des références du compilateur et des ressources HTML. Il ne recense pas les dépendances internes de Windows. Les numéros des références WinRT et .NET sont ceux des contrats du binaire. Les mises à jour des composants sont gérées sur le poste.
 
 | Composant | Usage |
 | --- | --- |

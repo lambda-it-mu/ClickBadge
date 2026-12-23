@@ -194,7 +194,7 @@ class SortTests {
             Environment.CurrentDirectory=Directory.CreateDirectory(Path.Combine(folder,"vide")).FullName;
             var empty=new MarkerLibrary();
             var fresh=empty.PreviewImport(file);
-            Check(fresh.Length==4&&fresh.All(x=>!x.Duplicate&&x.Name==x.Target)&&!empty.Names.Any(),
+            Check(fresh.Length==4&&fresh.All(x=>!x.Skipped&&x.Name==x.Target)&&!empty.Names.Any(),
                 "aperçu sans écriture sur un compte vierge");
             empty.Import(fresh.Where(x=>x.Name=="Validation").ToArray());
             Check(new MarkerLibrary().Names.Single()=="Validation"&&empty.Get("Validation").Encode()==green.Encode(),
@@ -204,22 +204,26 @@ class SortTests {
             target.Create("DÉMONSTRATION",blue);target.Create("validation",blue);target.Create(longest,green);
             string before=Fingerprint(LocalPreference.Folder);
             var proposed=target.PreviewImport(file);
-            Check(proposed.Single(p=>p.Name=="Démonstration").Duplicate&&proposed.Single(p=>p.Name=="Validation").Target=="Validation (3)",
+            Check(proposed.Single(p=>p.Name=="Démonstration").Skipped&&proposed.Single(p=>p.Name=="Validation").Target=="Validation (3)",
                 "doublon sans distinction de casse et nom réservé par un autre style du fichier");
             Check(proposed.Single(p=>p.Name==longest).Target.Length<=48,"suffixe sans couper une paire Unicode");
             Check(Fingerprint(LocalPreference.Folder)==before,"annulation sans modification de la bibliothèque");
             ExpectFailure(()=>target.Import(proposed),"lot incluant un doublon refusé sans écriture partielle");
             Check(Fingerprint(LocalPreference.Folder)==before,"bibliothèque intacte après refus");
-            target.Import(proposed.Where(p=>!p.Duplicate).ToArray());
+            target.Import(proposed.Where(p=>!p.Skipped).ToArray());
             var reopened=new MarkerLibrary();
             Check(reopened.Names.Count()==6&&reopened.Get("Validation").Encode()==blue.Encode()&&
                 reopened.Get("Validation (3)").Encode()==green.Encode(),"les deux styles en conflit coexistent après réouverture");
-            Check(reopened.PreviewImport(file).All(p=>p.Duplicate),"second import sans nouvelle copie");
+            Check(reopened.PreviewImport(file).All(p=>p.Skipped),"second import sans nouvelle copie");
+            string exportedPair=Path.Combine(folder,"paire.cbstyles");
+            MarkerLibrary.Export(exportedPair,new[]{new MarkerTransfer("Validation",green),new MarkerTransfer("Validation (3)",green)});
+            Check(reopened.PreviewImport(exportedPair).All(p=>p.Skipped),
+                "copie identique reconnue même si le fichier la contient sous son nom numéroté");
             Check(MarkerStyle.Preferred.Encode()==MarkerStyle.Standard.Encode()&&OpaqueColor.DefaultMask.ToArgb()==Color.Black.ToArgb(),
                 "préférences du destinataire indépendantes de l’import");
             string copy=Path.Combine(folder,"retour.cbstyles");
             MarkerLibrary.Export(copy,reopened.ExportList());
-            Check(reopened.PreviewImport(copy).All(p=>p.Duplicate),"réexport de la bibliothèque fusionnée");
+            Check(reopened.PreviewImport(copy).All(p=>p.Skipped),"réexport de la bibliothèque fusionnée");
             string invalid=Path.Combine(folder,"invalide.cbstyles");
             before=Fingerprint(LocalPreference.Folder);
             foreach(string text in new[]{"","ClickBadge-Styles/1\t0\n",content.TrimEnd(),content.Replace("/1\t4","/2\t4"),
@@ -234,7 +238,39 @@ class SortTests {
             Check(failed&&Fingerprint(LocalPreference.Folder)==before,"UTF-8 invalide écarté et bibliothèque inchangée");
             var stale=new MarkerLibrary();
             reopened.Create("Autre fenêtre",green);
-            ExpectFailure(()=>stale.Import(new[]{new MarkerTransfer("Autre",green,"Autre")}),"protection contre une modification concurrente");
+            ExpectFailure(()=>stale.Import(new[]{new MarkerTransfer("Autre",green)}),"protection contre une modification concurrente");
+            Environment.CurrentDirectory=Directory.CreateDirectory(Path.Combine(folder,"conflits")).FullName;
+            var mixed=new MarkerLibrary();
+            mixed.Create("Démonstration",green);mixed.Create("validation",blue);mixed.Create(longest,green);
+            var batch=mixed.PreviewImport(file);
+            var keep=batch.Single(x=>x.Name=="Démonstration").Resolve(MarkerAction.Keep);
+            var replace=batch.Single(x=>x.Name=="Validation").Resolve(MarkerAction.Replace);
+            var both=batch.Single(x=>x.Name==longest).Resolve(MarkerAction.Copy);
+            var add=batch.Single(x=>x.Name=="Validation (2)");
+            Check(keep.Skipped&&replace.Target=="validation"&&both.Target!=longest&&add.Action==MarkerAction.Add,
+                "décisions indépendantes et casse du nom local préservée");
+            ExpectFailure(()=>add.Resolve(MarkerAction.Replace),"remplacement impossible pour un nom libre");
+            before=Fingerprint(LocalPreference.Folder);
+            ExpectFailure(()=>mixed.Import(new[]{replace,both,replace}),"double remplacement refusé");
+            Check(Fingerprint(LocalPreference.Folder)==before,"aucune écriture en cas de lot incohérent");
+            mixed.Import(new[]{keep,replace,both,add}.Where(x=>!x.Skipped).ToArray());
+            var result=new MarkerLibrary();
+            Check(result.Names.Count()==5&&result.Names.Contains("validation")&&result.Get("validation").Encode()==green.Encode()&&
+                result.Get("Démonstration").Encode()==green.Encode()&&result.Get("Validation (2)").Encode()==blue.Encode(),
+                "conservation, remplacement et ajout dans une seule opération persistante");
+            Check(result.Get(longest).Encode()==green.Encode()&&result.Get(both.Target).Encode()==blue.Encode(),
+                "copie distincte et conservation de l’original");
+            var again=result.PreviewImport(file);
+            var copied=again.Single(x=>x.Name==longest);
+            Check(copied.Conflict&&copied.Skipped&&copied.Resolve(MarkerAction.Copy).Target!=both.Target,
+                "copie reconnue au réimport et nouveau nom disponible sur demande");
+            ExpectFailure(()=>again.Single(x=>x.Name=="Validation").Resolve(MarkerAction.Replace),"doublon identique protégé");
+            var other=new MarkerLibrary();
+            other.Update(longest,MarkerStyle.Standard);
+            before=Fingerprint(LocalPreference.Folder);
+            ExpectFailure(()=>result.Import(new[]{copied.Resolve(MarkerAction.Replace)}),"remplacement concurrent refusé");
+            Check(Fingerprint(LocalPreference.Folder)==before,"la révision concurrente est préservée");
+            ExpectFailure(()=>other.Import(new[]{copied.Resolve(MarkerAction.Replace)}),"aperçu périmé écarté après relecture");
         }finally{Environment.CurrentDirectory=original;}
     }
     static void LibraryTests(string root){
@@ -653,6 +689,14 @@ class SortTests {
             Check(fired,"éditeur de repères ouvert");
         }
     }
+    static void ChooseImport(DataGridView grid,int row,string action){
+        grid.CurrentCell=grid.Rows[row].Cells[3];
+        if(!grid.IsCurrentCellInEditMode)grid.BeginEdit(true);
+        var combo=(ComboBox)grid.EditingControl;
+        combo.SelectedItem=action;
+        grid.EndEdit();
+        Check((string)grid.Rows[row].Cells[3].Value==action,"choix dans la liste de la ligne "+(row+1)+" : "+action);
+    }
     static async Task TransferVisual(Form parent){
         string original=Environment.CurrentDirectory;
         string root=Directory.CreateDirectory(Path.GetFullPath("partage-"+Guid.NewGuid().ToString("N"))).FullName;
@@ -695,7 +739,21 @@ class SortTests {
                 Check(dialog.Count==2&&grid.Rows[1].ReadOnly&&grid.Rows[0].Cells[2].Value.ToString()=="Guide bleu (2)",
                     "aperçu des copies et des doublons");
                 dialog.SelectStyles(false);dialog.SelectStyles(true);
-                Check(dialog.Count==2&&!dialog.Selection().Any(e=>e.Duplicate),"doublons exclus de la sélection globale");
+                Check(dialog.Count==2&&!dialog.Selection().Any(e=>e.Skipped),"doublons exclus de la sélection globale");
+                var confirm=Field<Button>(dialog,"accept");
+                Check(Field<PictureBox>(dialog,"localPreview").Visible&&Field<PictureBox>(dialog,"preview").Visible,
+                    "comparaison des deux styles");
+                ChooseImport(grid,0,"Conserver");
+                Check(dialog.Selection().Single().Name=="Validation"&&!(bool)grid.Rows[0].Cells[0].Value,
+                    "conserver exclut le style entrant");
+                ChooseImport(grid,0,"Remplacer");
+                Check(dialog.Count==2&&dialog.Selection()[0].Action==MarkerAction.Replace&&confirm.Text.Contains("(1)")&&
+                    grid.Rows[0].Cells[2].Value.ToString()=="Guide bleu","remplacement explicite et nombre visible");
+                dialog.SelectStyles(false);dialog.SelectStyles(true);
+                Check(dialog.Selection()[0].Action==MarkerAction.Copy,"une sélection globale ne réactive pas un remplacement");
+                ChooseImport(grid,0,"Créer une copie");
+                grid.CurrentCell=grid.Rows[0].Cells[1];
+                await Task.Delay(180);
                 using(var image=await new Source(Target.Demo(dialog.Handle),false).Take(true,null,false))
                     image.Image.Save(Path.Combine(original,"styles-import.png"),ImageFormat.Png);
                 Field<Button>(dialog,"accept").PerformClick();
@@ -706,6 +764,19 @@ class SortTests {
             using(var dialog=new MarkerExchangeWindow(target,target.PreviewImport(file),true)){
                 dialog.Show(parent);await Task.Delay(180);
                 Check(!Field<Button>(dialog,"accept").Enabled&&dialog.Count==0,"réimport entièrement identique bloqué");
+                ChooseImport(Field<DataGridView>(dialog,"grid"),0,"Remplacer");
+                ((Button)dialog.CancelButton).PerformClick();
+                Check(dialog.DialogResult==DialogResult.Cancel&&new MarkerLibrary().Get("Guide bleu").Encode()==green.Encode(),
+                    "annulation du remplacement sans écriture");
+                dialog.Close();
+            }
+            using(var dialog=new MarkerExchangeWindow(target,target.PreviewImport(file),true)){
+                dialog.Show(parent);await Task.Delay(180);
+                ChooseImport(Field<DataGridView>(dialog,"grid"),0,"Remplacer");
+                Field<Button>(dialog,"accept").PerformClick();
+                var saved=new MarkerLibrary();
+                Check(dialog.DialogResult==DialogResult.OK&&saved.Names.Count()==4&&saved.Get("Guide bleu").Encode()==blue.Encode(),
+                    "remplacement du style initial après un premier import en copie");
                 dialog.Close();
             }
         }finally{Environment.CurrentDirectory=original;}
