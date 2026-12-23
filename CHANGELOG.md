@@ -1,5 +1,9 @@
 # ClickBadge — Historique des versions
 
+## 1.33.0
+
+- L’export et l’import de fichiers `.cbstyles` permettent de partager les styles de repères sélectionnés, sans inclure les captures ni les profils OCR.
+
 ## 1.32.0
 
 - Les styles de repères peuvent être enregistrés dans une bibliothèque locale et réutilisés d’une session à l’autre.

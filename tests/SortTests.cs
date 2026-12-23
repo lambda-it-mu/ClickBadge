@@ -169,6 +169,74 @@ class SortTests {
             ExpectFailure(()=>new CaptureSession(uniform.Folder),"liste de styles incohérente refusée");
         }
     }
+    static void TransferTests(string root){
+        string original=Environment.CurrentDirectory;
+        string folder=Directory.CreateDirectory(Path.Combine(root,"echanges")).FullName;
+        string file=Path.Combine(folder,"collection.cbstyles");
+        var blue=new MarkerStyle(Color.SteelBlue,Color.Navy,Color.Gold,false,7,160);
+        var green=new MarkerStyle(Color.DarkGreen,Color.Green,Color.White,true,2,110);
+        string longest=new string('A',43)+"🌍ABC";
+        try{
+            Environment.CurrentDirectory=Directory.CreateDirectory(Path.Combine(folder,"source")).FullName;
+            var sender=new MarkerLibrary();
+            sender.Create("Démonstration",blue);sender.Create("Validation",green);
+            sender.Create("Usage personnel",MarkerStyle.Standard);sender.Create(longest,blue);
+            sender.Create("Validation (2)",blue);
+            var selection=sender.ExportList().Where(e=>e.Name!="Usage personnel").ToArray();
+            MarkerLibrary.Export(file,selection);
+            var content=File.ReadAllText(file);
+            Check(content.Contains("Démonstration")&&!content.Contains("Usage personnel")&&
+                content.Split('\n').Length==6,"export limité aux quatre styles enregistrés choisis");
+            ExpectFailure(()=>MarkerLibrary.Export(file,selection),"refus d’écraser un export existant");
+            Check(File.ReadAllText(file)==content,"export initial inchangé");
+            ExpectFailure(()=>MarkerLibrary.Export(Path.Combine(folder,"vide.cbstyles"),new MarkerTransfer[0]),"export vide refusé");
+            ExpectBadFrame(()=>MarkerLibrary.Export(file+".txt",selection),"extension de styles obligatoire");
+            Environment.CurrentDirectory=Directory.CreateDirectory(Path.Combine(folder,"vide")).FullName;
+            var empty=new MarkerLibrary();
+            var fresh=empty.PreviewImport(file);
+            Check(fresh.Length==4&&fresh.All(x=>!x.Duplicate&&x.Name==x.Target)&&!empty.Names.Any(),
+                "aperçu sans écriture sur un compte vierge");
+            empty.Import(fresh.Where(x=>x.Name=="Validation").ToArray());
+            Check(new MarkerLibrary().Names.Single()=="Validation"&&empty.Get("Validation").Encode()==green.Encode(),
+                "import sélectif du contraste et des dimensions");
+            Environment.CurrentDirectory=Directory.CreateDirectory(Path.Combine(folder,"destination")).FullName;
+            var target=new MarkerLibrary();
+            target.Create("DÉMONSTRATION",blue);target.Create("validation",blue);target.Create(longest,green);
+            string before=Fingerprint(LocalPreference.Folder);
+            var proposed=target.PreviewImport(file);
+            Check(proposed.Single(p=>p.Name=="Démonstration").Duplicate&&proposed.Single(p=>p.Name=="Validation").Target=="Validation (3)",
+                "doublon sans distinction de casse et nom réservé par un autre style du fichier");
+            Check(proposed.Single(p=>p.Name==longest).Target.Length<=48,"suffixe sans couper une paire Unicode");
+            Check(Fingerprint(LocalPreference.Folder)==before,"annulation sans modification de la bibliothèque");
+            ExpectFailure(()=>target.Import(proposed),"lot incluant un doublon refusé sans écriture partielle");
+            Check(Fingerprint(LocalPreference.Folder)==before,"bibliothèque intacte après refus");
+            target.Import(proposed.Where(p=>!p.Duplicate).ToArray());
+            var reopened=new MarkerLibrary();
+            Check(reopened.Names.Count()==6&&reopened.Get("Validation").Encode()==blue.Encode()&&
+                reopened.Get("Validation (3)").Encode()==green.Encode(),"les deux styles en conflit coexistent après réouverture");
+            Check(reopened.PreviewImport(file).All(p=>p.Duplicate),"second import sans nouvelle copie");
+            Check(MarkerStyle.Preferred.Encode()==MarkerStyle.Standard.Encode()&&OpaqueColor.DefaultMask.ToArgb()==Color.Black.ToArgb(),
+                "préférences du destinataire indépendantes de l’import");
+            string copy=Path.Combine(folder,"retour.cbstyles");
+            MarkerLibrary.Export(copy,reopened.ExportList());
+            Check(reopened.PreviewImport(copy).All(p=>p.Duplicate),"réexport de la bibliothèque fusionnée");
+            string invalid=Path.Combine(folder,"invalide.cbstyles");
+            before=Fingerprint(LocalPreference.Folder);
+            foreach(string text in new[]{"","ClickBadge-Styles/1\t0\n",content.TrimEnd(),content.Replace("/1\t4","/2\t4"),
+                 content.Replace("/1\t4","/1\t3"),content.Replace("Validation (2)","VALIDATION"),content.Replace("Validation (2)","Invalide\t"),
+                 content.Replace(blue.Encode(),"invalide"),content.Replace("|160","|999"),new string('x',270000)}){
+                File.WriteAllText(invalid,text);
+                ExpectBadFrame(()=>reopened.PreviewImport(invalid),"fichier de styles non conforme refusé");
+            }
+            File.WriteAllBytes(invalid,new byte[]{0xff,0xff,0xff});
+            bool failed=false;
+            try{reopened.PreviewImport(invalid);}catch(ArgumentException){failed=true;}
+            Check(failed&&Fingerprint(LocalPreference.Folder)==before,"UTF-8 invalide écarté et bibliothèque inchangée");
+            var stale=new MarkerLibrary();
+            reopened.Create("Autre fenêtre",green);
+            ExpectFailure(()=>stale.Import(new[]{new MarkerTransfer("Autre",green,"Autre")}),"protection contre une modification concurrente");
+        }finally{Environment.CurrentDirectory=original;}
+    }
     static void LibraryTests(string root){
         string original=Environment.CurrentDirectory;
         string folder=Directory.CreateDirectory(Path.Combine(root,"styles")).FullName;
@@ -265,6 +333,7 @@ class SortTests {
         string root=Path.GetFullPath("demo-"+Guid.NewGuid().ToString("N"));
         MarkerTests(root);
         LibraryTests(root);
+        TransferTests(root);
         MenuTests(root);
         var dir=Sample(root,true);
         var all=new CaptureSession(dir);
@@ -584,7 +653,65 @@ class SortTests {
             Check(fired,"éditeur de repères ouvert");
         }
     }
+    static async Task TransferVisual(Form parent){
+        string original=Environment.CurrentDirectory;
+        string root=Directory.CreateDirectory(Path.GetFullPath("partage-"+Guid.NewGuid().ToString("N"))).FullName;
+        var blue=new MarkerStyle(Color.FromArgb(0,105,185),Color.FromArgb(12,89,145),Color.White,true,5,140);
+        var green=new MarkerStyle(Color.Teal,Color.DarkGreen,Color.White,true,3,115);
+        string file=Path.Combine(root,"styles.cbstyles");
+        try{
+            Environment.CurrentDirectory=Directory.CreateDirectory(Path.Combine(root,"source")).FullName;
+            var sender=new MarkerLibrary();
+            sender.Create("Guide bleu",blue);sender.Create("Validation",green);
+            sender.Create("Repère rouge",MarkerStyle.Standard);sender.Create("Usage personnel",blue);
+            using(var export=new MarkerExchangeWindow(sender,sender.ExportList(),false,"Guide bleu")){
+                export.Show(parent);await Task.Delay(320);
+                Check(export.Selection().Single().Name=="Guide bleu","export limité par défaut au style choisi");
+                export.SelectStyles(false);
+                Check(!Field<Button>(export,"accept").Enabled,"export désactivé sans sélection");
+                export.SelectStyles(true);
+                var grid=Field<DataGridView>(export,"grid");
+                grid.Rows[2].Cells[0].Value=false;
+                Check(export.Count==3&&export.Selection().All(e=>e.Name!="Usage personnel"),"export partiel de la grille");
+                await Task.Delay(250);
+                using(var image=await new Source(Target.Demo(export.Handle),false).Take(true,null,false))
+                    image.Image.Save(Path.Combine(original,"styles-export.png"),ImageFormat.Png);
+                MarkerLibrary.Export(file,export.Selection());export.Close();
+            }
+            Environment.CurrentDirectory=Directory.CreateDirectory(Path.Combine(root,"destination")).FullName;
+            using(var editor=new MarkerWindow(MarkerStyle.Standard,true)){
+                editor.Show(parent);await Task.Delay(200);
+                var menu=Field<ContextMenuStrip>(editor,"styleMenu");
+                Check(Field<Button>(editor,"manage").Enabled&&menu.Items[5].Enabled&&!menu.Items[4].Enabled&&!menu.Items[2].Enabled,
+                    "import accessible en l’absence de style");
+                editor.Close();
+            }
+            var target=new MarkerLibrary();
+            target.Create("Guide bleu",green);target.Create("Repère rouge",MarkerStyle.Standard);
+            var rows=target.PreviewImport(file);
+            using(var dialog=new MarkerExchangeWindow(target,rows,true)){
+                dialog.Show(parent);await Task.Delay(350);
+                var grid=Field<DataGridView>(dialog,"grid");
+                Check(dialog.Count==2&&grid.Rows[1].ReadOnly&&grid.Rows[0].Cells[2].Value.ToString()=="Guide bleu (2)",
+                    "aperçu des copies et des doublons");
+                dialog.SelectStyles(false);dialog.SelectStyles(true);
+                Check(dialog.Count==2&&!dialog.Selection().Any(e=>e.Duplicate),"doublons exclus de la sélection globale");
+                using(var image=await new Source(Target.Demo(dialog.Handle),false).Take(true,null,false))
+                    image.Image.Save(Path.Combine(original,"styles-import.png"),ImageFormat.Png);
+                Field<Button>(dialog,"accept").PerformClick();
+                Check(dialog.DialogResult==DialogResult.OK&&new MarkerLibrary().Get("Guide bleu (2)").Encode()==blue.Encode(),
+                    "confirmation de l’import et conservation des réglages");
+                dialog.Close();
+            }
+            using(var dialog=new MarkerExchangeWindow(target,target.PreviewImport(file),true)){
+                dialog.Show(parent);await Task.Delay(180);
+                Check(!Field<Button>(dialog,"accept").Enabled&&dialog.Count==0,"réimport entièrement identique bloqué");
+                dialog.Close();
+            }
+        }finally{Environment.CurrentDirectory=original;}
+    }
     static async Task Visual(Form parent){
+        await TransferVisual(parent);
         using(var editor=new MarkerWindow(MarkerStyle.Standard,true)){
             editor.Show(parent);await Task.Delay(350);
             Field<ColorField>(editor,"ring").Value=Color.FromArgb(0,105,185);

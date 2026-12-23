@@ -647,9 +647,13 @@ static class OcrTests {
         using(var editor=new MarkerWindow(MarkerStyle.Standard,true)){
             editor.Show(parent);await ExercisePlacement(editor,save);editor.Close();
         }
+        var styles=new MarkerLibrary();
+        using(var editor=new MarkerExchangeWindow(styles,new[]{new MarkerTransfer("Guide bleu",MarkerStyle.Standard,"Guide bleu")},false)){
+            editor.Show(parent);await ExercisePlacement(editor,save);editor.Close();
+        }
         var keys=Enum.GetValues(typeof(WindowRole)).Cast<WindowRole>().Where(x=>x!=WindowRole.Accueil).ToArray();
-        Check(keys.Length==17&&keys.Select(WindowMemory.FileFor).Distinct().Count()==17&&keys.All(k=>WindowMemory.Load(k)!=null),
-            "les dix-sept fenêtres secondaires ont des préférences distinctes");
+        Check(keys.Length==18&&keys.Select(WindowMemory.FileFor).Distinct().Count()==18&&keys.All(k=>WindowMemory.Load(k)!=null),
+            "les dix-huit fenêtres secondaires ont des préférences distinctes");
         Check(main==LocalPreference.Read(WindowMemory.FileName,192),"aucune écriture de la disposition principale");
         Check(expected.SequenceEqual(Directory.GetFiles(Field<string>(store,"folder"),"*.cgocr").OrderBy(x=>x).SelectMany(File.ReadAllBytes)),
             "annulation sans modification des profils");
@@ -660,7 +664,7 @@ static class OcrTests {
         var area=screen.WorkingArea;
         var normal=new Rectangle(area.Left+32,area.Top+42,980,650);
         var saved=new WindowMemory(WindowMemory.Identity(screen),area,normal,96,true);
-        Check(roles.Length==18&&roles.All(r=>saved.Save(r)),"18 dispositions de test enregistrées");
+        Check(roles.Length==19&&roles.All(r=>saved.Save(r)),"19 dispositions de test enregistrées");
         var root=LocalPreference.Folder;
         var profiles=Path.Combine(root,"ProfilsOCR");
         Directory.CreateDirectory(profiles);
@@ -702,7 +706,7 @@ static class OcrTests {
                 Math.Abs(ui.Left*2+ui.Width-work.Left*2-work.Width)<=1&&Math.Abs(ui.Top*2+ui.Height-work.Top*2-work.Height)<=1,
                 "accueil normal centré sur le principal");
             Check(Math.Abs(ui.ClientSize.Width-820*scale)<=1&&Math.Abs(ui.ClientSize.Height-550*scale)<=1,"dimensions initiales de l’accueil");
-            Check(roles.All(r=>!File.Exists(Path.Combine(root,WindowMemory.FileFor(r)))),"18 préférences de placement effacées");
+            Check(roles.All(r=>!File.Exists(Path.Combine(root,WindowMemory.FileFor(r)))),"19 préférences de placement effacées");
             Check(theme.SequenceEqual(File.ReadAllBytes(Path.Combine(root,"theme.txt")))&&LocalPreference.Read(neighbor,20)=="autre"&&
                 original.SequenceEqual(File.ReadAllBytes(Path.Combine(profiles,"Test fenêtres.cgocr"))),"thème, profil et fichier tiers inchangés");
             Check(Field<Label>(ui,"placementHint").ForeColor==Fluent.Success,"confirmation visuelle de la réussite");

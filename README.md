@@ -104,6 +104,12 @@ Choisissez un style dans la liste pour charger ses valeurs. **Appliquer** prépa
 
 La bibliothèque `styles-reperes.txt` est enregistrée en UTF-8 dans le dossier local des préférences du compte Windows. Sa taille maximale est de 256 Kio. Les sessions conservent les valeurs appliquées et restent autonomes. Si la bibliothèque est indisponible, les réglages manuels restent accessibles. Si une autre fenêtre a modifié la bibliothèque, rouvrez l’éditeur pour la recharger.
 
+### Échange de styles entre utilisateurs
+
+Dans **Annotations et masquage…** ou **Repères…**, ouvrez **Gérer → Exporter des styles…**. Cochez les styles enregistrés à partager, vérifiez l’aperçu puis choisissez un nom de fichier `.cbstyles` disponible. Ce fichier UTF-8 contient en clair les noms et les réglages sélectionnés. Il exclut les images, les profils OCR et les préférences. Vérifiez les noms avant de le transmettre.
+
+Sur le poste destinataire, choisissez **Gérer → Importer des styles…**. Contrôlez les noms proposés et cochez les styles à importer. Les doublons identiques portant le même nom sont ignorés. Si les réglages diffèrent, le style reçu est enregistré sous un nom numéroté disponible. L’import est validé en une seule écriture. Les sessions et les réglages par défaut restent inchangés. Les deux postes doivent disposer de ClickBadge 1.33.0 ou supérieur. Voir le [guide illustré](Guide.md#styles-partage).
+
 ## Couleur des masques
 
 Choisissez **Paramètres** puis **Annotations et masquage…** pour régler la couleur des masques manuels et OCR du compte Windows. Le noir est utilisé par défaut. Dans **Masquer ou remplacer…**, choisissez une couleur opaque par zone, par capture ou pour les masques en attente de la session. La pipette lit les pixels de l’image d’origine. Le fond d’un texte fictif reste indépendant. Les masques enregistrés font partie des pixels des deux PNG.
@@ -159,12 +165,13 @@ La dernière fermeture remplace la disposition précédente. Pour réinitialiser
 
 ### Fenêtres secondaires
 
-Les 17 fenêtres secondaires de ClickBadge suivent les mêmes règles que l’accueil. Chaque usage possède un identifiant fixe défini dans [WindowMemory.cs](src/WindowMemory.cs). Le nom de fichier dépend uniquement de cet identifiant. Les noms de profils, les chemins de sessions, le contenu des champs et les mots de passe ne sont pas enregistrés dans la disposition.
+Les 18 fenêtres secondaires de ClickBadge suivent les mêmes règles que l’accueil. Chaque usage possède un identifiant fixe défini dans [WindowMemory.cs](src/WindowMemory.cs). Le nom de fichier dépend uniquement de cet identifiant. Les noms de profils, les chemins de sessions, le contenu des champs et les mots de passe ne sont pas enregistrés dans la disposition.
 
 Les fichiers se trouvent dans `%LOCALAPPDATA%\ClickBadge`. Pour réinitialiser une seule fenêtre, fermez ClickBadge puis renommez son fichier.
 
 | Fenêtres | Fichiers dans le même ordre |
 | --- | --- |
+| Partage des styles de repères | `fenetre-partagestyles.txt` |
 | Annotations et masquage | `fenetre-annotations.txt` |
 | Tri, recadrage, masquage | `fenetre-tri.txt`, `fenetre-recadrage.txt`, `fenetre-masquage.txt` |
 | Détection, choix par capture, création depuis l’analyse | `fenetre-detection.txt`, `fenetre-choixcaptures.txt`, `fenetre-creationdepuisocr.txt` |
@@ -176,9 +183,9 @@ Une fermeture effective, même par annulation du formulaire, mémorise la dispos
 
 ### Réinitialisation de toutes les fenêtres
 
-Dans **Paramètres → Fenêtres**, cliquez sur **Réinitialiser…**, puis sur **Confirmer**. **Annuler**, **Échap** ou la sortie de la page abandonnent la confirmation. L’accueil reprend sa taille initiale de 820 × 550 pixels logiques hors bordures, limitée à l’espace disponible sur l’écran principal. Il reste sur la page des paramètres. Les 17 fenêtres secondaires utilisent leur disposition par défaut à la prochaine ouverture.
+Dans **Paramètres → Fenêtres**, cliquez sur **Réinitialiser…**, puis sur **Confirmer**. **Annuler**, **Échap** ou la sortie de la page abandonnent la confirmation. L’accueil reprend sa taille initiale de 820 × 550 pixels logiques hors bordures, limitée à l’espace disponible sur l’écran principal. Il reste sur la page des paramètres. Les 18 fenêtres secondaires utilisent leur disposition par défaut à la prochaine ouverture.
 
-La commande cible exclusivement les 18 noms définis par `WindowMemory.FileFor`. Elle ignore les fichiers absents et signale les échecs sans interrompre les autres réinitialisations. Elle ne parcourt pas le contenu du dossier. Les liens, les dossiers, les autres fichiers, le thème, les profils et les sessions sont préservés. Un nouvel essai peut compléter une réinitialisation partielle.
+La commande cible exclusivement les 19 noms définis par `WindowMemory.FileFor`. Elle ignore les fichiers absents et signale les échecs sans interrompre les autres réinitialisations. Elle ne parcourt pas le contenu du dossier. Les liens, les dossiers, les autres fichiers, le thème, les profils et les sessions sont préservés. Un nouvel essai peut compléter une réinitialisation partielle.
 
 La mémorisation des déplacements reste active. Une simple fermeture de l’accueil à sa position réinitialisée ne réécrit pas sa préférence. Une autre instance encore ouverte peut réenregistrer sa propre disposition à sa fermeture.
 
@@ -190,7 +197,7 @@ Le fichier local `%LOCALAPPDATA%\ClickBadge\theme.txt` ne contient que le choix 
 
 ## Dépendances et fonctionnement hors ligne
 
-L’[inventaire des dépendances directes](lambda-it-mu_Dependances_ClickBadge_v1.32.0.json) est produit à partir des métadonnées de l’exécutable, des références du compilateur et des ressources HTML. Il ne recense pas les dépendances internes de Windows. Les numéros des références WinRT et .NET sont ceux des contrats du binaire. Les mises à jour des composants sont gérées sur le poste.
+L’[inventaire des dépendances directes](lambda-it-mu_Dependances_ClickBadge_v1.33.0.json) est produit à partir des métadonnées de l’exécutable, des références du compilateur et des ressources HTML. Il ne recense pas les dépendances internes de Windows. Les numéros des références WinRT et .NET sont ceux des contrats du binaire. Les mises à jour des composants sont gérées sur le poste.
 
 | Composant | Usage |
 | --- | --- |

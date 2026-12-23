@@ -8,7 +8,7 @@ using System.Threading;
 using System.Windows.Forms;
 
 // A preset is a copy of the marker settings. Session files store the values independently.
-sealed class MarkerLibrary {
+sealed partial class MarkerLibrary {
     internal const string FileName="styles-reperes.txt";
     internal const int NameLength=48;
     const int MaxBytes=256*1024;
@@ -42,15 +42,19 @@ sealed class MarkerLibrary {
         if(snapshot==null)return;
         using(var reader=new StringReader(snapshot)){
             if(reader.ReadLine()!=Header)throw new InvalidDataException();
-            string line;
-            while((line=reader.ReadLine())!=null){
-                int tab=line.IndexOf('\t');
-                if(tab<1||tab>NameLength||line.Length>128)throw new InvalidDataException();
-                var name=ValidName(line.Substring(0,tab));
-                var style=MarkerStyle.Decode(line.Substring(tab+1));
-                if(style==null||items.ContainsKey(name))throw new InvalidDataException();
-                items.Add(name,style);
-            }
+            ReadEntries(reader,items,false);
+        }
+    }
+    static void ReadEntries(StringReader reader,SortedDictionary<string,MarkerStyle> target,bool exchange){
+        string line;
+        while((line=reader.ReadLine())!=null){
+            int tab=line.IndexOf('\t');
+            if(tab<1||tab>NameLength||line.Length>128)throw new InvalidDataException();
+            string input=line.Substring(0,tab),encoded=line.Substring(tab+1);
+            var name=ValidName(input);
+            var style=MarkerStyle.Decode(encoded);
+            if(style==null||target.ContainsKey(name)||exchange&&(name!=input||style.Encode()!=encoded))throw new InvalidDataException();
+            target.Add(name,style);
         }
     }
     internal string Create(string input,MarkerStyle style){return Save(null,input,style);}
@@ -66,6 +70,10 @@ sealed class MarkerLibrary {
             if(next.ContainsKey(name))throw new ArgumentException("Ce nom de style est déjà utilisé.");
             next.Add(name,style);
         }else if(previous==null||input!=null)throw new ArgumentNullException("style");
+        Commit(next);
+        return name;
+    }
+    void Commit(SortedDictionary<string,MarkerStyle> next){
         string data=Header+"\n"+String.Concat(next.Select(p=>p.Key+"\t"+p.Value.Encode()+"\n"));
         if(Utf8.GetByteCount(data)>MaxBytes)throw new InvalidOperationException("La bibliothèque est pleine.");
         // Check the revision under the same lock as the atomic replacement.
@@ -79,7 +87,6 @@ sealed class MarkerLibrary {
                 snapshot=data;items=next;
             }finally{gate.ReleaseMutex();}
         }
-        return name;
     }
 }
 
@@ -91,6 +98,8 @@ sealed partial class MarkerWindow {
     readonly Label libraryLabel=LabelFor("Style");
     readonly ContextMenuStrip styleMenu=new ContextMenuStrip();
     readonly ToolStripMenuItem updateStyle=new ToolStripMenuItem("Mettre à jour…");
+    readonly ToolStripMenuItem exportStyles=new ToolStripMenuItem("Exporter des styles…");
+    ToolStripItem renameStyle,removeStyle;
     Button saveAs,manage;
     TableLayoutPanel libraryRow;
     MarkerLibrary library;
@@ -114,8 +123,12 @@ sealed partial class MarkerWindow {
         });
         updateStyle.Click+=(s,e)=>ChangeSaved(false);
         styleMenu.Items.Add(updateStyle);
-        styleMenu.Items.Add("Renommer…",null,(s,e)=>BeginName(true));
-        styleMenu.Items.Add("Supprimer…",null,(s,e)=>ChangeSaved(true));
+        renameStyle=styleMenu.Items.Add("Renommer…",null,(s,e)=>BeginName(true));
+        removeStyle=styleMenu.Items.Add("Supprimer…",null,(s,e)=>ChangeSaved(true));
+        styleMenu.Items.Add(new ToolStripSeparator());
+        exportStyles.Click+=(s,e)=>ExchangeStyles(false);
+        styleMenu.Items.Add(exportStyles);
+        styleMenu.Items.Add("Importer des styles…",null,(s,e)=>ExchangeStyles(true));
         Disposed+=(s,e)=>styleMenu.Dispose();
         libraryRow.Controls.Add(libraryLabel,0,0);libraryRow.Controls.Add(presets,1,0);
         libraryRow.Controls.Add(styleName,2,0);libraryRow.Controls.Add(saveAs,3,0);libraryRow.Controls.Add(manage,4,0);
@@ -136,7 +149,7 @@ sealed partial class MarkerWindow {
         }
         ListStyles(null);
     }
-    static bool StorageError(Exception ex){
+    internal static bool StorageError(Exception ex){
         return ex is IOException||ex is InvalidDataException||ex is UnauthorizedAccessException||
             ex is System.Security.SecurityException||ex is ArgumentException;
     }
@@ -158,7 +171,8 @@ sealed partial class MarkerWindow {
         string name=SelectedName;
         bool changed=Result.Encode()!=(name==null?opening:library.Get(name)).Encode();
         libraryLabel.Text=naming?"Nom du style":changed?"Style modifié":"Style";
-        manage.Enabled=naming||name!=null;
+        renameStyle.Enabled=removeStyle.Enabled=name!=null;
+        exportStyles.Enabled=library.Names.Any();
         saveAs.Enabled=naming?(renaming||ValidFields)&&!String.IsNullOrWhiteSpace(styleName.Text):ValidFields;
         updateStyle.Enabled=name!=null&&changed&&ValidFields;
     }

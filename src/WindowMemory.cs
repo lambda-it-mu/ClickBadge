@@ -10,7 +10,7 @@ using System.Windows.Forms;
 enum WindowRole {
     Accueil, Tri, Recadrage, Masquage, Detection, ChoixCaptures, Profils, Associations,
     Partage, Fusion, AjoutRegle, ModificationRegle, CreationProfil, Renommage,
-    Duplication, Suppression, CreationDepuisOcr, Annotations
+    Duplication, Suppression, CreationDepuisOcr, Annotations, PartageStyles
 }
 
 // Store normal bounds relative to the work area (which excludes the taskbar).

@@ -1,12 +1,12 @@
 # ClickBadge — Guide utilisateur
 
-WINDOWS 64 BITS / VERSION 1.32.0
+WINDOWS 64 BITS / VERSION 1.33.0
 
 Créez une série de captures pour illustrer une procédure. Chaque clic détecté donne une image originale et une copie avec un cercle numéroté.
 
 Pour utiliser la page d’exercice, décompressez l’archive et ouvrez Essai.html dans un navigateur. Le fichier [Guide.html](Guide.html) permet de consulter ce guide hors ligne avec ses illustrations.
 
-[Premier essai](#debut) · [Paramètres et affichage](#parametres) · [Fenêtres secondaires](#secondaires) · [Réinitialiser les fenêtres](#reinitialisation) · [Repères et couleurs](#annotations) · [Styles enregistrés](#styles) · [Repères par capture](#selection) · [Trier et renuméroter](#tri) · [Recadrer](#recadrer) · [Détection OCR](#ocr) · [Profils OCR](#profils) · [Sites et applications](#associations) · [Session multisite](#multisite) · [Choix par capture](#choix) · [Profil par défaut](#defaut) · [Gérer les profils](#gestion) · [Gérer les règles](#regles) · [Partager un profil](#partage) · [Fusionner](#fusion) · [Masquer](#masquer) · [Texte fictif](#remplacer) · [Choisir la source](#source) · [Zone de l’écran](#zone) · [Raccourcis](#touches) · [Fichiers](#sortie) · [Dépannage](#aide) · [Licence](#licence)
+[Premier essai](#debut) · [Paramètres et affichage](#parametres) · [Fenêtres secondaires](#secondaires) · [Réinitialiser les fenêtres](#reinitialisation) · [Repères et couleurs](#annotations) · [Styles enregistrés](#styles) · [Partager des styles](#styles-partage) · [Repères par capture](#selection) · [Trier et renuméroter](#tri) · [Recadrer](#recadrer) · [Détection OCR](#ocr) · [Profils OCR](#profils) · [Sites et applications](#associations) · [Session multisite](#multisite) · [Choix par capture](#choix) · [Profil par défaut](#defaut) · [Gérer les profils](#gestion) · [Gérer les règles](#regles) · [Partager un profil](#partage) · [Fusionner](#fusion) · [Masquer](#masquer) · [Texte fictif](#remplacer) · [Choisir la source](#source) · [Zone de l’écran](#zone) · [Raccourcis](#touches) · [Fichiers](#sortie) · [Dépannage](#aide) · [Licence](#licence)
 
 > **Avant de commencer** Connectez-vous d’abord à l’application. Préférez un compte de démonstration. Les images conservent les informations affichées, y compris les identifiants visibles, les noms de machines et les notifications. La détection OCR se lance après l’arrêt de la session. Les captures initiales restent en clair.
 
@@ -82,9 +82,9 @@ Les modes d’export, d’import et de préparation de la fusion partagent la fe
 2. Dans la rubrique **Fenêtres**, cliquez sur **Réinitialiser…**.
 3. Cliquez sur **Confirmer**. Pour abandonner, cliquez sur **Annuler** ou appuyez sur <kbd>Échap</kbd>.
 
-L’accueil quitte le mode maximisé et se recentre sur l’écran principal. Les 17 fenêtres secondaires retrouvent leur taille initiale et se centrent sur leur fenêtre parente à la prochaine ouverture.
+L’accueil quitte le mode maximisé et se recentre sur l’écran principal. Les 18 fenêtres secondaires retrouvent leur taille initiale et se centrent sur leur fenêtre parente à la prochaine ouverture.
 
-[![Confirmation de la réinitialisation des 18 fenêtres dans les paramètres de ClickBadge](Reinitialisation.png)](Reinitialisation.png)
+[![Confirmation de la réinitialisation des 19 fenêtres dans les paramètres de ClickBadge](Reinitialisation.png)](Reinitialisation.png)
 
 _La commande conserve le thème, les profils OCR, les associations et les captures._
 
@@ -130,7 +130,39 @@ _Créer ajoute le style à la bibliothèque du compte. Le choix du style pour le
 
 Vous pouvez ajuster ponctuellement le style chargé. La mention **Style modifié** indique que les réglages affichés diffèrent de ceux chargés. Pour conserver une variante, utilisez **Enregistrer sous…**. Pour modifier le style enregistré, choisissez **Gérer → Mettre à jour…** et confirmez. Le menu **Gérer** permet aussi de renommer ou de supprimer un style.
 
-Les sessions conservent leurs propres réglages. La modification ou la suppression d’un style dans la bibliothèque laisse les captures existantes et les préférences du compte intactes. Le nom du style reste local.
+Les sessions conservent leurs propres réglages. La modification ou la suppression d’un style dans la bibliothèque laisse les captures existantes et les préférences du compte intactes. Les sessions enregistrent les réglages sans le nom du style.
+
+<a name="styles-partage"></a>
+
+## Partager des styles de repères
+
+Utilisez ClickBadge 1.33.0 ou supérieur sur les deux postes. Les commandes de partage se trouvent dans **Paramètres → Annotations et masquage… → Gérer** et dans **Modifier les captures… → Repères… → Gérer**.
+
+### Exporter un ou plusieurs styles
+
+1. Enregistrez vos réglages sous un nom ou mettez à jour le style choisi. L’export utilise les valeurs enregistrées dans la bibliothèque.
+2. Choisissez **Gérer → Exporter des styles…**. Cochez uniquement les styles à transmettre. Cliquez sur une ligne pour voir son aperçu.
+3. Cliquez sur **Exporter…**. Choisissez un nom de fichier disponible avec l’extension `.cbstyles`. Un fichier existant est préservé.
+4. Transmettez le fichier aux destinataires de votre choix. ClickBadge ne réalise aucun envoi.
+
+[![Sélection de trois styles à exporter avec aperçu du style Guide bleu](Styles-export.png)](Styles-export.png)
+
+_Le style Usage personnel est décoché et reste sur ce poste._
+
+> **Avant le partage** Les noms et les réglages des styles sont en clair. Vérifiez les noms avant de transmettre le fichier. L’export exclut les captures, les profils et règles OCR, les masques et les préférences du compte.
+
+### Importer les styles reçus
+
+1. Choisissez **Gérer → Importer des styles…** et ouvrez le fichier `.cbstyles`. Cette commande fonctionne aussi avec une bibliothèque vide.
+2. Vérifiez les colonnes **Nom reçu**, **Nom local** et **État**. Un style identique de même nom est ignoré. Si le nom est pris par un style différent, ClickBadge prépare une copie avec un numéro disponible.
+3. Décochez les styles à écarter. Cliquez sur **Importer** pour enregistrer la sélection ou sur **Annuler** pour conserver la bibliothèque telle quelle.
+4. Choisissez le style importé dans la liste. Pour l’appliquer, utilisez **Appliquer** dans la session ou **Enregistrer** dans les paramètres.
+
+[![Import de Guide bleu sous un nouveau nom, doublon ignoré et style Validation disponible](Styles-import.png)](Styles-import.png)
+
+_Guide bleu (2) et Validation sont ajoutés. Le style Guide bleu existant et le doublon Repère rouge sont conservés._
+
+L’import ne change ni les préférences ni les sessions. Un fichier illisible ou incompatible est refusé en entier. Si la bibliothèque a changé dans une autre fenêtre, rouvrez l’éditeur pour actualiser les styles.
 
 <a name="selection"></a>
 
@@ -776,4 +808,4 @@ _Le texte de la licence est intégré à ClickBadge._
 
 ---
 
-ClickBadge 1.32.0 · © 2026 lambda-it-mu · Windows 11 x64 avec .NET Framework 4.8 · Aucune installation ni extension requise. L’outil ne transmet pas les fichiers, n’enregistre pas les touches saisies et ne produit pas de vidéo. Le mode fenêtre utilise Windows Graphics Capture. Les captures sont enregistrées en clair.
+ClickBadge 1.33.0 · © 2026 lambda-it-mu · Windows 11 x64 avec .NET Framework 4.8 · Aucune installation ni extension requise. L’outil ne transmet pas les fichiers, n’enregistre pas les touches saisies et ne produit pas de vidéo. Le mode fenêtre utilise Windows Graphics Capture. Les captures sont enregistrées en clair.

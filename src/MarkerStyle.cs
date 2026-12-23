@@ -228,13 +228,18 @@ sealed partial class MarkerWindow : FluentForm {
         Result=new MarkerStyle(ring.Value,fill.Value,number.Value,automatic.Checked,(int)width.Value,(int)size.Value);
         RefreshLibrary();
         tone.Text=automatic.Checked?"Numéro automatique • "+(Result.Ink==Color.White?"blanc":"noir"):"";
+        var old=preview.Image;
+        preview.Image=Sample(Result,mask.Parent==null?(Color?)null:mask.Value);
+        if(old!=null)old.Dispose();
+    }
+    internal static Bitmap Sample(MarkerStyle style,Color? maskColor){
         const int zoom=3;
         var b=new Bitmap(440*zoom,92*zoom);
         using(var g=Graphics.FromImage(b)){
             g.Clear(Color.FromArgb(238,242,248));g.ScaleTransform(zoom,zoom);
-            if(mask.Parent!=null)using(var brush=new SolidBrush(mask.Value))g.FillRectangle(brush,315,34,92,24);
+            if(maskColor.HasValue)using(var brush=new SolidBrush(maskColor.Value))g.FillRectangle(brush,315,34,92,24);
         }
-        CaptureRow.Badge(b,1,Result,zoom);Album.Mark(b,new Point(178,46),12,Result,zoom);
-        var old=preview.Image;preview.Image=b;if(old!=null)old.Dispose();
+        CaptureRow.Badge(b,1,style,zoom);Album.Mark(b,new Point(maskColor.HasValue?178:210,46),12,style,zoom);
+        return b;
     }
 }
