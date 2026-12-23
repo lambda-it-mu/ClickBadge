@@ -88,9 +88,15 @@ Les raccourcis prennent la priorité dans la fenêtre capturée au premier plan.
 
 Le fichier local `%LOCALAPPDATA%\ClickBadge\raccourcis.txt` contient uniquement quatre paires de caractères ASCII, chacune formée du modificateur (C, A ou G) puis de la lettre. Les valeurs par défaut donnent `AQAZADAF`. Un fichier absent, invalide ou contenant un doublon rétablit ces quatre valeurs en mémoire. Les raccourcis sont indépendants des placements de fenêtres et des profils OCR.
 
+## Repères et numéros
+
+Dans **Paramètres → Annotations et masquage…**, réglez les couleurs du cercle, du fond et du numéro, l’épaisseur du cercle (1 à 10 px) et la taille du badge (75 à 200 %). Le contraste automatique choisit du texte blanc ou noir. Désactivez-le pour choisir la couleur du numéro. L’aperçu suit la saisie. **Rétablir les valeurs par défaut** puis **Enregistrer** restaure le style standard. Les préférences du compte sont stockées dans `annotations.txt` et `masque.txt`.
+
+Pour personnaliser une session, choisissez **Modifier les captures… → Repères…** et validez le tri ou créez une copie. Conservez `Reperes.txt` dans le dossier des sessions personnalisées. Ce fichier décrit le style des images annotées, y compris les numéros sans clic. ClickBadge le lit pour vérifier les images avant de les régénérer. Les sessions sans ce fichier utilisent le style standard. La modification des sessions avec des repères personnalisés nécessite ClickBadge 1.30.0 ou supérieur.
+
 ## Couleur des masques
 
-Choisissez **Paramètres** puis **Masque par défaut…** pour régler la couleur des masques manuels et OCR du compte Windows. Le noir est utilisé par défaut. Dans **Masquer ou remplacer…**, choisissez une couleur opaque par zone, par capture ou pour les masques en attente de la session. La pipette lit les pixels de l’image d’origine. Le fond d’un texte fictif reste indépendant. Les masques enregistrés font partie des pixels des deux PNG.
+Choisissez **Paramètres** puis **Annotations et masquage…** pour régler la couleur des masques manuels et OCR du compte Windows. Le noir est utilisé par défaut. Dans **Masquer ou remplacer…**, choisissez une couleur opaque par zone, par capture ou pour les masques en attente de la session. La pipette lit les pixels de l’image d’origine. Le fond d’un texte fictif reste indépendant. Les masques enregistrés font partie des pixels des deux PNG.
 
 ## Options des recherches OCR
 
@@ -124,7 +130,7 @@ La validation recalcule les propositions sur le texte déjà lu. Les corrections
 Dans **Profils et règles OCR…**, sélectionnez le profil et utilisez **Renommer…**. Les affectations enregistrées suivent son nouveau nom, y compris après plusieurs renommages ou une modification de ses règles. Les sessions fermées restent intactes. Dupliquer un profil ou importer un fichier crée une identité indépendante.
 
 - Le profil local chiffré contient un identifiant stable propre à cette copie. Pour les profils sans identifiant stable, ClickBadge conserve l’identifiant associé au nom initial lors de la première modification ou du premier renommage. Le fichier de session reste inchangé. Si un lien est rompu, sélectionnez de nouveau le profil et enregistrez le tri.
-- ClickBadge lit les profils existants sans conversion préalable. Une règle de mot entier exige ClickBadge 1.28.0 ou supérieur (format local v7, échange v6). Sans cette option ni règle sensible à la casse, le format local reste en v3 et le contenu du fichier d’échange protégé `.cgocrx` en v2. Les profils avec au moins une règle sensible à la casse exigent ClickBadge 1.27.0 ou supérieur (format local v5, contenu d’échange v4). Le fichier d’échange exclut l’identifiant local. Les choix manuels restent propres au compte Windows et au poste.
+- ClickBadge lit les profils existants sans conversion préalable. Une règle de mot entier exige ClickBadge 1.28.0 ou supérieur (format local v7, échange v6). Sans cette option ni règle sensible à la casse, le format local reste en v3 et le contenu du fichier d’échange protégé `.cgocrx` en v2. En l’absence de règle de mot entier, les profils avec au moins une règle sensible à la casse exigent ClickBadge 1.27.0 ou supérieur (format local v5, contenu d’échange v4). Le fichier d’échange exclut l’identifiant local. Les choix manuels restent propres au compte Windows et au poste.
 - Un profil dont le fichier a été copié à l’identique en dehors du gestionnaire peut devenir ambigu. Dans ce cas, le logiciel signale le choix comme indisponible. Utilisez **Dupliquer…** pour créer une copie indépendante.
 
 ## Accueil et navigation
@@ -143,12 +149,13 @@ La dernière fermeture remplace la disposition précédente. Pour réinitialiser
 
 ### Fenêtres secondaires
 
-Les 16 fenêtres secondaires de ClickBadge suivent les mêmes règles que l’accueil. Chaque usage possède un identifiant fixe défini dans [WindowMemory.cs](src/WindowMemory.cs). Le nom de fichier dépend uniquement de cet identifiant. Les noms de profils, les chemins de sessions, le contenu des champs et les mots de passe ne sont pas enregistrés dans la disposition.
+Les 17 fenêtres secondaires de ClickBadge suivent les mêmes règles que l’accueil. Chaque usage possède un identifiant fixe défini dans [WindowMemory.cs](src/WindowMemory.cs). Le nom de fichier dépend uniquement de cet identifiant. Les noms de profils, les chemins de sessions, le contenu des champs et les mots de passe ne sont pas enregistrés dans la disposition.
 
 Les fichiers se trouvent dans `%LOCALAPPDATA%\ClickBadge`. Pour réinitialiser une seule fenêtre, fermez ClickBadge puis renommez son fichier.
 
 | Fenêtres | Fichiers dans le même ordre |
 | --- | --- |
+| Annotations et masquage | `fenetre-annotations.txt` |
 | Tri, recadrage, masquage | `fenetre-tri.txt`, `fenetre-recadrage.txt`, `fenetre-masquage.txt` |
 | Détection, choix par capture, création depuis l’analyse | `fenetre-detection.txt`, `fenetre-choixcaptures.txt`, `fenetre-creationdepuisocr.txt` |
 | Gestionnaire, associations, ajout et modification de règle | `fenetre-profils.txt`, `fenetre-associations.txt`, `fenetre-ajoutregle.txt`, `fenetre-modificationregle.txt` |
@@ -159,9 +166,9 @@ Une fermeture effective, même par annulation du formulaire, mémorise la dispos
 
 ### Réinitialisation de toutes les fenêtres
 
-Dans **Paramètres → Fenêtres**, cliquez sur **Réinitialiser…**, puis sur **Confirmer**. **Annuler**, **Échap** ou la sortie de la page abandonnent la confirmation. L’accueil reprend sa taille initiale de 820 × 550 pixels logiques hors bordures, limitée à l’espace disponible sur l’écran principal. Il reste sur la page des paramètres. Les 16 fenêtres secondaires utilisent leur disposition par défaut à la prochaine ouverture.
+Dans **Paramètres → Fenêtres**, cliquez sur **Réinitialiser…**, puis sur **Confirmer**. **Annuler**, **Échap** ou la sortie de la page abandonnent la confirmation. L’accueil reprend sa taille initiale de 820 × 550 pixels logiques hors bordures, limitée à l’espace disponible sur l’écran principal. Il reste sur la page des paramètres. Les 17 fenêtres secondaires utilisent leur disposition par défaut à la prochaine ouverture.
 
-La commande cible exclusivement les 17 noms définis par `WindowMemory.FileFor`. Elle ignore les fichiers absents et signale les échecs sans interrompre les autres réinitialisations. Elle ne parcourt pas le contenu du dossier. Les liens, les dossiers, les autres fichiers, le thème, les profils et les sessions sont préservés. Un nouvel essai peut compléter une réinitialisation partielle.
+La commande cible exclusivement les 18 noms définis par `WindowMemory.FileFor`. Elle ignore les fichiers absents et signale les échecs sans interrompre les autres réinitialisations. Elle ne parcourt pas le contenu du dossier. Les liens, les dossiers, les autres fichiers, le thème, les profils et les sessions sont préservés. Un nouvel essai peut compléter une réinitialisation partielle.
 
 La mémorisation des déplacements reste active. Une simple fermeture de l’accueil à sa position réinitialisée ne réécrit pas sa préférence. Une autre instance encore ouverte peut réenregistrer sa propre disposition à sa fermeture.
 
@@ -173,7 +180,7 @@ Le fichier local `%LOCALAPPDATA%\ClickBadge\theme.txt` ne contient que le choix 
 
 ## Dépendances et fonctionnement hors ligne
 
-L’[inventaire des dépendances directes](lambda-it-mu_Dependances_ClickBadge_v1.29.0.json) est produit à partir des métadonnées de l’exécutable, des références du compilateur et des ressources HTML. Il ne recense pas les dépendances internes de Windows. Les numéros des références WinRT et .NET sont ceux des contrats du binaire. Les mises à jour des composants sont gérées sur le poste.
+L’[inventaire des dépendances directes](lambda-it-mu_Dependances_ClickBadge_v1.30.0.json) est produit à partir des métadonnées de l’exécutable, des références du compilateur et des ressources HTML. Il ne recense pas les dépendances internes de Windows. Les numéros des références WinRT et .NET sont ceux des contrats du binaire. Les mises à jour des composants sont gérées sur le poste.
 
 | Composant | Usage |
 | --- | --- |

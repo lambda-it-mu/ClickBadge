@@ -36,7 +36,9 @@ sealed class CaptureRow {
     public readonly bool Present;
     public string Name {get{return FileName(Number);}}
     public string FileName(int id){return id.ToString("D4",CultureInfo.InvariantCulture)+"_"+Kind+".png";}
-    public CaptureRow(string folder,string line){
+    readonly MarkerStyle originalStyle;
+    public CaptureRow(string folder,string line,MarkerStyle style=null){
+        originalStyle=style??MarkerStyle.Standard;
         string[] f=line.Split(';');
         if(f.Length!=7)throw new FormatException("Ligne incomplète dans Etapes.csv.");
         Number=Positive(f[0]);Time=f[1];Kind=f[2];
@@ -131,18 +133,21 @@ sealed class CaptureRow {
         }
         return match;
     }
-    static void Badge(Bitmap image,int number){
-        float size=Math.Max(13,Math.Min(26,image.Width/88f));
+    internal static void Badge(Bitmap image,int number,MarkerStyle style,int zoom=1){
+        float size=Math.Max(13,Math.Min(26,image.Width/zoom/88f));
+        if(style.Percent!=100)size*=style.Percent/100f;
         using(var g=Graphics.FromImage(image))
         using(var font=new Font("Segoe UI",size,FontStyle.Bold,GraphicsUnit.Pixel))
-        using(var fill=new SolidBrush(Color.FromArgb(224,44,55)))
+        using(var fill=new SolidBrush(style.Fill))
+        using(var ink=new SolidBrush(style.Ink))
         using(var outline=new Pen(Color.White,3))
         using(var centered=new StringFormat{Alignment=StringAlignment.Center,LineAlignment=StringAlignment.Center}){
+            if(zoom!=1)g.ScaleTransform(zoom,zoom);
             g.SmoothingMode=System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
             float d=Math.Max(size*2,g.MeasureString(number.ToString(),font).Width+10);
             var box=new RectangleF(6,6,d,size*2);
             g.FillEllipse(fill,box);g.DrawEllipse(outline,box);
-            g.DrawString(number.ToString(),font,Brushes.White,box,centered);
+            g.DrawString(number.ToString(),font,ink,box,centered);
         }
     }
     // Only re-create a known annotation. Never undo edits, e.g. a user-applied mask.
@@ -156,7 +161,7 @@ sealed class CaptureRow {
             if(!Click.HasValue)region=Locate(raw,p,marked.Width,marked.Height);
             if(!region.HasValue){
                 using(var expected=raw.Clone(new Rectangle(Point.Empty,raw.Size),PixelFormat.Format32bppRgb)){
-                    Draw(expected,Click,Number,true);
+                    Draw(expected,Click,Number,true,originalStyle);
                     region=Locate(expected,p,marked.Width,marked.Height);
                 }
             }
@@ -176,11 +181,12 @@ sealed class CaptureRow {
             return new Shot{Image=image,Click=relative,Area=box};
         }
     }
-    public static void Draw(Bitmap image,Point? point,int number,bool badges){
-        if(point.HasValue)Album.Mark(image,point.Value,number);
-        else if(badges)Badge(image,number);
+    public static void Draw(Bitmap image,Point? point,int number,bool badges,MarkerStyle style=null){
+        style=style??MarkerStyle.Standard;
+        if(point.HasValue)Album.Mark(image,point.Value,number,style);
+        else if(badges)Badge(image,number,style);
     }
-    public void Write(string stage,int id,bool badges,StreamWriter csv,CropPlan crop,MaskPlan masks){
+    public void Write(string stage,int id,bool badges,StreamWriter csv,CropPlan crop,MaskPlan masks,MarkerStyle style){
         using(var s=Clean(crop,masks)){
             var b=s.Image;
             string name=FileName(id);
@@ -189,7 +195,7 @@ sealed class CaptureRow {
             if(!s.Click.HasValue&&!badges)
                 File.Copy(Path.Combine(stage,"Originaux",name),Path.Combine(stage,"Annotes",name));
             else{
-                Draw(b,s.Click,id,badges);
+                Draw(b,s.Click,id,badges,style);
                 b.Save(Path.Combine(stage,"Annotes",name),ImageFormat.Png);
             }
             string coords=s.Click.HasValue?s.Click.Value.X+";"+s.Click.Value.Y:";";
@@ -204,6 +210,7 @@ sealed class CaptureSession {
     public readonly List<CaptureRow> Rows=new List<CaptureRow>();
     public readonly bool HasOtherFiles;
     internal readonly SessionSource Source;
+    internal readonly MarkerStyle Style;
     internal readonly bool SourceUnreadable,ChoicesUnreadable;
     readonly string[] savedChoices;
     internal string[] Choices {get;private set;}
@@ -234,9 +241,11 @@ sealed class CaptureSession {
         if(new FileInfo(csv).Length>16L*1024*1024)throw new IOException("Etapes.csv dépasse 16 Mio.");
         string[] lines=File.ReadAllLines(csv,Encoding.UTF8);
         if(lines.Length<2||lines[0]!=Header)throw new FormatException("Session vide ou format CSV non reconnu.");
+        var stored=MarkerStyle.Read(Folder);
+        Style=stored??MarkerStyle.Standard;
         int last=0;
         foreach(string line in lines.Skip(1)){
-            var row=new CaptureRow(Folder,line);
+            var row=new CaptureRow(Folder,line,Style);
             if(row.Number<=last)throw new FormatException("Numéro dupliqué ou ordre incohérent dans Etapes.csv.");
             Rows.Add(row);last=row.Number;
         }
@@ -248,7 +257,7 @@ sealed class CaptureSession {
         catch(Exception){ChoicesUnreadable=true;}
         savedChoices=recorded??Enumerable.Repeat("",Rows.Count).ToArray();
         SetChoices(savedChoices);
-        HasOtherFiles=Directory.GetFileSystemEntries(Folder).Length!=3+(Source==null?0:1)+(recorded==null?0:1);
+        HasOtherFiles=Directory.GetFileSystemEntries(Folder).Length!=3+(stored==null?0:1)+(Source==null?0:1)+(recorded==null?0:1);
         foreach(string sub in new[]{"Originaux","Annotes"})
             foreach(string item in Directory.EnumerateFileSystemEntries(Path.Combine(Folder,sub))){
                 Ordinary(item);
@@ -273,7 +282,8 @@ sealed class CaptureSession {
         if(snapshot!=Fingerprint())throw new IOException("Session modifiée depuis l’ouverture. Rechargez-la avant de trier.");
         using(File.Open(Path.Combine(Folder,"Etapes.csv"),FileMode.Open,FileAccess.Read,FileShare.None)){}
     }
-    public string Apply(bool[] keep,bool badges,bool copy,Action<int,int> progress,CropPlan[] crops=null,MaskPlan[] masks=null){
+    public string Apply(bool[] keep,bool badges,bool copy,Action<int,int> progress,CropPlan[] crops=null,MaskPlan[] masks=null,MarkerStyle style=null){
+        style=style??Style;
         if(masks!=null&&masks.Length!=Rows.Count)throw new ArgumentException("Liste de masquage incohérente.");
         if(crops!=null&&crops.Length!=Rows.Count)throw new ArgumentException("Liste de recadrage incohérente.");
         if(keep.Length!=Rows.Count||!keep.Any(k=>k))throw new InvalidOperationException("Conservez au moins une capture.");
@@ -293,11 +303,12 @@ sealed class CaptureSession {
                 csv.WriteLine(Header);
                 for(int i=0;i<Rows.Count;i++)if(keep[i]){
                     var row=Rows[i];
-                    try{row.Write(stage,++id,badges,csv,crops==null?null:crops[i],masks==null?null:masks[i]);}
+                    try{row.Write(stage,++id,badges,csv,crops==null?null:crops[i],masks==null?null:masks[i],style);}
                     catch(Exception ex){throw new IOException("Étape "+row.Number+" • "+ex.Message,ex);}
                     if(progress!=null)progress(id,total);
                 }
             }
+            style.Write(stage);
             if(Source!=null)Source.Save(stage,keep);
             var retained=Choices.Where((idValue,index)=>keep[index]).ToArray();
             CaptureProfiles.Save(stage,retained);
@@ -331,6 +342,7 @@ sealed class CaptureSession {
                     Directory.Delete(dir);
                 }
                 if(Source!=null)File.Delete(Path.Combine(stage,SessionSource.FileName));
+                File.Delete(Path.Combine(stage,MarkerStyle.FileName));
                 File.Delete(Path.Combine(stage,CaptureProfiles.FileName));
                 File.Delete(Path.Combine(stage,"Etapes.csv"));Directory.Delete(stage);
             }catch{ /* A locked staging folder is left for manual recovery. */ }

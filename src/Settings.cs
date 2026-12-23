@@ -138,12 +138,12 @@ partial class Dashboard {
     TableLayoutPanel BuildSettings(){
         var page=Stack(new[]{46,30,56,158,38,32,76,30,38,0},new[]{0});
         page.Padding=new Padding(16,3,16,7);
-        var heading=Stack(new[]{0},new[]{0,175,197});
+        var heading=Stack(new[]{0},new[]{0,213,181});
         heading.Controls.Add(Caption("Paramètres",17,()=>Ink,true),0,0);
         openShortcuts=Command("Raccourcis clavier…","\uE765",(s,e)=>EditShortcuts());
-        var colors=Command("Masque par défaut…",null,(s,e)=>OpaqueColor.Pick(this,OpaqueColor.DefaultMask,c=>{
-            if(!OpaqueColor.SaveMask(c))MessageBox.Show(this,"Enregistrement de la couleur impossible.");
-        }));
+        var colors=Command("Annotations et masquage…",null,(s,e)=>{
+            using(var dialog=new MarkerWindow(MarkerStyle.Preferred,true))dialog.ShowDialog(this);
+        });
         heading.Controls.Add(colors,1,0);
         heading.Controls.Add(openShortcuts,2,0);page.Controls.Add(heading,0,0);
         page.Controls.Add(Caption("Apparence",12,()=>Ink,true),0,1);
@@ -209,7 +209,7 @@ partial class Dashboard {
         resetWindows.Text=confirm?"Confirmer":"Réinitialiser…";
         resetWindows.AccessibleName=confirm?"Confirmer la réinitialisation":"Réinitialiser la taille et la position de toutes les fenêtres";
         resetWindows.BackColor=confirm?Fluent.Danger:Fluent.Input;
-        placementTitle.Text=confirm?"Réinitialiser les 17 fenêtres ?":"Taille et position";
+        placementTitle.Text=confirm?"Réinitialiser les 18 fenêtres ?":"Taille et position";
         placementHint.ForeColor=Gray;
         placementHint.Text=confirm?"Le thème, les profils et les captures seront conservés.":
             "Rétablir les dimensions et la position d’origine de toutes les fenêtres.";

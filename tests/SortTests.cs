@@ -122,6 +122,32 @@ class SortTests {
             }
         }
     }
+    static void MarkerTests(string root){
+        var legacy=new CaptureSession(Sample(root,false));
+        var style=new MarkerStyle(Color.SteelBlue,Color.Gold,Color.DarkBlue,true,7,150);
+        Check(style.Ink==Color.Black&&MarkerStyle.Standard.Ink==Color.White,"contraste des numéros sur fond clair et sombre");
+        Check(MarkerStyle.Decode("1|#000000|#000000|#FFFFFF|1|0|100")==null&&
+            MarkerStyle.Decode(style.Encode()).Encode()==style.Encode(),"validation du style de session");
+        Check(style.Save()&&MarkerStyle.Preferred.Encode()==style.Encode(),"préférences de repère");
+        using(var old=legacy.Rows[0].Clean())Check(old.Click.HasValue,"lecture standard indépendante des préférences");
+        var custom=new CaptureSession(Sample(root,false));
+        Check(!custom.HasOtherFiles&&custom.Style.Encode()==style.Encode(),"style enregistré à la capture");
+        Check(MarkerStyle.Standard.Save(),"restauration du style par défaut");
+        using(var shot=custom.Rows[0].Clean())Check(shot.Image.Width==710,"réouverture du style personnalisé");
+        var keep=custom.Rows.Select(r=>r.Number>1).ToArray();
+        var copy=new CaptureSession(custom.Apply(keep,true,true,null));
+        Check(copy.Rows[0].Number==1&&copy.Style.Encode()==style.Encode(),"renumérotation en conservant le style");
+        foreach(var row in copy.Rows)using(var shot=row.Clean())Check(shot.Click==row.Click,"relecture des repères "+row.Number);
+        var manual=new MarkerStyle(Color.Orange,Color.White,Color.DarkBlue,false,2,90);
+        var changed=new CaptureSession(copy.Apply(copy.Rows.Select(r=>true).ToArray(),true,false,null,null,null,manual));
+        Check(changed.Style.Ink.ToArgb()==Color.DarkBlue.ToArgb()&&new CaptureSession(copy.Backup).Style.Encode()==style.Encode(),
+            "numéro manuel et sauvegarde des couleurs précédentes");
+        using(var shot=changed.Rows[0].Clean())Check(!shot.Click.HasValue,"badge sans clic personnalisé");
+        var restored=new CaptureSession(changed.Apply(changed.Rows.Select(r=>true).ToArray(),true,true,null,null,null,MarkerStyle.Standard));
+        Check(!File.Exists(Path.Combine(restored.Folder,MarkerStyle.FileName)),"copie sans métadonnées avec les réglages standards");
+        File.WriteAllText(Path.Combine(restored.Folder,MarkerStyle.FileName),"invalide");
+        ExpectFailure(()=>new CaptureSession(restored.Folder),"fichier de style invalide refusé");
+    }
     static void Run(){
         string account=Path.GetFullPath("demo-account-"+Guid.NewGuid().ToString("N"));
         string current=Path.Combine(account,"ClickBadge"),compatible=Path.Combine(account,"CaptureGuide");
@@ -135,6 +161,7 @@ class SortTests {
         Check(AreaPicker.Between(new Point(-32,-61),new Point(-52,-42))==new Rectangle(-52,-61,21,20),"zone tracée en sens inverse sur un écran décalé");
         Check(AreaPicker.Between(new Point(42,91),new Point(42,91)).Size==new Size(1,1),"sélection ponctuelle");
         string root=Path.GetFullPath("demo-"+Guid.NewGuid().ToString("N"));
+        MarkerTests(root);
         MenuTests(root);
         var dir=Sample(root,true);
         var all=new CaptureSession(dir);
@@ -414,6 +441,21 @@ class SortTests {
         }
     }
     static async Task Visual(Form parent){
+        using(var editor=new MarkerWindow(MarkerStyle.Standard,true)){
+            editor.Show(parent);await Task.Delay(350);
+            Field<ColorField>(editor,"ring").Value=Color.FromArgb(0,105,185);
+            Field<ColorField>(editor,"fill").Value=Color.FromArgb(12,89,145);
+            Field<NumericUpDown>(editor,"size").Value=140;
+            Field<NumericUpDown>(editor,"width").Value=5;
+            Check(editor.Result.Percent==140&&editor.Result.Thickness==5&&editor.Result.Ink==Color.White,"aperçu et contraste du badge");
+            await Task.Delay(350);
+            using(var image=await new Source(Target.Demo(editor.Handle),false).Take(true,null,false))image.Image.Save("annotations.png",ImageFormat.Png);
+            Field<CheckBox>(editor,"automatic").Checked=false;
+            Field<ColorField>(editor,"number").Value=Color.Gold;
+            Check(editor.Result.Ink.ToArgb()==Color.Gold.ToArgb(),"couleur manuelle du numéro");
+            editor.Close();
+        }
+        Check(MarkerStyle.Preferred.Encode()==MarkerStyle.Standard.Encode(),"annulation des préférences");
         var folder=Sample(Path.GetFullPath("demo-ui-"+Guid.NewGuid().ToString("N")),false);
         using(var window=new SortWindow()){
             if(!window.LoadSession(folder,parent))throw new Exception("Échec du chargement");
@@ -424,6 +466,20 @@ class SortTests {
             for(int i=0;i<80&&(!results.CanSelect||Field<PictureBox>(window,"picture").Image==null);i++)
                 await Task.Delay(50);
             if(!results.CanSelect)throw new Exception("Bouton de tri indisponible");
+            using(var timer=new System.Windows.Forms.Timer{Interval=200}){
+                bool applied=false;
+                timer.Tick+=(sender,e)=>{
+                    var dialog=Application.OpenForms.OfType<MarkerWindow>().FirstOrDefault();
+                    if(dialog==null)return;
+                    timer.Stop();
+                    Field<NumericUpDown>(dialog,"size").Value=135;
+                    Field<Button>(dialog,"apply").PerformClick();applied=true;
+                };
+                timer.Start();Field<Button>(window,"markers").PerformClick();
+                Check(applied&&Field<MarkerStyle>(window,"style").Percent==135&&MarkerStyle.Preferred.Percent==100,
+                    "modification des repères limitée à la session");
+                typeof(SortWindow).GetField("style",BindingFlags.NonPublic|BindingFlags.Instance).SetValue(window,MarkerStyle.Standard);
+            }
             results.PerformClick();
             Check(window.Count==10,"retirer deux résultats");
             grid.Rows[3].Cells[0].Value=false;
@@ -500,6 +556,11 @@ class SortTests {
                         var canvas=(MaskCanvas)typeof(MaskWindow).GetField("canvas",BindingFlags.NonPublic|BindingFlags.Instance).GetValue(dialog);
                         DrawZones(canvas);
                         var field=(ColorField)typeof(MaskWindow).GetField("tint",BindingFlags.NonPublic|BindingFlags.Instance).GetValue(dialog);
+                        Field<Button>(dialog,"pipette").PerformClick();
+                        var v=canvas.View;
+                        Mouse(canvas,"OnMouseDown",Point.Round(new PointF(v.Left+v.Width*90/710,v.Top+v.Height*130/405)));
+                        Check(field.Value.ToArgb()==Color.White.ToArgb(),"pipette sur le fond original sous un masque");
+                        canvas.Undo();
                         field.Value=Color.SteelBlue;
                         Check(canvas.Current.Tint.ToArgb()==Color.SteelBlue.ToArgb(),"couleur de la zone sélectionnée");
                         canvas.Recolor(Color.White,true);

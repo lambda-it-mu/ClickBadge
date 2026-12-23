@@ -1,12 +1,12 @@
 # ClickBadge — Guide utilisateur
 
-WINDOWS 64 BITS / VERSION 1.29.0
+WINDOWS 64 BITS / VERSION 1.30.0
 
 Créez une série de captures pour illustrer une procédure. Chaque clic détecté donne une image originale et une copie avec un cercle numéroté.
 
 Pour utiliser la page d’exercice, décompressez l’archive et ouvrez Essai.html dans un navigateur. Le fichier [Guide.html](Guide.html) permet de consulter ce guide hors ligne avec ses illustrations.
 
-[Premier essai](#debut) · [Paramètres et affichage](#parametres) · [Fenêtres secondaires](#secondaires) · [Réinitialiser les fenêtres](#reinitialisation) · [Trier et renuméroter](#tri) · [Recadrer](#recadrer) · [Détection OCR](#ocr) · [Profils OCR](#profils) · [Sites et applications](#associations) · [Session multisite](#multisite) · [Choix par capture](#choix) · [Profil par défaut](#defaut) · [Gérer les profils](#gestion) · [Gérer les règles](#regles) · [Partager un profil](#partage) · [Fusionner](#fusion) · [Masquer](#masquer) · [Texte fictif](#remplacer) · [Choisir la source](#source) · [Zone de l’écran](#zone) · [Raccourcis](#touches) · [Fichiers](#sortie) · [Dépannage](#aide) · [Licence](#licence)
+[Premier essai](#debut) · [Paramètres et affichage](#parametres) · [Fenêtres secondaires](#secondaires) · [Réinitialiser les fenêtres](#reinitialisation) · [Repères et couleurs](#annotations) · [Trier et renuméroter](#tri) · [Recadrer](#recadrer) · [Détection OCR](#ocr) · [Profils OCR](#profils) · [Sites et applications](#associations) · [Session multisite](#multisite) · [Choix par capture](#choix) · [Profil par défaut](#defaut) · [Gérer les profils](#gestion) · [Gérer les règles](#regles) · [Partager un profil](#partage) · [Fusionner](#fusion) · [Masquer](#masquer) · [Texte fictif](#remplacer) · [Choisir la source](#source) · [Zone de l’écran](#zone) · [Raccourcis](#touches) · [Fichiers](#sortie) · [Dépannage](#aide) · [Licence](#licence)
 
 > **Avant de commencer** Connectez-vous d’abord à l’application. Préférez un compte de démonstration. Les images conservent les informations affichées, y compris les identifiants visibles, les noms de machines et les notifications. La détection OCR se lance après l’arrêt de la session. Les captures initiales restent en clair.
 
@@ -82,9 +82,9 @@ Les modes d’export, d’import et de préparation de la fusion partagent la fe
 2. Dans la rubrique **Fenêtres**, cliquez sur **Réinitialiser…**.
 3. Cliquez sur **Confirmer**. Pour abandonner, cliquez sur **Annuler** ou appuyez sur <kbd>Échap</kbd>.
 
-L’accueil quitte le mode maximisé et se recentre sur l’écran principal. Les 16 fenêtres secondaires retrouvent leur taille initiale et se centrent sur leur fenêtre parente à la prochaine ouverture.
+L’accueil quitte le mode maximisé et se recentre sur l’écran principal. Les 17 fenêtres secondaires retrouvent leur taille initiale et se centrent sur leur fenêtre parente à la prochaine ouverture.
 
-[![Confirmation de la réinitialisation des 17 fenêtres dans les paramètres de ClickBadge](Reinitialisation.png)](Reinitialisation.png)
+[![Confirmation de la réinitialisation des 18 fenêtres dans les paramètres de ClickBadge](Reinitialisation.png)](Reinitialisation.png)
 
 _La commande conserve le thème, les profils OCR, les associations et les captures._
 
@@ -101,6 +101,23 @@ _Fenêtre réduite. Survolez les icônes pour lire leur libellé._
 [![Fenêtre agrandie avec deux groupes de commandes côte à côte et un grand aperçu](Interface-agrandie.png)](Interface-agrandie.png)
 
 _Fenêtre agrandie. Cliquez sur l’illustration pour la voir en taille réelle._
+
+<a name="annotations"></a>
+
+## Personnaliser les repères et les masques
+
+1. Dans **Paramètres**, ouvrez **Annotations et masquage…**. L’aperçu montre un numéro sans clic, un clic numéroté et un masque opaque.
+2. Cliquez sur une couleur ou saisissez son code hexadécimal. Réglez séparément le cercle et le fond du numéro. Ajustez l’épaisseur du cercle de 1 à 10 pixels et la taille du badge de 75 à 200 %.
+3. Le **Contraste automatique** choisit le blanc ou le noir selon le fond. Décochez cette option pour personnaliser le numéro. Vérifiez sa lisibilité dans l’aperçu.
+4. Réglez **Masque par défaut** pour les prochaines zones manuelles et OCR. Cliquez sur **Enregistrer**. Pour revenir au cercle et au badge rouges, au numéro blanc et au masque noir, cliquez sur **Rétablir les valeurs par défaut** puis enregistrez.
+
+[![Couleurs, dimensions et aperçu des annotations et du masque](Annotations.png)](Annotations.png)
+
+_Exemple avec un cercle bleu de 5 pixels et un badge à 140 %._
+
+Pour changer uniquement les repères d’une session existante, ouvrez **Modifier les captures…** puis **Repères…**. Cliquez sur **Appliquer**, vérifiez l’aperçu, puis choisissez **Créer une copie triée** ou **Appliquer le tri**. Les numéros suivent l’ordre des captures conservées. Les réglages du compte restent inchangés.
+
+Conservez le fichier `Reperes.txt` avec la session lorsqu’il est présent. Il permet à ClickBadge 1.30.0 ou supérieur de reconnaître les repères personnalisés lors d’un prochain tri. Les sessions sans ce fichier utilisent le style standard.
 
 <a name="tri"></a>
 
@@ -513,7 +530,7 @@ Les profils enregistrés à partir de la version 1.8 contiennent une empreinte d
 
 ## Masquer des informations sensibles
 
-Dans **Paramètres**, choisissez **Masque par défaut…** pour régler la couleur des prochains masques manuels et OCR. Le noir est utilisé par défaut. Le réglage est local au compte Windows et indépendant des profils partagés.
+Dans **Paramètres**, choisissez **Annotations et masquage…** pour régler la couleur des prochains masques manuels et OCR. Le noir est utilisé par défaut. Le réglage est local au compte Windows et indépendant des profils partagés.
 
 Pour modifier une zone, sélectionnez-la et laissez **Texte fictif** vide. Choisissez une couleur dans **Palette**, cliquez sur l’échantillon ou saisissez un code comme `#135AAB`. Avec **Pipette**, cliquez sur un pixel de l’image d’origine. La couleur est toujours opaque.
 
@@ -723,4 +740,4 @@ _Le texte de la licence est intégré à ClickBadge._
 
 ---
 
-ClickBadge 1.29.0 · © 2026 lambda-it-mu · Windows 11 x64 avec .NET Framework 4.8 · Aucune installation ni extension requise. L’outil ne transmet pas les fichiers, n’enregistre pas les touches saisies et ne produit pas de vidéo. Le mode fenêtre utilise Windows Graphics Capture. Les captures sont enregistrées en clair.
+ClickBadge 1.30.0 · © 2026 lambda-it-mu · Windows 11 x64 avec .NET Framework 4.8 · Aucune installation ni extension requise. L’outil ne transmet pas les fichiers, n’enregistre pas les touches saisies et ne produit pas de vidéo. Le mode fenêtre utilise Windows Graphics Capture. Les captures sont enregistrées en clair.

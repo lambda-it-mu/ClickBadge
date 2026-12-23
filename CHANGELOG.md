@@ -1,5 +1,9 @@
 # ClickBadge — Historique des versions
 
+## 1.30.0
+
+- Le cercle, la pastille et le numéro des repères sont personnalisables. La couleur du numéro peut être choisie automatiquement pour faciliter la lecture.
+
 ## 1.29.0
 
 - La couleur des masques opaques est personnalisable. Une même couleur peut être appliquée aux zones masquées de toute une session.

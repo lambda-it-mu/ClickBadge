@@ -163,34 +163,40 @@ class Album : IDisposable {
     public readonly string Folder;
     public int Count;
     readonly SessionSource source;
+    readonly MarkerStyle style=MarkerStyle.Preferred;
     public Album(string root,string applicationToken=null){
         if(applicationToken!=null)source=new SessionSource(applicationToken);
         Folder=Path.Combine(LocalSession.DirectoryPath(root),"Session_"+DateTime.Now.ToString("yyyy-MM-dd_HH-mm-ss_fff")+"_"+Guid.NewGuid().ToString("N").Substring(0,12));
         Directory.CreateDirectory(Path.Combine(Folder,"Originaux"));
         Directory.CreateDirectory(Path.Combine(Folder,"Annotes"));
         File.WriteAllText(Path.Combine(Folder,"Etapes.csv"),"Numero;HeureLocale;Action;X;Y;Largeur;Hauteur\r\n",new UTF8Encoding(true));
+        style.Write(Folder);
         active=File.Open(Path.Combine(Folder,"Etapes.csv"),FileMode.Open,FileAccess.Read,FileShare.ReadWrite);
     }
     static void Write(Bitmap b,string path){
         using(var file=new FileStream(path,FileMode.CreateNew,FileAccess.Write,FileShare.None)) b.Save(file,ImageFormat.Png);
     }
-    public static void Mark(Bitmap b,Point p,int n){
-        float r=Math.Max(15,Math.Min(34,b.Width/83f));
+    public static void Mark(Bitmap b,Point p,int n,MarkerStyle style=null,int zoom=1){
+        style=style??MarkerStyle.Standard;
+        float r=Math.Max(15,Math.Min(34,b.Width/zoom/83f));
+        float badge=style.Percent==100?r:r*style.Percent/100f;
         using(var g=Graphics.FromImage(b))
-        using(var white=new Pen(Color.White,7))
-        using(var ring=new Pen(Color.FromArgb(224,44,55),4))
-        using(var paint=new SolidBrush(ring.Color))
-        using(var font=new Font("Segoe UI",r*.78f,FontStyle.Bold,GraphicsUnit.Pixel))
+        using(var white=new Pen(Color.White,style.Thickness+3))
+        using(var ring=new Pen(style.Ring,style.Thickness))
+        using(var paint=new SolidBrush(style.Fill))
+        using(var ink=new SolidBrush(style.Ink))
+        using(var font=new Font("Segoe UI",badge*.78f,FontStyle.Bold,GraphicsUnit.Pixel))
         using(var center=new StringFormat{Alignment=StringAlignment.Center,LineAlignment=StringAlignment.Center}){
+            if(zoom!=1)g.ScaleTransform(zoom,zoom);
             g.SmoothingMode=SmoothingMode.AntiAlias;
             foreach(var pen in new[]{white,ring})g.DrawEllipse(pen,p.X-r,p.Y-r,2*r,2*r);
-            float width=Math.Max(r*1.52f,g.MeasureString(n.ToString(),font).Width+6);
-            float x=p.X+1.15f*r+width>b.Width-4?p.X-1.15f*r-width:p.X+1.15f*r;
-            float y=Math.Max(4,Math.Min(b.Height-r*1.52f-4,p.Y-r*.76f));
-            var rect=new RectangleF(x,y,width,r*1.52f);
+            float width=Math.Max(badge*1.52f,g.MeasureString(n.ToString(),font).Width+6);
+            float x=p.X+1.15f*r+width>b.Width/zoom-4?p.X-1.15f*r-width:p.X+1.15f*r;
+            float y=Math.Max(4,Math.Min(b.Height/zoom-badge*1.52f-4,p.Y-badge*.76f));
+            var rect=new RectangleF(x,y,width,badge*1.52f);
             g.DrawEllipse(white,x,y,rect.Width,rect.Height);
             g.FillEllipse(paint,rect);
-            g.DrawString(n.ToString(),font,Brushes.White,rect,center);
+            g.DrawString(n.ToString(),font,ink,rect,center);
         }
     }
     public void Save(Shot shot,string kind){
@@ -198,7 +204,7 @@ class Album : IDisposable {
         string name=n.ToString("D4")+"_"+kind+".png";
         var b=shot.Image;
         Write(b,Path.Combine(Folder,"Originaux",name));
-        if(shot.Click.HasValue)Mark(b,shot.Click.Value,n);
+        if(shot.Click.HasValue)Mark(b,shot.Click.Value,n,style);
         Write(b,Path.Combine(Folder,"Annotes",name));
         var xy=shot.Click.HasValue?shot.Click.Value.X+";"+shot.Click.Value.Y:";";
         File.AppendAllText(Path.Combine(Folder,"Etapes.csv"),string.Format("{0};{1:yyyy-MM-dd HH:mm:ss.fff zzz};{2};{3};{4};{5}\r\n",n,DateTimeOffset.Now,kind,xy,b.Width,b.Height),Encoding.UTF8);

@@ -49,7 +49,8 @@ sealed class SortWindow : FluentForm {
     readonly PictureBox picture=new PictureBox{Dock=DockStyle.Fill,SizeMode=PictureBoxSizeMode.Zoom,BackColor=Fluent.Preview};
     readonly CheckBox badges=new NumberingBox{Text="Numéroter aussi les images sans clic",AutoSize=true,Checked=true,Anchor=AnchorStyles.Left};
     readonly Label location=Caption(""),info=Caption(""),summary=Caption(""),hint=Caption("");
-    readonly Button apply,copy,choose,reset,results,crop,clearCrops,mask,ocr;
+    readonly Button apply,copy,choose,reset,results,crop,clearCrops,mask,ocr,markers;
+    MarkerStyle style;
     readonly Label cropInfo=Caption("");
     CropPlan[] crops;
     MaskPlan[] masks;
@@ -166,7 +167,14 @@ sealed class SortWindow : FluentForm {
         summary.Font=new Font("Segoe UI",10,FontStyle.Bold);summary.ForeColor=Teal;
         page.Controls.Add(Line(reset,results,summary,badges),0,5);
         hint.ForeColor=Gray;page.Controls.Add(hint,0,6);
-        page.Controls.Add(Line(Caption(""),cancel,copy,apply),0,7);
+        markers=ButtonFor("Repères…",Blue,(s,e)=>{
+            if(working||session==null)return;
+            using(var dialog=new MarkerWindow(style,false)){
+                if(dialog.ShowDialog(this)!=DialogResult.OK)return;
+                style=dialog.Result;Preview();
+            }
+        });
+        page.Controls.Add(Line(markers,Caption(""),cancel,copy,apply),0,7);
         Controls.Add(page);
         badges.CheckedChanged+=(s,e)=>Preview();
         Shown+=(s,e)=>{grid.RowTemplate.Height=Math.Max(Font.Height,grid.Font.Height)+12;foreach(DataGridViewRow row in grid.Rows)row.Height=grid.RowTemplate.Height;Preview();grid.Focus();};
@@ -179,8 +187,8 @@ sealed class SortWindow : FluentForm {
         ResumeLayout(true);
     }
     bool CanDiscardMasks(){
-        return masks==null||(!masks.Any(m=>m!=null)&&!session.ChoicesChanged)||MessageBox.Show(this,
-            "Les zones et choix de profils en attente ne sont pas enregistrés. Pour les conserver, choisissez « Créer une copie triée » ou « Appliquer le tri ».\n\nAbandonner les modifications ?",
+        return masks==null||(!masks.Any(m=>m!=null)&&!session.ChoicesChanged&&style.Encode()==session.Style.Encode())||MessageBox.Show(this,
+            "Les repères, zones et choix de profils en attente ne sont pas enregistrés. Pour les conserver, choisissez « Créer une copie triée » ou « Appliquer le tri ».\n\nAbandonner les modifications ?",
             "Modifications non enregistrées",MessageBoxButtons.YesNo,MessageBoxIcon.Warning,MessageBoxDefaultButton.Button2)==DialogResult.Yes;
     }
     public static string Choose(IWin32Window owner,string start){
@@ -193,7 +201,7 @@ sealed class SortWindow : FluentForm {
         try{
             var next=new CaptureSession(path);
             updating=true;request++;ShowImage(null);
-            session=next;location.Text=session.Folder;
+            session=next;style=next.Style;location.Text=session.Folder;
             numbers=new int[session.Rows.Count];
             masks=new MaskPlan[numbers.Length];
             crops=new CropPlan[numbers.Length];problems=new string[numbers.Length];visible=new Rectangle?[numbers.Length];
@@ -271,7 +279,7 @@ sealed class SortWindow : FluentForm {
     void Working(bool state){
         working=state;
         if(state){request++;ShowImage(null);}
-        foreach(Control item in new Control[]{grid,apply,copy,reset,results,choose,badges,crop,clearCrops,mask,ocr})item.Enabled=!state;
+        foreach(Control item in new Control[]{grid,apply,copy,reset,results,choose,badges,crop,clearCrops,mask,ocr,markers})item.Enabled=!state;
     }
     async Task Detect(){
         if(working||session==null)return;
@@ -393,7 +401,7 @@ sealed class SortWindow : FluentForm {
             Bitmap image=await Task.Run(()=>{
                 if(id==0&&zones==null){using(var old=row.ReadImage(false))return new Bitmap(old.Image);}
                 using(var clean=row.Clean(error==null?plan:null,zones)){
-                    CaptureRow.Draw(clean.Image,clean.Click,id==0?row.Number:id,add);
+                    CaptureRow.Draw(clean.Image,clean.Click,id==0?row.Number:id,add,style);
                     return new Bitmap(clean.Image);
                 }
             });
@@ -423,7 +431,7 @@ sealed class SortWindow : FluentForm {
         Working(true);info.Text="Préparation des fichiers…";
         await previewGate.WaitAsync();
         try{
-            Output=await Task.Run(()=>session.Apply(keep,add,asCopy,(n,total)=>BeginInvoke(new Action(()=>info.Text="Traitement   •   "+n+" / "+total)),crops,masks));
+            Output=await Task.Run(()=>session.Apply(keep,add,asCopy,(n,total)=>BeginInvoke(new Action(()=>info.Text="Traitement   •   "+n+" / "+total)),crops,masks,style));
         }catch(Exception e){
             MessageBox.Show(this,e.Message,"Tri interrompu",MessageBoxButtons.OK,MessageBoxIcon.Warning);
         }finally{
