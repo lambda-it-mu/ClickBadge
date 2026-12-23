@@ -1,5 +1,5 @@
 {
-  "Application": "ClickBadge 1.38.0",
+  "Application": "ClickBadge 1.39.0",
   "Plateforme": "Windows 11 x64, .NET Framework 4.8 ou compatible",
   "ReferencesDirectes": [
     "mscorlib 4.0.0.0",
@@ -24,6 +24,12 @@
     "d3d11.dll!D3D11CreateDevice",
     "dwmapi.dll!DwmGetWindowAttribute",
     "dwmapi.dll!DwmSetWindowAttribute",
+    "kernel32.dll!AttachConsole",
+    "kernel32.dll!CreateFileW",
+    "kernel32.dll!GetConsoleMode",
+    "kernel32.dll!GetFileType",
+    "kernel32.dll!GetStdHandle",
+    "kernel32.dll!WriteConsoleW",
     "user32.dll!EnumDisplayDevicesW",
     "user32.dll!EnumThreadWindows",
     "user32.dll!EnumWindows",

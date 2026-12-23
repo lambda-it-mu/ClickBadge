@@ -1,5 +1,10 @@
 # ClickBadge — Historique des versions
 
+## 1.39.0
+
+- La commande `ClickBadge.exe -check` vérifie onze prérequis locaux et propose des actions correctives. Son code de retour indique la gravité des anomalies.
+- Les commandes `-version` et `-help` affichent la version et l’aide sans ouvrir l’interface graphique.
+
 ## 1.38.0
 
 - L’historique permet d’annuler plusieurs imports successifs de styles de repères, du plus récent au plus ancien. Il conserve jusqu’à 20 imports après redémarrage.

@@ -1,12 +1,12 @@
 # ClickBadge — Guide utilisateur
 
-WINDOWS 64 BITS / VERSION 1.38.0
+WINDOWS 64 BITS / VERSION 1.39.0
 
 Créez une série de captures pour illustrer une procédure. Chaque clic détecté donne une image originale et une copie avec un cercle numéroté.
 
 Pour utiliser la page d’exercice, décompressez l’archive et ouvrez Essai.html dans un navigateur. Le fichier [Guide.html](Guide.html) permet de consulter ce guide hors ligne avec ses illustrations.
 
-[Premier essai](#debut) · [Paramètres et affichage](#parametres) · [Fenêtres secondaires](#secondaires) · [Réinitialiser les fenêtres](#reinitialisation) · [Repères et couleurs](#annotations) · [Styles enregistrés](#styles) · [Partager des styles](#styles-partage) · [Repères par capture](#selection) · [Trier et renuméroter](#tri) · [Recadrer](#recadrer) · [Détection OCR](#ocr) · [Profils OCR](#profils) · [Sites et applications](#associations) · [Session multisite](#multisite) · [Choix par capture](#choix) · [Profil par défaut](#defaut) · [Gérer les profils](#gestion) · [Gérer les règles](#regles) · [Partager un profil](#partage) · [Fusionner](#fusion) · [Masquer](#masquer) · [Texte fictif](#remplacer) · [Choisir la source](#source) · [Zone de l’écran](#zone) · [Raccourcis](#touches) · [Fichiers](#sortie) · [Dépannage](#aide) · [Licence](#licence)
+[Premier essai](#debut) · [Ligne de commande](#commandes) · [Paramètres et affichage](#parametres) · [Fenêtres secondaires](#secondaires) · [Réinitialiser les fenêtres](#reinitialisation) · [Repères et couleurs](#annotations) · [Styles enregistrés](#styles) · [Partager des styles](#styles-partage) · [Repères par capture](#selection) · [Trier et renuméroter](#tri) · [Recadrer](#recadrer) · [Détection OCR](#ocr) · [Profils OCR](#profils) · [Sites et applications](#associations) · [Session multisite](#multisite) · [Choix par capture](#choix) · [Profil par défaut](#defaut) · [Gérer les profils](#gestion) · [Gérer les règles](#regles) · [Partager un profil](#partage) · [Fusionner](#fusion) · [Masquer](#masquer) · [Texte fictif](#remplacer) · [Choisir la source](#source) · [Zone de l’écran](#zone) · [Raccourcis](#touches) · [Fichiers](#sortie) · [Dépannage](#aide) · [Licence](#licence)
 
 > **Avant de commencer** Connectez-vous d’abord à l’application. Préférez un compte de démonstration. Les images conservent les informations affichées, y compris les identifiants visibles, les noms de machines et les notifications. La détection OCR se lance après l’arrêt de la session. Les captures initiales restent en clair.
 
@@ -26,6 +26,37 @@ Au premier démarrage, ClickBadge suit le thème de Windows. Vous pouvez choisir
 [![Fenêtre de ClickBadge avec un aperçu de démonstration et les options de session](Interface.png)](Interface.png)
 
 _Interface en mode fenêtre sur une cible de démonstration. Cliquez sur l’image pour l’agrandir ou consultez la [version en thème clair](Interface-claire.png)._
+
+<a name="commandes"></a>
+
+## Ligne de commande
+
+Pour vérifier le poste avant une session, ouvrez le dossier décompressé de ClickBadge dans l’Explorateur. Saisissez `cmd` dans la barre d’adresse et appuyez sur <kbd>Entrée</kbd>.
+
+1. Exécutez `start "" /b /wait ".\ClickBadge.exe" -check`. Gardez les guillemets vides. Les options `/b /wait` permettent de rester dans la console et d’attendre la fin du diagnostic.
+2. Lisez les résultats et les actions proposées. Pour obtenir le code de retour, tapez immédiatement `echo %ERRORLEVEL%` sur la ligne suivante.
+3. Pour transmettre le bilan à une personne qui vous aide, utilisez `start "" /b /wait ".\ClickBadge.exe" -check > diagnostic.txt`. Cette commande crée ou remplace le fichier `diagnostic.txt` en UTF-8 dans le dossier courant.
+
+Utilisez un seul commutateur à la fois. Sans argument, ClickBadge ouvre sa fenêtre principale.
+
+- `-check` vérifie 11 points hors ligne, sans ouvrir l’interface, prendre de capture ni modifier les paramètres.
+- `-version` affiche la version installée. Exécutez `start "" /b /wait ".\ClickBadge.exe" -version`.
+- `-help` affiche l’aide et les codes de retour. Exécutez `start "" /b /wait ".\ClickBadge.exe" -help`.
+
+### Interpréter le résultat
+
+| Code | Résultat | Que faire ? |
+| --- | --- | --- |
+| 0 | Succès | Les prérequis sont satisfaits ou la commande d’aide ou de version a réussi. |
+| 1 | Avertissement | Vérifiez les fonctions concernées. Par exemple, sans langue OCR, utilisez les zones manuelles. |
+| 2 | Prérequis obligatoire absent | Suivez les indications du diagnostic puis relancez-le. |
+| 3 | Commande incorrecte ou erreur | Vérifiez la syntaxe et la sortie texte. Relancez la commande depuis le dossier local. |
+
+En cas de plusieurs anomalies, le code le plus élevé prévaut. ClickBadge vérifie Windows 11 x64, l’architecture 64 bits, .NET Framework 4.8 ou supérieur et la capture de fenêtres avec Direct3D 11. Si le système empêche le démarrage de ClickBadge, le diagnostic ne peut pas s’exécuter.
+
+Les autres contrôles portent sur le moteur OCR et le français, la protection des données du compte Windows, les droits sur les dossiers de préférences et de captures par défaut, le fichier `Guide.html` et les raccourcis. Les raccourcis sont brièvement réservés puis libérés. En cas de conflit, terminez toute session en cours avant de réessayer.
+
+Les droits sur les dossiers sont vérifiés sans créer de fichier. Utilisez ensuite l’aperçu pour vérifier que la fenêtre choisie autorise la capture.
 
 <a name="parametres"></a>
 
@@ -856,4 +887,4 @@ _Le texte de la licence est intégré à ClickBadge._
 
 ---
 
-ClickBadge 1.38.0 · © 2026 lambda-it-mu · Windows 11 x64 avec .NET Framework 4.8 · Aucune installation ni extension requise. L’outil ne transmet pas les fichiers, n’enregistre pas les touches saisies et ne produit pas de vidéo. Le mode fenêtre utilise Windows Graphics Capture. Les captures sont enregistrées en clair.
+ClickBadge 1.39.0 · © 2026 lambda-it-mu · Windows 11 x64 avec .NET Framework 4.8 · Aucune installation ni extension requise. L’outil ne transmet pas les fichiers, n’enregistre pas les touches saisies et ne produit pas de vidéo. Le mode fenêtre utilise Windows Graphics Capture. Les captures sont enregistrées en clair.

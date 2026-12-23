@@ -4,7 +4,7 @@ ClickBadge est un outil Windows x64 de capture de zones d’écran, d’onglets 
 
 **Prérequis** — Windows 11 x64 et .NET Framework 4.8 ou compatible. La détection OCR nécessite une langue de reconnaissance installée dans Windows. Le traitement des fichiers locaux fonctionne hors ligne.
 
-[Télécharger la version Windows x64](https://github.com/lambda-it-mu/ClickBadge/releases/latest) · [Guide utilisateur illustré](Guide.md) · [Historique des versions](CHANGELOG.md) · [Signaler un bug](CONTRIBUTING.md) · [Sécurité](SECURITY.md) · [Licence GPL v3](LICENSE) · [Raccourcis](#raccourcis-clavier) · [Profils OCR](#ocr-par-capture) · [Dépendances](#dépendances-et-fonctionnement-hors-ligne) · [Compilation et tests](#compilation-et-tests)
+[Télécharger la version Windows x64](https://github.com/lambda-it-mu/ClickBadge/releases/latest) · [Guide utilisateur illustré](Guide.md) · [Historique des versions](CHANGELOG.md) · [Signaler un bug](CONTRIBUTING.md) · [Sécurité](SECURITY.md) · [Licence GPL v3](LICENSE) · [Ligne de commande](#ligne-de-commande) · [Raccourcis](#raccourcis-clavier) · [Profils OCR](#ocr-par-capture) · [Dépendances](#dépendances-et-fonctionnement-hors-ligne) · [Compilation et tests](#compilation-et-tests)
 
 ## Consulter le guide
 
@@ -34,6 +34,44 @@ if ($LASTEXITCODE) { throw 'Échec de compilation de ClickBadge' }
 > **Confidentialité** — Les PNG, le CSV et les sauvegardes restent en clair. En mode zone, toute fenêtre ou notification visible dans le rectangle peut apparaître sur l’image. Vérifiez chaque capture avant diffusion, même après traitement OCR.
 
 ![Sélection de la source, aperçu et commandes de ClickBadge](Interface.png)
+
+## Ligne de commande
+
+Dans l’invite de commandes Windows (`cmd.exe`), placez-vous dans le dossier décompressé de ClickBadge. Exécutez les lignes séparément. La commande `start` avec `/b /wait` conserve la console et attend la fin de l’application graphique. Les guillemets vides représentent le titre de la fenêtre.
+
+```bat
+start "" /b /wait ".\ClickBadge.exe" -check
+echo %ERRORLEVEL%
+```
+
+| Commutateur | Fonction |
+| --- | --- |
+| `-check` | Affiche la version, les 11 contrôles, les actions conseillées et le bilan. |
+| `-version` | Affiche le nom et la version de ClickBadge. |
+| `-help` | Affiche la syntaxe et les codes de retour. |
+
+Utilisez un seul commutateur. Sans argument, ClickBadge ouvre la fenêtre principale. Les trois commandes fonctionnent hors ligne, sans interface graphique ni élévation de privilèges.
+
+| Code | Signification |
+| --- | --- |
+| `0` | Tous les contrôles sont satisfaits, ou la version ou l’aide a été affichée. |
+| `1` | Avertissement. Certaines fonctions peuvent être indisponibles. |
+| `2` | Au moins un prérequis obligatoire manque. |
+| `3` | Commande incorrecte, erreur interne du diagnostic ou échec de la sortie texte. |
+
+Le code le plus élevé prévaut. Lisez `%ERRORLEVEL%` immédiatement après la commande. Pour conserver le résultat dans un fichier UTF-8 depuis un script `.cmd`, utilisez par exemple ces lignes.
+
+```bat
+ClickBadge.exe -check > diagnostic.txt
+set "code=%ERRORLEVEL%"
+exit /b %code%
+```
+
+**Prérequis obligatoires** — Windows 11 x64, architecture 64 bits du système et du processus, .NET Framework 4.8 ou supérieur, Windows Graphics Capture avec Direct3D 11.
+
+**Fonctions complémentaires** — Moteur OCR Windows et langue française, protection des données du compte (DPAPI), droits sur les dossiers des préférences et des captures par défaut, lecture de `Guide.html` et disponibilité des raccourcis configurés. Le contrôle des raccourcis les réserve brièvement puis les libère. Une session en cours peut les occuper.
+
+Le diagnostic ne prend aucune capture et ne modifie aucun réglage. Il vérifie les droits sur les dossiers sans écrire de fichier. Si un dossier manque, il vérifie le droit de le créer dans le dossier parent. Le contrôle ne garantit ni l’espace disponible ni la capture d’une fenêtre protégée. Si Windows ou .NET empêche le démarrage du binaire, ClickBadge ne peut pas produire son diagnostic ni ses codes de retour.
 
 ## Licence et participation
 
@@ -219,13 +257,14 @@ Le fichier local `%LOCALAPPDATA%\ClickBadge\theme.txt` ne contient que le choix 
 
 ## Dépendances et fonctionnement hors ligne
 
-L’[inventaire des dépendances directes](lambda-it-mu_Dependances_ClickBadge_v1.38.0.json) est produit à partir des métadonnées de l’exécutable, des références du compilateur et des ressources HTML. Il ne recense pas les dépendances internes de Windows. Les numéros des références WinRT et .NET sont ceux des contrats du binaire. Les mises à jour des composants sont gérées sur le poste.
+L’[inventaire des dépendances directes](lambda-it-mu_Dependances_ClickBadge_v1.39.0.json) est produit à partir des métadonnées de l’exécutable, des références du compilateur et des ressources HTML. Il ne recense pas les dépendances internes de Windows. Les numéros des références WinRT et .NET sont ceux des contrats du binaire. Les mises à jour des composants sont gérées sur le poste.
 
 | Composant | Usage |
 | --- | --- |
 | Windows 11 x64 et .NET Framework 4.8 ou compatible | Interface WinForms, GDI+, lecture du rectangle d’écran, images, accès aux fichiers, protection locale des profils |
 | Segoe UI, Segoe UI Semibold, Segoe Fluent Icons et DWM | Polices et icônes locales, barre de titre adaptée au thème de Windows |
 | Windows Graphics Capture, Direct3D 11, DWM et User32 | Fenêtre cible, images, clics, raccourcis, identification du moniteur et échelle des fenêtres |
+| Kernel32 | Sortie console, redirection et contrôle des droits sur les dossiers |
 | UI Automation et WindowsBase | Onglet actif, zone Web, liste de fichiers de l’Explorateur, éditeur Notepad++, contrôle de Windows Terminal et lecture du site quand une association Web existe |
 | Windows.Media.Ocr et une langue OCR déjà installée | Détection facultative. Priorité au français puis à l’anglais. Les fonctions manuelles restent utilisables sans langue OCR. |
 | Windows.Security.Cryptography et DPAPI | Échanges protégés, profils, préférences et métadonnées locales |

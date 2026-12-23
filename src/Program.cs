@@ -10,10 +10,16 @@ using System.Runtime.InteropServices;
 [assembly: AssemblyCopyright("Copyright (C) 2026 lambda-it-mu")]
 [assembly: AssemblyDescription("ClickBadge - GNU GPL v3 (GPL-3.0-only)")]
 [assembly: AssemblyProduct("ClickBadge")]
-[assembly: AssemblyInformationalVersion("1.38.0")]
-[assembly: AssemblyVersion("1.38.0.0")]
+[assembly: AssemblyInformationalVersion("1.39.0")]
+[assembly: AssemblyVersion("1.39.0.0")]
 class Program {
-    [STAThread] static void Main(string[] args) {
+    [STAThread] static int Main(string[] args) {
+        if(args.Length!=0 && !(args.Length==1 && args[0]=="--test"))
+            return CommandLine.Run(args);
+        RunDesktop(args);
+        return 0;
+    }
+    static void RunDesktop(string[] args) {
         Application.EnableVisualStyles();
         Application.SetCompatibleTextRenderingDefault(false);
         if(args.Length==1 && args[0]=="--test"){

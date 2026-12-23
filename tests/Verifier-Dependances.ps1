@@ -18,7 +18,11 @@ try {
         if ($method.Attributes -band [System.Reflection.MethodAttributes]::PinvokeImpl) {
             $import = $method.GetImport()
             $name = $metadata.GetString($metadata.GetModuleReference($import.Module).Name)
-            if ($name -notin 'd3d11.dll','user32.dll','dwmapi.dll') { throw "DLL à examiner — $name" }
+            if ($name -notin 'd3d11.dll','user32.dll','dwmapi.dll','kernel32.dll') { throw "DLL à examiner — $name" }
+            if ($name -eq 'kernel32.dll' -and $metadata.GetString($import.Name) -notin
+                'AttachConsole','GetStdHandle','GetFileType','GetConsoleMode','WriteConsoleW','CreateFileW') {
+                throw 'Fonction Kernel32 à examiner'
+            }
             $name + '!' + $metadata.GetString($import.Name)
         }
     }
@@ -35,7 +39,7 @@ $refs = foreach ($match in [regex]::Matches($compiler,'/r:"([^"]+)"')) {
     [IO.Path]::GetFileName($match.Groups[1].Value)
 }
 $sources = Get-ChildItem -LiteralPath (Join-Path $root 'src') -Filter '*.cs'
-$unexpected = $sources | Select-String -Pattern 'https?://[a-z0-9]|WebRequest|WebClient|HttpClient|TcpClient|UdpClient|Socket\b|DllImport\("(?!user32.dll|d3d11.dll|dwmapi.dll)|Assembly\.Load|BinaryFormatter'
+$unexpected = $sources | Select-String -Pattern 'https?://[a-z0-9]|WebRequest|WebClient|HttpClient|TcpClient|UdpClient|Socket\b|DllImport\("(?!user32.dll|d3d11.dll|dwmapi.dll|kernel32.dll)|Assembly\.Load|BinaryFormatter'
 if ($unexpected) { throw "Référence à examiner — $unexpected" }
 
 $assets = foreach ($page in 'Guide.html','Essai.html') {

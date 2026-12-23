@@ -523,7 +523,40 @@ class SortTests {
         File.WriteAllText(Path.Combine(restored.Folder,MarkerStyle.FileName),"invalide");
         ExpectFailure(()=>new CaptureSession(restored.Folder),"fichier de style invalide refusé");
     }
+    static void TestCommands(){
+        var output=new StringWriter();
+        string version=typeof(Program).Assembly.GetName().Version.ToString(3);
+        Check(CommandLine.Execute(new[]{"-version"},output)==0&&output.ToString().Trim()=="ClickBadge "+version,"version de l’assemblage");
+        output=new StringWriter();
+        Check(CommandLine.Execute(new[]{"-HELP"},output)==0&&new[]{"-check","-version","-help","/b /wait"}.All(output.ToString().Contains),"aide en ligne de commande");
+        output=new StringWriter();
+        Check(CommandLine.Execute(new[]{"-inconnu"},output)==3&&!output.ToString().Contains("-inconnu"),"argument inconnu sans divulgation");
+        Check(CommandLine.Execute(new[]{"-check","-help"},output)==3,"commutateurs incompatibles");
+        var report=new CommandLine.Report(output);
+        report.Probe("Disponible",true,()=>true,"aucune action");
+        Check(report.Finish()==0&&!output.ToString().Contains("aucune action"),"diagnostic sans anomalie");
+        report.Probe("Facultatif",false,()=>false,"action facultative");
+        Check(report.Finish()==1&&output.ToString().Contains("action facultative"),"diagnostic avec avertissement");
+        report.Probe("Obligatoire",true,()=>false,"action requise");
+        report.Probe("Accès",false,()=>{throw new UnauthorizedAccessException("donnée privée");},"autre dossier");
+        Check(report.Finish()==2&&output.ToString().Contains("action requise"),"priorité du prérequis obligatoire");
+        report.Probe("Inattendu",false,()=>{throw new Exception("donnée privée");},"assistance");
+        report.Probe("Suite",true,()=>true,"");
+        Check(report.Finish()==3&&output.ToString().Contains("[OK] Suite")&&!output.ToString().Contains("donnée privée"),"poursuite après erreur sans détail privé");
+        string root=Directory.CreateDirectory("demo-commandes").FullName;
+        string folder=Path.Combine(root,"Captures");
+        Check(CommandLine.CanStore(folder,true)&&!Directory.Exists(folder),"contrôle du dossier sans création");
+        Check(CommandLine.CanStore(root,false)&&!CommandLine.ReadableGuide(root),"préférences accessibles et guide absent");
+        string guide=Path.Combine(root,"Guide.html");
+        File.WriteAllText(guide,"");
+        Check(!CommandLine.ReadableGuide(root),"guide vide");
+        File.WriteAllText(guide,"<html></html>");
+        Check(CommandLine.ReadableGuide(root),"guide local accessible");
+        try{CommandLine.CanStore(guide,false);Check(false,"fichier à la place du dossier");}
+        catch(IOException){Check(true,"dossier invalide détecté");}
+    }
     static void Run(){
+        TestCommands();
         string account=Path.GetFullPath("demo-account-"+Guid.NewGuid().ToString("N"));
         string current=Path.Combine(account,"ClickBadge"),compatible=Path.Combine(account,"CaptureGuide");
         Check(LocalPreference.ResolveFolder(account)==current,"dossier ClickBadge par défaut");

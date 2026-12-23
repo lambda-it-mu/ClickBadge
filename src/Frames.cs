@@ -38,6 +38,10 @@ sealed class Frames : IDisposable {
             foreach(var p in new[]{z,x,c,d}) if(p!=IntPtr.Zero) Marshal.Release(p);
         }
     }
+    internal static bool Supported(){
+        if(!GraphicsCaptureSession.IsSupported())return false;
+        using(var device=Device())return device!=null;
+    }
     IDirect3DDevice dev;
     GraphicsCaptureItem item;
     Direct3D11CaptureFramePool pool;
