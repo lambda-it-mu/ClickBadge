@@ -27,7 +27,7 @@
 /tests/*
 !/tests/*.cs
 !/tests/Verifier-Dependances.ps1
-!/lambda-it-mu_Dependances_ClickBadge_v1.30.0.json
+!/lambda-it-mu_Dependances_ClickBadge_v1.31.0.json
 
 !/Apercu-masquage.png
 !/Apercu-OCR.png
@@ -46,6 +46,8 @@
 !/Interface.png
 !/Masquage.png
 !/Annotations.png
+!/Reperes.png
+!/Reperes-selection.png
 !/Menu-NotepadPlus.png
 !/OCR-associe.png
 !/OCR-choix.png

@@ -37,11 +37,10 @@ sealed class CaptureRow {
     public string Name {get{return FileName(Number);}}
     public string FileName(int id){return id.ToString("D4",CultureInfo.InvariantCulture)+"_"+Kind+".png";}
     readonly MarkerStyle originalStyle;
-    public CaptureRow(string folder,string line,MarkerStyle style=null){
-        originalStyle=style??MarkerStyle.Standard;
+    public CaptureRow(string folder,string line,MarkerPlan markers){
         string[] f=line.Split(';');
         if(f.Length!=7)throw new FormatException("Ligne incomplète dans Etapes.csv.");
-        Number=Positive(f[0]);Time=f[1];Kind=f[2];
+        Number=Positive(f[0]);originalStyle=markers.For(Number);Time=f[1];Kind=f[2];
         DateTimeOffset.ParseExact(Time,"yyyy-MM-dd HH:mm:ss.fff zzz",CultureInfo.InvariantCulture);
         if(!new[]{"gauche","droit","repere","manuel","resultat"}.Contains(Kind))
             throw new FormatException("Action inconnue à l’étape "+Number+".");
@@ -159,6 +158,7 @@ sealed class CaptureRow {
             int[] p=Pixels(marked);
             Rectangle? region=null;
             if(!Click.HasValue)region=Locate(raw,p,marked.Width,marked.Height);
+            bool numbered=!region.HasValue;
             if(!region.HasValue){
                 using(var expected=raw.Clone(new Rectangle(Point.Empty,raw.Size),PixelFormat.Format32bppRgb)){
                     Draw(expected,Click,Number,true,originalStyle);
@@ -178,7 +178,7 @@ sealed class CaptureRow {
                 relative=new Point(Click.Value.X-box.X,Click.Value.Y-box.Y);
             }
             var image=masks==null?raw.Clone(box,PixelFormat.Format32bppRgb):masks.Render(raw,region.Value,box);
-            return new Shot{Image=image,Click=relative,Area=box};
+            return new Shot{Image=image,Click=relative,Area=box,HasBadge=numbered};
         }
     }
     public static void Draw(Bitmap image,Point? point,int number,bool badges,MarkerStyle style=null){
@@ -186,16 +186,20 @@ sealed class CaptureRow {
         if(point.HasValue)Album.Mark(image,point.Value,number,style);
         else if(badges)Badge(image,number,style);
     }
-    public void Write(string stage,int id,bool badges,StreamWriter csv,CropPlan crop,MaskPlan masks,MarkerStyle style){
+    public void Write(string stage,int id,bool? badges,StreamWriter csv,CropPlan crop,MaskPlan masks,MarkerStyle style){
         using(var s=Clean(crop,masks)){
             var b=s.Image;
             string name=FileName(id);
             if(masks==null&&b.Width==Width&&b.Height==Height)File.Copy(Raw,Path.Combine(stage,"Originaux",name));
             else b.Save(Path.Combine(stage,"Originaux",name),ImageFormat.Png);
-            if(!s.Click.HasValue&&!badges)
+            bool add=badges??s.HasBadge;
+            if(id==Number&&crop==null&&masks==null&&b.Width==Width&&b.Height==Height&&
+               style.Encode()==originalStyle.Encode()&&(s.Click.HasValue||add==s.HasBadge))
+                File.Copy(Marked,Path.Combine(stage,"Annotes",name));
+            else if(!s.Click.HasValue&&!add)
                 File.Copy(Path.Combine(stage,"Originaux",name),Path.Combine(stage,"Annotes",name));
             else{
-                Draw(b,s.Click,id,badges,style);
+                Draw(b,s.Click,id,add,style);
                 b.Save(Path.Combine(stage,"Annotes",name),ImageFormat.Png);
             }
             string coords=s.Click.HasValue?s.Click.Value.X+";"+s.Click.Value.Y:";";
@@ -210,7 +214,8 @@ sealed class CaptureSession {
     public readonly List<CaptureRow> Rows=new List<CaptureRow>();
     public readonly bool HasOtherFiles;
     internal readonly SessionSource Source;
-    internal readonly MarkerStyle Style;
+    internal readonly MarkerPlan Markers;
+    internal MarkerStyle Style {get{return Markers.Base;}}
     internal readonly bool SourceUnreadable,ChoicesUnreadable;
     readonly string[] savedChoices;
     internal string[] Choices {get;private set;}
@@ -241,14 +246,15 @@ sealed class CaptureSession {
         if(new FileInfo(csv).Length>16L*1024*1024)throw new IOException("Etapes.csv dépasse 16 Mio.");
         string[] lines=File.ReadAllLines(csv,Encoding.UTF8);
         if(lines.Length<2||lines[0]!=Header)throw new FormatException("Session vide ou format CSV non reconnu.");
-        var stored=MarkerStyle.Read(Folder);
-        Style=stored??MarkerStyle.Standard;
+        var stored=MarkerPlan.Read(Folder,lines.Length-1);
+        Markers=stored??new MarkerPlan(MarkerStyle.Standard);
         int last=0;
         foreach(string line in lines.Skip(1)){
-            var row=new CaptureRow(Folder,line,Style);
+            var row=new CaptureRow(Folder,line,Markers);
             if(row.Number<=last)throw new FormatException("Numéro dupliqué ou ordre incohérent dans Etapes.csv.");
             Rows.Add(row);last=row.Number;
         }
+        Markers.Validate(Rows.Select(r=>r.Number));
         var allowed=new HashSet<string>(Rows.Select(r=>r.Name),StringComparer.OrdinalIgnoreCase);
         try{Source=SessionSource.Read(Folder,Rows.Count);}
         catch(Exception){SourceUnreadable=true;}
@@ -283,7 +289,12 @@ sealed class CaptureSession {
         using(File.Open(Path.Combine(Folder,"Etapes.csv"),FileMode.Open,FileAccess.Read,FileShare.None)){}
     }
     public string Apply(bool[] keep,bool badges,bool copy,Action<int,int> progress,CropPlan[] crops=null,MaskPlan[] masks=null,MarkerStyle style=null){
-        style=style??Style;
+        return ApplyMarkers(keep,badges,copy,progress,crops,masks,style==null?Markers:new MarkerPlan(style));
+    }
+    internal string ApplyMarkers(bool[] keep,bool badges,bool copy,Action<int,int> progress,CropPlan[] crops,MaskPlan[] masks,
+        MarkerPlan markers,bool preserveOthers=false){
+        markers.Validate(Rows.Select(r=>r.Number));
+        var outputMarkers=new MarkerPlan(markers.Base);
         if(masks!=null&&masks.Length!=Rows.Count)throw new ArgumentException("Liste de masquage incohérente.");
         if(crops!=null&&crops.Length!=Rows.Count)throw new ArgumentException("Liste de recadrage incohérente.");
         if(keep.Length!=Rows.Count||!keep.Any(k=>k))throw new InvalidOperationException("Conservez au moins une capture.");
@@ -303,16 +314,20 @@ sealed class CaptureSession {
                 csv.WriteLine(Header);
                 for(int i=0;i<Rows.Count;i++)if(keep[i]){
                     var row=Rows[i];
-                    try{row.Write(stage,++id,badges,csv,crops==null?null:crops[i],masks==null?null:masks[i],style);}
+                    var style=markers.For(row.Number);
+                    if(markers.Custom(row.Number))outputMarkers.Set(id+1,style);
+                    bool? add=preserveOthers&&style.Encode()==Markers.For(row.Number).Encode()?(bool?)null:badges;
+                    try{row.Write(stage,++id,add,csv,crops==null?null:crops[i],masks==null?null:masks[i],style);}
                     catch(Exception ex){throw new IOException("Étape "+row.Number+" • "+ex.Message,ex);}
                     if(progress!=null)progress(id,total);
                 }
             }
-            style.Write(stage);
+            outputMarkers.Write(stage);
             if(Source!=null)Source.Save(stage,keep);
             var retained=Choices.Where((idValue,index)=>keep[index]).ToArray();
             CaptureProfiles.Save(stage,retained);
             var completed=new CaptureSession(stage);
+            if(!outputMarkers.Same(completed.Markers))throw new IOException("Styles des repères incomplets.");
             if(completed.ChoicesUnreadable||!retained.SequenceEqual(completed.Choices))throw new IOException("Choix de profils illisibles.");
             if(Source!=null&&completed.Source==null)throw new IOException("Source de la session illisible.");
             if(completed.Rows.Count!=total || completed.Rows.Any(r=>!r.Present))throw new IOException("La copie est incomplète.");

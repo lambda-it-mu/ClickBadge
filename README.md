@@ -92,7 +92,9 @@ Le fichier local `%LOCALAPPDATA%\ClickBadge\raccourcis.txt` contient uniquement 
 
 Dans **Paramètres → Annotations et masquage…**, réglez les couleurs du cercle, du fond et du numéro, l’épaisseur du cercle (1 à 10 px) et la taille du badge (75 à 200 %). Le contraste automatique choisit du texte blanc ou noir. Désactivez-le pour choisir la couleur du numéro. L’aperçu suit la saisie. **Rétablir les valeurs par défaut** puis **Enregistrer** restaure le style standard. Les préférences du compte sont stockées dans `annotations.txt` et `masque.txt`.
 
-Pour personnaliser une session, choisissez **Modifier les captures… → Repères…** et validez le tri ou créez une copie. Conservez `Reperes.txt` dans le dossier des sessions personnalisées. Ce fichier décrit le style des images annotées, y compris les numéros sans clic. ClickBadge le lit pour vérifier les images avant de les régénérer. Les sessions sans ce fichier utilisent le style standard. La modification des sessions avec des repères personnalisés nécessite ClickBadge 1.30.0 ou supérieur.
+Dans **Modifier les captures…**, cliquez sur les numéros avec **Ctrl** pour sélectionner plusieurs captures ou avec **Maj** pour une plage. Les cases **Garder** déterminent les lignes conservées. **Repères…** cible par défaut les lignes sélectionnées à conserver. Le symbole ◆ indique un style individuel. **Reprendre le style de la session** rétablit le style commun pour les lignes choisies. **Toute la session** uniformise les repères après confirmation si des styles individuels existent. Enregistrez par copie ou en appliquant le tri. Voir le [guide illustré](Guide.md#selection).
+
+Les repères suivent les captures lors du recadrage et de la renumérotation. Pour la personnalisation d’une sélection, les autres images sans clic gardent leur numéro ou son absence, sauf modification explicite de la case de numérotation. Conservez `Reperes.txt` avec les images. Il contient le style commun et les éventuelles exceptions par numéro. La réédition des styles individuels exige ClickBadge 1.31.0 ou supérieur. Le format à style commun est lisible en 1.30.0. Une session standard fonctionne sans ce fichier.
 
 ## Couleur des masques
 
@@ -180,7 +182,7 @@ Le fichier local `%LOCALAPPDATA%\ClickBadge\theme.txt` ne contient que le choix 
 
 ## Dépendances et fonctionnement hors ligne
 
-L’[inventaire des dépendances directes](lambda-it-mu_Dependances_ClickBadge_v1.30.0.json) est produit à partir des métadonnées de l’exécutable, des références du compilateur et des ressources HTML. Il ne recense pas les dépendances internes de Windows. Les numéros des références WinRT et .NET sont ceux des contrats du binaire. Les mises à jour des composants sont gérées sur le poste.
+L’[inventaire des dépendances directes](lambda-it-mu_Dependances_ClickBadge_v1.31.0.json) est produit à partir des métadonnées de l’exécutable, des références du compilateur et des ressources HTML. Il ne recense pas les dépendances internes de Windows. Les numéros des références WinRT et .NET sont ceux des contrats du binaire. Les mises à jour des composants sont gérées sur le poste.
 
 | Composant | Usage |
 | --- | --- |

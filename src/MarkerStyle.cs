@@ -1,5 +1,7 @@
 using System;
 using System.IO;
+using System.Collections.Generic;
+using System.Linq;
 using System.Drawing;
 using System.Globalization;
 using System.Text;
@@ -45,27 +47,81 @@ sealed class MarkerStyle {
     }
     internal static MarkerStyle Preferred {get{return Decode(LocalPreference.Read("annotations.txt",96))??Standard;}}
     internal bool Save(){return LocalPreference.Write("annotations.txt",Encode());}
-    internal static MarkerStyle Read(string folder){
-        string path=Path.Combine(folder,FileName);
-        if(!File.Exists(path))return null;
-        if((File.GetAttributes(path)&FileAttributes.ReparsePoint)==0){
-            using(var file=new FileStream(path,FileMode.Open,FileAccess.Read,FileShare.Read)){
-                if(file.Length<=96){
-                    var data=new byte[(int)file.Length];
-                    if(file.Read(data,0,data.Length)==data.Length){
-                        var style=Decode(Encoding.ASCII.GetString(data));
-                        if(style!=null)return style;
-                    }
-                }
-            }
-        }
-        throw new IOException("Style des repères illisible. Vérifiez le fichier Reperes.txt de la session.");
-    }
     internal void Write(string folder){
         if(Encode()==Standard.Encode())return;
         using(var file=new FileStream(Path.Combine(folder,FileName),FileMode.CreateNew,FileAccess.Write,FileShare.None)){
             var data=Encoding.ASCII.GetBytes(Encode());
             file.Write(data,0,data.Length);
+        }
+    }
+}
+
+// Index by CSV number, never by the display order of a selection.
+sealed class MarkerPlan {
+    readonly Dictionary<int,MarkerStyle> overrides=new Dictionary<int,MarkerStyle>();
+    internal readonly MarkerStyle Base;
+    internal MarkerPlan(MarkerStyle style){Base=style;}
+    internal bool Custom(int number){return overrides.ContainsKey(number);}
+    internal bool HasCustom {get{return overrides.Count!=0;}}
+    internal MarkerStyle For(int number){
+        MarkerStyle value;
+        return overrides.TryGetValue(number,out value)?value:Base;
+    }
+    internal void Set(int number,MarkerStyle style){
+        if(number<=0)throw new ArgumentOutOfRangeException("number");
+        if(style.Encode()==Base.Encode())overrides.Remove(number);
+        else overrides[number]=style;
+    }
+    internal MarkerPlan Copy(){
+        var plan=new MarkerPlan(Base);
+        foreach(var pair in overrides)plan.overrides.Add(pair.Key,pair.Value);
+        return plan;
+    }
+    internal bool Same(MarkerPlan other){
+        return Base.Encode()==other.Base.Encode()&&overrides.Count==other.overrides.Count&&
+            overrides.All(p=>other.For(p.Key).Encode()==p.Value.Encode());
+    }
+    internal void Validate(IEnumerable<int> numbers){
+        if(HasCustom&&numbers.Count(Custom)!=overrides.Count)throw Invalid();
+    }
+    static IOException Invalid(){
+        return new IOException("Style des repères illisible. Vérifiez le fichier Reperes.txt de la session.");
+    }
+    internal static MarkerPlan Read(string folder,int count){
+        string path=Path.Combine(folder,MarkerStyle.FileName);
+        if(!File.Exists(path))return null;
+        if((File.GetAttributes(path)&FileAttributes.ReparsePoint)!=0)throw Invalid();
+        using(var file=new FileStream(path,FileMode.Open,FileAccess.Read,FileShare.Read)){
+            if(file.Length>96L*(count+1))throw Invalid();
+            using(var input=new StreamReader(file,Encoding.ASCII,false)){
+                string header=input.ReadLine();
+                bool multiple=header!=null&&header.StartsWith("2:",StringComparison.Ordinal);
+                var style=MarkerStyle.Decode(multiple?header.Substring(2):header);
+                if(style==null)throw Invalid();
+                var plan=new MarkerPlan(style);
+                string line;
+                int previous=0;
+                while((line=input.ReadLine())!=null){
+                    int colon=line.IndexOf(':'),id;
+                    if(!multiple||line.Length>96||colon<1||colon>10||plan.overrides.Count>=count||
+                        !Int32.TryParse(line.Substring(0,colon),NumberStyles.None,CultureInfo.InvariantCulture,out id)||id<=previous)
+                        throw Invalid();
+                    var item=MarkerStyle.Decode(line.Substring(colon+1));
+                    if(item==null||item.Encode()==style.Encode())throw Invalid();
+                    plan.overrides.Add(id,item);previous=id;
+                }
+                if(multiple&&!plan.HasCustom)throw Invalid();
+                return plan;
+            }
+        }
+    }
+    internal void Write(string folder){
+        if(!HasCustom){Base.Write(folder);return;}
+        using(var file=new FileStream(Path.Combine(folder,MarkerStyle.FileName),FileMode.CreateNew,FileAccess.Write,FileShare.None))
+        using(var writer=new StreamWriter(file,Encoding.ASCII)){
+            writer.WriteLine("2:"+Base.Encode());
+            foreach(var pair in overrides.OrderBy(p=>p.Key))
+                writer.WriteLine(pair.Key.ToString(CultureInfo.InvariantCulture)+":"+pair.Value.Encode());
         }
     }
 }
@@ -76,7 +132,10 @@ sealed class MarkerWindow : FluentForm {
     readonly NumericUpDown width=Spin(1,10,1),size=Spin(75,200,5);
     readonly PictureBox preview=new PictureBox{Dock=DockStyle.Fill,SizeMode=PictureBoxSizeMode.Zoom};
     readonly Label hint=LabelFor(""),tone=LabelFor("");
-    readonly Button apply;
+    readonly Button apply,reset;
+    readonly ComboBox scope;
+    readonly bool mixed;
+    internal bool WholeSession {get{return scope!=null&&scope.SelectedIndex==1;}}
     internal MarkerStyle Result {get;private set;}
     static NumericUpDown Spin(int min,int max,int step){
         return new NumericUpDown{Minimum=min,Maximum=max,Increment=step,Width=86,Anchor=AnchorStyles.Left};
@@ -89,18 +148,19 @@ sealed class MarkerWindow : FluentForm {
             ForeColor=Color.White,Cursor=Cursors.Hand,Padding=new Padding(9,4,9,4)};
         b.Click+=click;return b;
     }
-    internal MarkerWindow(MarkerStyle initial,bool settings):base(WindowRole.Annotations){
-        SuspendLayout();Text="ClickBadge   •   "+(settings?"Annotations et masquage":"Repères de la session");
+    internal MarkerWindow(MarkerStyle initial,bool settings,MarkerStyle session=null,int selected=1,bool different=false):base(WindowRole.Annotations){
+        mixed=different;
+        SuspendLayout();Text="ClickBadge   •   "+(settings?"Annotations et masquage":"Personnaliser les repères");
         Font=new Font("Segoe UI",10);StartPosition=FormStartPosition.CenterParent;
         AutoScaleDimensions=new SizeF(96,96);AutoScaleMode=AutoScaleMode.Dpi;AutoScroll=true;
-        BackColor=Fluent.Canvas;ClientSize=new Size(604,settings?502:458);
+        BackColor=Fluent.Canvas;ClientSize=new Size(604,502);
         var page=new TableLayoutPanel{Dock=DockStyle.Fill,Padding=new Padding(18,9,18,9),ColumnCount=3,RowCount=10,
-            MinimumSize=new Size(552,settings?485:441)};
+            MinimumSize=new Size(552,485)};
         foreach(int w in new[]{164,150,0})page.ColumnStyles.Add(w==0?new ColumnStyle(SizeType.Percent,100):new ColumnStyle(SizeType.Absolute,w));
-        foreach(int h in new[]{40,0,42,42,42,37,37,settings?44:0,32,49})
+        foreach(int h in new[]{40,0,42,42,42,37,37,44,32,49})
             page.RowStyles.Add(new RowStyle(SizeType.Absolute,h));
         page.RowStyles[1].SizeType=SizeType.Percent;page.RowStyles[1].Height=100;
-        var title=LabelFor(settings?"Annotations et masquage":"Repères de la session");title.Font=new Font("Segoe UI",16,FontStyle.Bold);
+        var title=LabelFor(settings?"Annotations et masquage":"Personnaliser les repères");title.Font=new Font("Segoe UI",16,FontStyle.Bold);
         page.Controls.Add(title,0,0);page.SetColumnSpan(title,3);
         page.Controls.Add(preview,0,1);page.SetColumnSpan(preview,3);
         ring=new ColorField("Cercle",initial.Ring);fill=new ColorField("Fond du numéro",initial.Fill);
@@ -123,7 +183,22 @@ sealed class MarkerWindow : FluentForm {
             DialogResult=DialogResult.OK;
         });
         var cancel=ActionFor("Annuler",Fluent.Ink,(s,e)=>DialogResult=DialogResult.Cancel);
-        var reset=ActionFor("Rétablir les valeurs par défaut",Fluent.Ink,(s,e)=>{LoadStyle(MarkerStyle.Standard);mask.Value=Color.Black;});
+        reset=ActionFor("Rétablir les valeurs par défaut",Fluent.Ink,(s,e)=>{
+            LoadStyle(settings||WholeSession?MarkerStyle.Standard:session);
+            if(settings)mask.Value=Color.Black;
+        });
+        if(!settings){
+            scope=new FluentComboBox{DropDownStyle=ComboBoxStyle.DropDownList,AccessibleName="Appliquer à",
+                Anchor=AnchorStyles.Left|AnchorStyles.Right};
+            scope.Items.Add(selected==1?"Cette capture":"Sélection ("+selected+" captures)");
+            scope.Items.Add("Toute la session");
+            page.Controls.Add(LabelFor("Appliquer à"),0,7);page.Controls.Add(scope,1,7);page.SetColumnSpan(scope,2);
+            scope.SelectedIndexChanged+=(s,e)=>{
+                reset.Text=WholeSession?"Rétablir les valeurs par défaut":"Reprendre le style de la session";
+                UpdateSample();
+            };
+            scope.SelectedIndex=0;
+        }
         actions.Controls.AddRange(new Control[]{apply,cancel,reset});
         page.Controls.Add(actions,0,9);page.SetColumnSpan(actions,3);
         AcceptButton=apply;CancelButton=cancel;Controls.Add(page);
@@ -143,7 +218,9 @@ sealed class MarkerWindow : FluentForm {
         apply.Enabled=ring.Valid&&fill.Valid&&(automatic.Checked||number.Valid)&&mask.Valid;
         hint.Text=!apply.Enabled?"Utilisez six chiffres hexadécimaux après #.":mask.Parent!=null?
             "Ces réglages s’appliquent aux prochaines captures et aux prochains masques.":
-            "Les repères seront régénérés à l’enregistrement de cette session.";
+            WholeSession?"Ce choix remplace aussi les styles individuels de la session.":
+            mixed?"Styles différents. La sélection recevra le style affiché.":
+            "Seules les captures sélectionnées et conservées seront modifiées.";
         if(!apply.Enabled)return;
         Result=new MarkerStyle(ring.Value,fill.Value,number.Value,automatic.Checked,(int)width.Value,(int)size.Value);
         tone.Text=automatic.Checked?"Numéro automatique • "+(Result.Ink==Color.White?"blanc":"noir"):"";

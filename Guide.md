@@ -1,12 +1,12 @@
 # ClickBadge — Guide utilisateur
 
-WINDOWS 64 BITS / VERSION 1.30.0
+WINDOWS 64 BITS / VERSION 1.31.0
 
 Créez une série de captures pour illustrer une procédure. Chaque clic détecté donne une image originale et une copie avec un cercle numéroté.
 
 Pour utiliser la page d’exercice, décompressez l’archive et ouvrez Essai.html dans un navigateur. Le fichier [Guide.html](Guide.html) permet de consulter ce guide hors ligne avec ses illustrations.
 
-[Premier essai](#debut) · [Paramètres et affichage](#parametres) · [Fenêtres secondaires](#secondaires) · [Réinitialiser les fenêtres](#reinitialisation) · [Repères et couleurs](#annotations) · [Trier et renuméroter](#tri) · [Recadrer](#recadrer) · [Détection OCR](#ocr) · [Profils OCR](#profils) · [Sites et applications](#associations) · [Session multisite](#multisite) · [Choix par capture](#choix) · [Profil par défaut](#defaut) · [Gérer les profils](#gestion) · [Gérer les règles](#regles) · [Partager un profil](#partage) · [Fusionner](#fusion) · [Masquer](#masquer) · [Texte fictif](#remplacer) · [Choisir la source](#source) · [Zone de l’écran](#zone) · [Raccourcis](#touches) · [Fichiers](#sortie) · [Dépannage](#aide) · [Licence](#licence)
+[Premier essai](#debut) · [Paramètres et affichage](#parametres) · [Fenêtres secondaires](#secondaires) · [Réinitialiser les fenêtres](#reinitialisation) · [Repères et couleurs](#annotations) · [Repères par capture](#selection) · [Trier et renuméroter](#tri) · [Recadrer](#recadrer) · [Détection OCR](#ocr) · [Profils OCR](#profils) · [Sites et applications](#associations) · [Session multisite](#multisite) · [Choix par capture](#choix) · [Profil par défaut](#defaut) · [Gérer les profils](#gestion) · [Gérer les règles](#regles) · [Partager un profil](#partage) · [Fusionner](#fusion) · [Masquer](#masquer) · [Texte fictif](#remplacer) · [Choisir la source](#source) · [Zone de l’écran](#zone) · [Raccourcis](#touches) · [Fichiers](#sortie) · [Dépannage](#aide) · [Licence](#licence)
 
 > **Avant de commencer** Connectez-vous d’abord à l’application. Préférez un compte de démonstration. Les images conservent les informations affichées, y compris les identifiants visibles, les noms de machines et les notifications. La détection OCR se lance après l’arrêt de la session. Les captures initiales restent en clair.
 
@@ -115,9 +115,28 @@ _Fenêtre agrandie. Cliquez sur l’illustration pour la voir en taille réelle.
 
 _Exemple avec un cercle bleu de 5 pixels et un badge à 140 %._
 
-Pour changer uniquement les repères d’une session existante, ouvrez **Modifier les captures…** puis **Repères…**. Cliquez sur **Appliquer**, vérifiez l’aperçu, puis choisissez **Créer une copie triée** ou **Appliquer le tri**. Les numéros suivent l’ordre des captures conservées. Les réglages du compte restent inchangés.
+<a name="selection"></a>
 
-Conservez le fichier `Reperes.txt` avec la session lorsqu’il est présent. Il permet à ClickBadge 1.30.0 ou supérieur de reconnaître les repères personnalisés lors d’un prochain tri. Les sessions sans ce fichier utilisent le style standard.
+## Personnaliser les repères d’une ou plusieurs captures
+
+1. Ouvrez **Modifier les captures…**. Cliquez sur le numéro d’une capture. Pour en sélectionner plusieurs, maintenez <kbd>Ctrl</kbd> et cliquez sur chaque numéro. Pour une série continue, cliquez sur le premier numéro puis maintenez <kbd>Maj</kbd> et cliquez sur le dernier.
+2. Vérifiez le nombre de captures indiqué près du bouton **Repères…**. Les cases **Garder** servent au tri. Seules les lignes sélectionnées et cochées sont comptées.
+3. Cliquez sur **Repères…**. Le champ **Appliquer à** affiche **Cette capture** ou le nombre de captures sélectionnées. Si la sélection comprend plusieurs styles, vérifiez le style proposé avant de l’appliquer au groupe.
+4. Réglez les couleurs, l’épaisseur et la taille. Cliquez sur **Appliquer**. Le symbole ◆ dans la colonne **Action** signale les repères différents du style de la session.
+
+[![Réglages de repères limités à trois captures sélectionnées](Reperes.png)](Reperes.png)
+
+_Vérifiez le champ Appliquer à avant de valider._
+
+[![Les captures 1, 3 et 5 utilisent un repère personnalisé. Les autres lignes sont conservées.](Reperes-selection.png)](Reperes-selection.png)
+
+_Les lignes 1, 3 et 5 ont un repère bleu. Les douze captures restent cochées._
+
+Pour annuler la personnalisation de certaines captures, sélectionnez-les, cliquez sur **Repères…** puis sur **Reprendre le style de la session** et **Appliquer**. Pour uniformiser tous les repères, choisissez **Toute la session**. Cette action remplace aussi les styles individuels après confirmation. Les préférences du compte restent inchangées.
+
+Vérifiez l’aperçu puis cliquez sur **Créer une copie triée** ou **Appliquer le tri**. Les repères suivent leurs captures lors de la renumérotation. Quand vous personnalisez une sélection, les autres images sans clic conservent la présence ou l’absence de numéro. Modifier la case **Numéroter aussi les images sans clic** applique votre choix à toutes ces images.
+
+Conservez `Reperes.txt` avec la session lorsqu’il est présent. Les styles individuels nécessitent ClickBadge 1.31.0 ou supérieur pour la réédition. Un style commun reste lisible par ClickBadge 1.30.0. Les sessions sans ce fichier utilisent le style standard.
 
 <a name="tri"></a>
 
@@ -126,7 +145,7 @@ Conservez le fichier `Reperes.txt` avec la session lorsqu’il est présent. Il 
 Une fois la session arrêtée, vous pouvez trier et recadrer les captures, masquer des zones ou y inscrire du texte fictif. Conservez le fichier `Etapes.csv` et les dossiers `Originaux` et `Annotes` ensemble.
 
 1. Cliquez sur **Modifier les captures…**. La dernière session enregistrée dans cette fenêtre s’ouvre directement. Pour en choisir une autre, cliquez sur **Autre session…**. Sélectionnez le dossier contenant `Etapes.csv` ou son sous-dossier `Annotes` ou `Originaux`.
-2. Sélectionnez une ligne pour voir la capture. Décochez **Garder** ou appuyez sur <kbd>Suppr</kbd> pour la retirer. Utilisez les flèches pour naviguer et <kbd>Espace</kbd> pour modifier la sélection. Vous pouvez recocher une ligne avant de valider.
+2. Sélectionnez une ligne pour voir la capture. Décochez **Garder** ou appuyez sur <kbd>Suppr</kbd> pour la retirer. Utilisez les flèches pour naviguer et <kbd>Espace</kbd> pour cocher ou décocher la ligne active. Vous pouvez recocher une ligne avant de valider.
 3. Contrôlez la colonne **Après** et le nouveau repère dans l’aperçu. Les lignes en rose seront retirées. **Retirer les résultats** décoche toutes les captures complémentaires prises après les clics. **Tout garder** rétablit les paires complètes.
 4. Laissez **Numéroter aussi les images sans clic** coché pour ajouter un numéro dans le coin supérieur gauche des vues manuelles et des résultats. Décochez cette option si vous préférez ces vues sans repère. Elles conservent leur numéro de fichier.
 5. Pour les données qui changent de place, utilisez la [détection OCR](#ocr). Si nécessaire, [recadrez les images](#recadrer) et [masquez les informations sensibles](#masquer) ou [remplacez-les par du texte fictif](#remplacer). Choisissez l’un des deux modes ci-dessous et confirmez. Le bouton **Ouvrir** de la fenêtre principale affiche le dossier obtenu.
@@ -740,4 +759,4 @@ _Le texte de la licence est intégré à ClickBadge._
 
 ---
 
-ClickBadge 1.30.0 · © 2026 lambda-it-mu · Windows 11 x64 avec .NET Framework 4.8 · Aucune installation ni extension requise. L’outil ne transmet pas les fichiers, n’enregistre pas les touches saisies et ne produit pas de vidéo. Le mode fenêtre utilise Windows Graphics Capture. Les captures sont enregistrées en clair.
+ClickBadge 1.31.0 · © 2026 lambda-it-mu · Windows 11 x64 avec .NET Framework 4.8 · Aucune installation ni extension requise. L’outil ne transmet pas les fichiers, n’enregistre pas les touches saisies et ne produit pas de vidéo. Le mode fenêtre utilise Windows Graphics Capture. Les captures sont enregistrées en clair.

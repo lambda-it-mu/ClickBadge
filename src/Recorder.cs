@@ -13,6 +13,7 @@ sealed class Shot : IDisposable {
     public Bitmap Image;
     public Rectangle Area;
     public Point? Click;
+    internal bool HasBadge;
     internal string SiteToken;
     internal Stream Stream; // GDI+ needs the backing stream for the lifetime of a decoded PNG.
     public void Dispose(){if(Image!=null)Image.Dispose();if(Stream!=null)Stream.Dispose();}

@@ -122,7 +122,55 @@ class SortTests {
             }
         }
     }
+    static void IndividualMarkers(string root){
+        var source=new CaptureSession(Sample(root,false));
+        string hash=Fingerprint(source.Folder);
+        var all=source.Rows.Select(r=>true).ToArray();
+        var blue=new MarkerStyle(Color.SteelBlue,Color.Navy,Color.White,true,7,140);
+        var green=new MarkerStyle(Color.Green,Color.Yellow,Color.Navy,false,3,95);
+        var plan=source.Markers.Copy();
+        foreach(int id in new[]{1,3,6})plan.Set(id,blue);
+        plan.Set(4,green);
+        var output=new CaptureSession(source.ApplyMarkers(all,true,true,null,null,null,plan,true));
+        Check(!output.HasOtherFiles&&output.Markers.Same(plan)&&!source.Markers.HasCustom&&hash==Fingerprint(source.Folder),
+            "styles individuels relus, session initiale intacte");
+        for(int i=0;i<all.Length;i++){
+            var row=output.Rows[i];
+            using(var shot=row.Clean()){
+                Check(File.ReadAllBytes(row.Raw).SequenceEqual(File.ReadAllBytes(source.Rows[i].Raw))&&
+                    File.ReadAllBytes(row.Marked).SequenceEqual(File.ReadAllBytes(source.Rows[i].Marked))==!plan.Custom(i+1),
+                    "seule la sélection change, capture "+row.Number);
+                if(!row.Click.HasValue)Check(shot.HasBadge==(i==3),"numérotation hors sélection préservée "+row.Number);
+            }
+        }
+        var keep=output.Rows.Select(r=>r.Number!=1&&r.Number!=5).ToArray();
+        var crops=new CropPlan[all.Length];
+        crops[2]=new CropPlan(new Size(710,405),new Rectangle(10,10,660,350),false);
+        var masks=new MaskPlan[all.Length];
+        masks[3]=new MaskPlan(new Size(710,405),new[]{new Rectangle(50,90,120,40)});
+        var sorted=new CaptureSession(output.Apply(keep,true,false,null,crops,masks));
+        Check(sorted.Markers.For(2).Encode()==blue.Encode()&&sorted.Markers.For(3).Encode()==green.Encode()&&
+            sorted.Markers.For(4).Encode()==blue.Encode()&&!sorted.Markers.Custom(1)&&!sorted.Markers.Custom(6),
+            "renumérotation après suppression de lignes et déplacement des styles");
+        Check(new CaptureSession(output.Backup).Markers.Same(plan),"sauvegarde des styles avant tri");
+        using(var cropped=sorted.Rows[1].Clean())using(var masked=sorted.Rows[2].Clean())
+            Check(cropped.Click==new Point(215,277)&&masked.Image.GetPixel(70,115).ToArgb()==Color.Black.ToArgb(),
+                "styles individuels avec recadrage et masquage");
+        var reset=sorted.Markers.Copy();
+        reset.Set(2,reset.Base);
+        var subset=new CaptureSession(sorted.ApplyMarkers(sorted.Rows.Select(r=>true).ToArray(),true,true,null,null,null,reset,true));
+        Check(!subset.Markers.Custom(2)&&subset.Markers.Custom(3)&&subset.Markers.Custom(4),"retour au style commun pour une seule capture");
+        var uniform=new CaptureSession(subset.Apply(subset.Rows.Select(r=>!subset.Markers.Custom(r.Number)).ToArray(),true,true,null));
+        Check(!File.Exists(Path.Combine(uniform.Folder,MarkerStyle.FileName)),"suppression du dernier style individuel");
+        var path=Path.Combine(uniform.Folder,MarkerStyle.FileName);
+        foreach(string value in new[]{"0:"+blue.Encode(),"1:"+blue.Encode()+"\n1:"+green.Encode(),"99:"+blue.Encode(),
+            "1:invalide","1:"+MarkerStyle.Standard.Encode(),new string('x',1600)}){
+            File.WriteAllText(path,"2:"+MarkerStyle.Standard.Encode()+"\n"+value);
+            ExpectFailure(()=>new CaptureSession(uniform.Folder),"liste de styles incohérente refusée");
+        }
+    }
     static void MarkerTests(string root){
+        IndividualMarkers(root);
         var legacy=new CaptureSession(Sample(root,false));
         var style=new MarkerStyle(Color.SteelBlue,Color.Gold,Color.DarkBlue,true,7,150);
         Check(style.Ink==Color.Black&&MarkerStyle.Standard.Ink==Color.White,"contraste des numéros sur fond clair et sombre");
@@ -440,6 +488,37 @@ class SortTests {
             await Task.Delay(550);
         }
     }
+    static void EditMarkers(SortWindow window,int count,int percent,bool all=false,bool cancel=false,bool reset=false){
+        using(var timer=new System.Windows.Forms.Timer{Interval=240}){
+            Exception error=null;
+            bool fired=false;
+            timer.Tick+=async(sender,e)=>{
+                var dialog=Application.OpenForms.OfType<MarkerWindow>().FirstOrDefault();
+                if(dialog==null)return;
+                timer.Stop();fired=true;
+                try{
+                    var scope=Field<ComboBox>(dialog,"scope");
+                    Check(scope.SelectedIndex==0&&scope.Text.Contains(count==1?"Cette capture":count+" captures"),"portée limitée à la sélection");
+                    if(all)scope.SelectedIndex=1;
+                    if(reset)Field<Button>(dialog,"reset").PerformClick();
+                    else{
+                        Field<NumericUpDown>(dialog,"size").Value=percent;
+                        Field<ColorField>(dialog,"ring").Value=Color.FromArgb(0,105,185);
+                        Field<ColorField>(dialog,"fill").Value=Color.FromArgb(12,89,145);
+                    }
+                    if(count==3&&!reset){
+                        await Task.Delay(320);
+                        using(var image=await new Source(Target.Demo(dialog.Handle),false).Take(true,null,false))
+                            image.Image.Save("reperes.png",ImageFormat.Png);
+                    }
+                    if(cancel)dialog.Close();else Field<Button>(dialog,"apply").PerformClick();
+                }catch(Exception ex){error=ex;dialog.Close();}
+            };
+            timer.Start();Field<Button>(window,"markers").PerformClick();timer.Stop();
+            if(error!=null)throw error;
+            Check(fired,"éditeur de repères ouvert");
+        }
+    }
     static async Task Visual(Form parent){
         using(var editor=new MarkerWindow(MarkerStyle.Standard,true)){
             editor.Show(parent);await Task.Delay(350);
@@ -466,20 +545,32 @@ class SortTests {
             for(int i=0;i<80&&(!results.CanSelect||Field<PictureBox>(window,"picture").Image==null);i++)
                 await Task.Delay(50);
             if(!results.CanSelect)throw new Exception("Bouton de tri indisponible");
-            using(var timer=new System.Windows.Forms.Timer{Interval=200}){
-                bool applied=false;
-                timer.Tick+=(sender,e)=>{
-                    var dialog=Application.OpenForms.OfType<MarkerWindow>().FirstOrDefault();
-                    if(dialog==null)return;
-                    timer.Stop();
-                    Field<NumericUpDown>(dialog,"size").Value=135;
-                    Field<Button>(dialog,"apply").PerformClick();applied=true;
-                };
-                timer.Start();Field<Button>(window,"markers").PerformClick();
-                Check(applied&&Field<MarkerStyle>(window,"style").Percent==135&&MarkerStyle.Preferred.Percent==100,
-                    "modification des repères limitée à la session");
-                typeof(SortWindow).GetField("style",BindingFlags.NonPublic|BindingFlags.Instance).SetValue(window,MarkerStyle.Standard);
-            }
+            EditMarkers(window,1,135,true);
+            Check(Field<MarkerPlan>(window,"draft").Base.Percent==135&&MarkerStyle.Preferred.Percent==100,
+                "modification des repères limitée à la session");
+            EditMarkers(window,1,100,true,false,true);
+            grid.CurrentCell=grid.Rows[2].Cells[1];
+            grid.ClearSelection();
+            foreach(int i in new[]{0,2,4})grid.Rows[i].Selected=true;
+            EditMarkers(window,3,145);
+            await Task.Delay(520);
+            var proposed=Field<MarkerPlan>(window,"draft");
+            Check(new[]{1,3,5}.All(n=>proposed.For(n).Percent==145)&&!proposed.Custom(2)&&!proposed.Custom(4)&&
+                grid.SelectedRows.Count==3&&window.Count==12,"sélection disjointe sans modifier le tri");
+            using(var image=await new Source(Target.Demo(window.Handle),false).Take(true,null,false))image.Image.Save("reperes-selection.png",ImageFormat.Png);
+            grid.ClearSelection();grid.Rows[2].Selected=true;
+            EditMarkers(window,1,125,false,true);
+            Check(proposed.For(3).Percent==145,"annulation du style individuel");
+            EditMarkers(window,1,100,false,false,true);
+            Check(!proposed.Custom(3)&&proposed.Custom(1)&&proposed.Custom(5),"restauration individuelle par l’éditeur");
+            grid.Rows[0].Selected=true;grid.Rows[4].Selected=true;
+            EditMarkers(window,3,100,false,false,true);
+            Check(!proposed.HasCustom,"restauration d’une sélection de styles différents");
+            grid.ClearSelection();grid.Rows[2].Selected=true;
+            grid.Rows[2].Cells[0].Value=false;
+            Check(!Field<Button>(window,"markers").Enabled,"ligne exclue du tri ignorée par les repères");
+            grid.Rows[2].Cells[0].Value=true;
+            Check(Field<Button>(window,"markers").Enabled,"repères disponibles après réintégration");
             results.PerformClick();
             Check(window.Count==10,"retirer deux résultats");
             grid.Rows[3].Cells[0].Value=false;

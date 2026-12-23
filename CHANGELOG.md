@@ -1,5 +1,9 @@
 # ClickBadge — Historique des versions
 
+## 1.31.0
+
+- Le style des repères peut être personnalisé sur une ou plusieurs captures sans modifier les autres images de la session.
+
 ## 1.30.0
 
 - Le cercle, la pastille et le numéro des repères sont personnalisables. La couleur du numéro peut être choisie automatiquement pour faciliter la lecture.
