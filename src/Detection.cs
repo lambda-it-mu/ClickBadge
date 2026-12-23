@@ -231,10 +231,11 @@ sealed class OcrReport {
     public MaskPlan[] Build(MaskPlan[] prior){
         if(Groups.Any(g=>g.Enabled&&g.PendingChoice))throw new InvalidOperationException("Conflit OCR à résoudre.");
         var plans=(MaskPlan[])prior.Clone();
+        Color tint=OpaqueColor.DefaultMask;
         var byPage=Groups.Where(g=>g.Enabled).SelectMany(g=>g.Hits.Select(h=>new {Hit=h,Value=g.Substitute})).ToLookup(v=>v.Hit.Index);
         for(int i=0;i<plans.Length;i++){
             if(pages[i]==null)continue;
-            var zones=byPage[i].Select(item=>new MaskZone(item.Hit.Bounds,item.Value,ZoneStyle.White,true)).ToList();
+            var zones=byPage[i].Select(item=>new MaskZone(item.Hit.Bounds,item.Value,ZoneStyle.White,true,tint)).ToList();
             // The operator's opaque edits take precedence in overlapping areas.
             if(prior[i]!=null)zones.AddRange(prior[i].MapZones(sizes[i]).Where(z=>!z.Automatic));
             plans[i]=zones.Count>0?new MaskPlan(sizes[i],zones):null;

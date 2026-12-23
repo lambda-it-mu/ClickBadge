@@ -306,7 +306,12 @@ sealed class SortWindow : FluentForm {
                 if(crops[i]!=null&&problems[i]==null)frame=crops[i].Region(shot.Image.Size);
                 using(var dialog=new MaskWindow(shot,masks[i],frame,row.Name)){
                     if(dialog.ShowDialog(this)!=DialogResult.OK)return;
-                    if(!dialog.ForAll){masks[i]=dialog.Result;return;}
+                    if(!dialog.ForAll){
+                        masks[i]=dialog.Result;
+                        if(dialog.SessionTint.HasValue)for(int j=0;j<masks.Length;j++)
+                            if(masks[j]!=null)masks[j]=masks[j].Recolor(dialog.SessionTint.Value);
+                        return;
+                    }
                     if(masks.Any(m=>m!=null)){
                         string question=dialog.Result==null?"Retirer les masques et textes fictifs manuels en attente de toute la session ?":
                             "Remplacer les zones manuelles sur toutes les captures par celles de cette image ?";

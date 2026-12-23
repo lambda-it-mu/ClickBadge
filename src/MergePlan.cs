@@ -21,7 +21,7 @@ sealed class MergeItem {
         Choice=Conflict?null:values[0]; // Empty string means an explicit opaque mask.
     }
     public static string Describe(string value){
-        return value==null?"À choisir":value==""?"■ Masque noir":value;
+        return value==null?"À choisir":value==""?"■ Masque opaque":value;
     }
 }
 

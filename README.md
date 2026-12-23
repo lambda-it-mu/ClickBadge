@@ -88,6 +88,10 @@ Les raccourcis prennent la priorité dans la fenêtre capturée au premier plan.
 
 Le fichier local `%LOCALAPPDATA%\ClickBadge\raccourcis.txt` contient uniquement quatre paires de caractères ASCII, chacune formée du modificateur (C, A ou G) puis de la lettre. Les valeurs par défaut donnent `AQAZADAF`. Un fichier absent, invalide ou contenant un doublon rétablit ces quatre valeurs en mémoire. Les raccourcis sont indépendants des placements de fenêtres et des profils OCR.
 
+## Couleur des masques
+
+Choisissez **Paramètres** puis **Masque par défaut…** pour régler la couleur des masques manuels et OCR du compte Windows. Le noir est utilisé par défaut. Dans **Masquer ou remplacer…**, choisissez une couleur opaque par zone, par capture ou pour les masques en attente de la session. La pipette lit les pixels de l’image d’origine. Le fond d’un texte fictif reste indépendant. Les masques enregistrés font partie des pixels des deux PNG.
+
 ## Options des recherches OCR
 
 **Mot entier uniquement** s’applique aux recherches complémentaires et à chaque règle littérale. Cette option est décochée par défaut. Avec cette option, `DUPONT` correspond à `(DUPONT)` et à `DUPONT-sud`, mais exclut `DUPONT2` et `DUPONT_test`. Les lettres accentuées, marques combinatoires, chiffres et caractères de liaison font partie du mot. Les colonnes **Mot entier** et **Casse** indiquent les choix enregistrés. À longueur et casse identiques, la règle de mot entier est prioritaire.
@@ -169,7 +173,7 @@ Le fichier local `%LOCALAPPDATA%\ClickBadge\theme.txt` ne contient que le choix 
 
 ## Dépendances et fonctionnement hors ligne
 
-L’[inventaire des dépendances directes](lambda-it-mu_Dependances_ClickBadge_v1.28.0.json) est produit à partir des métadonnées de l’exécutable, des références du compilateur et des ressources HTML. Il ne recense pas les dépendances internes de Windows. Les numéros des références WinRT et .NET sont ceux des contrats du binaire. Les mises à jour des composants sont gérées sur le poste.
+L’[inventaire des dépendances directes](lambda-it-mu_Dependances_ClickBadge_v1.29.0.json) est produit à partir des métadonnées de l’exécutable, des références du compilateur et des ressources HTML. Il ne recense pas les dépendances internes de Windows. Les numéros des références WinRT et .NET sont ceux des contrats du binaire. Les mises à jour des composants sont gérées sur le poste.
 
 | Composant | Usage |
 | --- | --- |

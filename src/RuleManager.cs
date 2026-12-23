@@ -325,7 +325,7 @@ sealed partial class RuleManager : FluentForm {
         readonly ProfileRule previous;
         readonly TextBox source=new TextBox{Anchor=AnchorStyles.Left|AnchorStyles.Right,MaxLength=512,UseSystemPasswordChar=true,AccessibleName="Source à rechercher"};
         readonly TextBox replacement=new TextBox{Anchor=AnchorStyles.Left|AnchorStyles.Right,MaxLength=512,AccessibleName="Texte fictif"};
-        readonly CheckBox change=Toggle("Changer la source"),show=Toggle("Afficher la saisie"),literal=Toggle("Forcer la recherche littérale"),wholeWord=Toggle("Mot entier uniquement"),matchCase=Toggle("Respecter la casse"),mask=Toggle("Masque noir");
+        readonly CheckBox change=Toggle("Changer la source"),show=Toggle("Afficher la saisie"),literal=Toggle("Forcer la recherche littérale"),wholeWord=Toggle("Mot entier uniquement"),matchCase=Toggle("Respecter la casse"),mask=Toggle("Masque opaque");
         readonly Label kind=Caption(""),message=Caption("",true);
         readonly Button apply;
         public ProfileRule Result {get;private set;}
@@ -383,8 +383,8 @@ sealed partial class RuleManager : FluentForm {
                     type==OcrReport.Exact?"Type   •   Texte (Aa)":
                     type==OcrReport.Custom?"Type   •   Recherche littérale":"Type   •   "+type;
                 message.ForeColor=Gray;
-                message.Text=mask.Checked?"La zone sera remplacée par un rectangle noir opaque.":
-                    "Saisissez la valeur de substitution ou cochez « Masque noir ».";
+                message.Text=mask.Checked?"La zone sera remplacée par un rectangle opaque.":
+                    "Saisissez la valeur de substitution ou cochez « Masque opaque ».";
                 Enable(apply,hasSource&&(mask.Checked||!String.IsNullOrWhiteSpace(replacement.Text)),Teal);
             }catch(System.Text.RegularExpressions.RegexMatchTimeoutException){
                 kind.Text="Saisie trop complexe.";Enable(apply,false,Teal);

@@ -67,7 +67,7 @@ sealed partial class OcrWindow : FluentForm {
         wholeWord.CheckedChanged+=(s,e)=>UpdateActions();
         matchCase.CheckedChanged+=(s,e)=>UpdateActions();
         page.Controls.Add(Line(terms,matchCase,wholeWord,search),0,5);
-        page.Controls.Add(Caption("Modifiez le texte fictif pour les captures de la ligne. Videz la cellule pour masquer en noir ou décochez pour ignorer."),0,6);
+        page.Controls.Add(Caption("Modifiez le texte fictif pour les captures de la ligne. Videz la cellule pour masquer ou décochez pour ignorer."),0,6);
         grid.Dock=DockStyle.Fill;grid.BackgroundColor=Color.White;grid.BorderStyle=BorderStyle.None;
         grid.AllowUserToAddRows=grid.AllowUserToDeleteRows=grid.AllowUserToResizeRows=grid.RowHeadersVisible=false;
         grid.MultiSelect=false;grid.EnableHeadersVisualStyles=false;
@@ -172,7 +172,7 @@ sealed partial class OcrWindow : FluentForm {
         accept.Enabled=!pending&&(report.Groups.Count>0||changed);
         note.Text=pending?"Cliquez sur Rechercher pour actualiser les résultats.":
             report.Groups.Any(g=>g.PendingChoice&&g.Enabled)?"Anciennes règles en conflit. Cliquez sur « Choisir… » pour chaque ligne concernée.":
-            report.Groups.Any(g=>g.Conflict)?"Conflit avec une valeur lue. Un masque noir remplace le texte concerné. Vérifiez la ligne avant de valider.":
+            report.Groups.Any(g=>g.Conflict)?"Conflit avec une valeur lue. Un masque opaque remplace le texte concerné. Vérifiez la ligne avant de valider.":
             report.Empty>0?report.Empty+" capture(s) sans texte lisible. Vérifiez-les manuellement.":
             report.Groups.Count==0&&changed?"Aucun résultat OCR. Préparez les remplacements pour conserver les choix de profils au tri.":
             report.Groups.Count==0?"Aucune valeur reconnue. Essayez une recherche complémentaire ou les zones manuelles.":

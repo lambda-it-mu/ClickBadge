@@ -1,6 +1,6 @@
 # ClickBadge — Guide utilisateur
 
-WINDOWS 64 BITS / VERSION 1.28.0
+WINDOWS 64 BITS / VERSION 1.29.0
 
 Créez une série de captures pour illustrer une procédure. Chaque clic détecté donne une image originale et une copie avec un cercle numéroté.
 
@@ -185,7 +185,7 @@ Les lignes **Texte (Aa)** distinguent les majuscules des minuscules. Après un c
 
 Si vous pouvez consulter les informations sensibles à l’abri des regards, cochez **Afficher les valeurs lues**. Dans la colonne **Texte fictif**, corrigez une valeur pour toutes les occurrences de la ligne. Si l’OCR a lu la même donnée de deux façons, donnez aux deux lignes le même texte fictif.
 
-Videz une cellule pour créer un masque noir, par exemple pour une clé de récupération. Décochez **Traiter** pour ignorer un faux positif. Cliquez sur **Préparer les remplacements**. Aucun fichier n’a encore été modifié.
+Videz une cellule pour créer un masque opaque, par exemple pour une clé de récupération. Décochez **Traiter** pour ignorer un faux positif. Cliquez sur **Préparer les remplacements**. Aucun fichier n’a encore été modifié.
 
 Parcourez les aperçus. Pour une correction locale, ouvrez **Masquer ou remplacer…**, ajustez le texte ou retracez la zone puis choisissez **Cette capture**. Les zones manuelles restent prioritaires en cas de chevauchement. Leur propagation aux autres captures conserve les positions propres à l’OCR.
 
@@ -208,7 +208,7 @@ Un profil permet de conserver la même identité fictive dans plusieurs procédu
 ### Créer un profil
 
 1. Ouvrez **Modifier les captures…** puis **Détection OCR…**. Attendez la fin de la lecture.
-2. Ajoutez les noms ou références utiles dans la recherche complémentaire. Cliquez sur **Rechercher**. Vérifiez les résultats, corrigez les valeurs fictives et décochez les lignes à exclure. Une cellule de remplacement vide donne un masque noir.
+2. Ajoutez les noms ou références utiles dans la recherche complémentaire. Cliquez sur **Rechercher**. Vérifiez les résultats, corrigez les valeurs fictives et décochez les lignes à exclure. Une cellule de remplacement vide donne un masque opaque.
 3. Cliquez sur **Nouveau profil…**, choisissez un nom sans information sensible et cliquez sur **Enregistrer**. Le nouveau profil reprend uniquement les lignes cochées du tableau, y compris les recherches libres qui ont donné un résultat.
 
 [![Enregistrement des cinq règles cochées sous le nom Présentation interne](Profil-creation.png)](Profil-creation.png)
@@ -221,15 +221,15 @@ _L’enregistrement du profil est immédiat. Les captures restent inchangées. F
 2. Les recherches libres enregistrées sont relancées sur le texte lu. La colonne **Profil** indique **Reprise** pour chaque règle retrouvée et **Nouvelle** pour une nouvelle donnée. Les valeurs fictives déjà réservées ne sont pas proposées automatiquement pour d’autres données.
 3. Contrôlez les résultats puis cliquez sur **Préparer les remplacements**. Vérifiez chaque aperçu et enregistrez les images avec **Créer une copie triée** ou **Appliquer le tri**.
 
-[![Profil Présentation interne chargé dans une autre session, avec cinq règles reprises dont un masque noir](Profil-OCR.png)](Profil-OCR.png)
+[![Profil Présentation interne chargé dans une autre session, avec cinq règles reprises dont un masque opaque](Profil-OCR.png)](Profil-OCR.png)
 
-_La recherche du nom est rejouée sans le ressaisir. La cellule vide de la ligne « Code possible » réapplique un masque noir._
+_La recherche du nom est rejouée sans le ressaisir. La cellule vide de la ligne « Code possible » réapplique un masque opaque._
 
 ### Modifier ou supprimer un profil
 
 - Pour une correction limitée à la session, modifiez le tableau et préparez les remplacements. Pour conserver les changements, cliquez sur **Mettre à jour** avant de préparer les remplacements. Confirmez après avoir vérifié les lignes marquées **Modifiée** ou **À retirer**.
 - La mise à jour ajoute ou modifie les règles cochées et retire celles que vous avez décochées dans le tableau. Les règles absentes de la session restent enregistrées. Pour créer un ensemble distinct avec les seules lignes cochées, choisissez **Nouveau profil…**.
-- Si une valeur fictive du profil correspond à une donnée reconnue dans la nouvelle session, **Conflit** signale la ligne. L’outil propose un masque noir. Saisissez une autre valeur si nécessaire.
+- Si une valeur fictive du profil correspond à une donnée reconnue dans la nouvelle session, **Conflit** signale la ligne. L’outil propose un masque opaque. Saisissez une autre valeur si nécessaire.
 - Pour revenir aux propositions automatiques, sélectionnez **Sans profil**. Pour effacer un profil, sélectionnez-le puis cliquez sur **Supprimer…** et confirmez. Les PNG déjà produits restent inchangés.
 
 > **Stockage local** Les profils sont enregistrés séparément des captures, dans `%LOCALAPPDATA%\ClickBadge\ProfilsOCR`. Si seul le dossier `%LOCALAPPDATA%\CaptureGuide` existe, ClickBadge y retrouve les profils et les réglages et continue de les utiliser sur place. Les fichiers `.cgocr` sont chiffrés avec la protection des données de votre compte Windows. Utilisez le même compte sur ce poste. Le nom du profil reste visible. Pour les détections automatiques, l’outil utilise une empreinte de la valeur reconnue. Les termes des recherches libres sont conservés dans le fichier chiffré afin de pouvoir les rechercher. Conservez ces fichiers sur votre poste. Pour transmettre les règles à un collègue, utilisez le [fichier d’échange protégé](#partage).
@@ -282,7 +282,7 @@ _Le profil du site est prioritaire sur celui du navigateur. Cinq règles sont re
 
 1. Associez chaque site à son profil avant l’enregistrement. En mode **Fenêtre entière**, vous pouvez changer d’onglet. En mode **Onglet actif uniquement**, naviguez entre les sites dans l’onglet choisi.
 2. Après l’arrêt, ouvrez **Modifier les captures…** puis **Détection OCR…**. Si les informations de site varient, la liste propose automatiquement **Automatique • par capture**. Cliquez sur **Profils par capture…** pour vérifier le profil et le motif du choix de chaque image, même sans texte détecté.
-3. Vérifiez les colonnes **Profil OCR**, **Captures** et **Règle**. Les recherches du profil et les masques noirs restent propres au profil. Une recherche saisie dans la fenêtre s’applique à toute la session.
+3. Vérifiez les colonnes **Profil OCR**, **Captures** et **Règle**. Les recherches du profil et les masques opaques restent propres au profil. Une recherche saisie dans la fenêtre s’applique à toute la session.
 4. Corrigez les lignes nécessaires et cliquez sur **Préparer les remplacements**. Vérifiez chaque aperçu puis créez une copie triée. Le tri conserve le lien entre chaque image et sa source.
 
 [![La même adresse reçoit deux textes fictifs selon le profil, Portail pour les captures 1 et 3, Support pour la capture 2](OCR-multisite.png)](OCR-multisite.png)
@@ -339,7 +339,7 @@ _Pour changer de profil par défaut, sélectionnez un autre profil puis cliquez 
 
 ### Vérifier la prochaine analyse
 
-En l’absence d’association applicable, **Détection OCR…** sélectionne ce profil et reprend ses règles, y compris les recherches libres et les masques noirs. La ligne sous le profil indique le nombre de règles reprises. Vérifiez les résultats avant de préparer les remplacements.
+En l’absence d’association applicable, **Détection OCR…** sélectionne ce profil et reprend ses règles, y compris les recherches libres et les masques opaques. La ligne sous le profil indique le nombre de règles reprises. Vérifiez les résultats avant de préparer les remplacements.
 
 Pour cette analyse seulement, choisissez un autre profil ou **Sans profil**. La prochaine analyse reprendra la sélection automatique. Les captures déjà enregistrées restent inchangées.
 
@@ -379,7 +379,7 @@ _Le nouveau nom s’applique aussi aux choix enregistrés en version 1.14 si le 
 
 ### Dupliquer un profil
 
-Pour préparer une variante, cliquez sur **Dupliquer…**, donnez un nom à la copie puis cliquez sur **Dupliquer**. La copie est sélectionnée automatiquement. Elle reprend les valeurs fictives, les masques noirs et les recherches libres. Vous pouvez ensuite la modifier indépendamment de l’original. Les captures déjà associées restent liées à l’original, même si la copie reprend son ancien nom.
+Pour préparer une variante, cliquez sur **Dupliquer…**, donnez un nom à la copie puis cliquez sur **Dupliquer**. La copie est sélectionnée automatiquement. Elle reprend les valeurs fictives, les masques opaques et les recherches libres. Vous pouvez ensuite la modifier indépendamment de l’original. Les captures déjà associées restent liées à l’original, même si la copie reprend son ancien nom.
 
 Choisissez un nom disponible de 64 caractères au maximum, sans donnée sensible. Le nom reste visible sur le disque.
 
@@ -407,7 +407,7 @@ Sur l’écran d’accueil, cliquez sur **Profils et règles OCR…**. Vous pouv
 2. Cliquez sur **Ajouter…**. Dans **Source à rechercher**, saisissez la valeur complète. La saisie est masquée par défaut. Le type détecté s’affiche sous le champ.
 3. Pour enregistrer une recherche sur des mots complets, cochez **Mot entier uniquement**. La colonne **Mot entier** indique le choix. À longueur et casse identiques, cette règle passe avant la recherche partielle.
 4. Pour limiter la règle à la graphie saisie, cochez **Respecter la casse**. Cette option active aussi **Forcer la recherche littérale**. Le profil chiffré conserve alors la source en toutes lettres.
-5. Saisissez le **Texte fictif** ou cochez **Masque noir**. Cliquez sur **Ajouter**. Répétez ces étapes pour les autres règles.
+5. Saisissez le **Texte fictif** ou cochez **Masque opaque**. Cliquez sur **Ajouter**. Répétez ces étapes pour les autres règles.
 6. Vérifiez les lignes du tableau puis cliquez sur **Enregistrer le profil**. Un nouveau profil est créé sur le disque au premier enregistrement de ses règles.
 
 [![Règle sensible à la casse pour remplacer Durand DUPONT par Contact 01](Regle-ajout.png)](Regle-ajout.png)
@@ -421,7 +421,7 @@ Filtrez les lignes par type ou par remplacement. Si vous connaissez la donnée i
 - **Empreinte uniquement** signifie que le texte original n’a pas été conservé. Vous pouvez retrouver sa règle et modifier la valeur fictive sans afficher l’original.
 - La colonne **Casse** indique **Oui** pour une règle sensible à la casse, **Non** pour une recherche littérale sans distinction de casse et **—** pour une catégorie automatique. Pour modifier ce choix, ouvrez la règle et changez la case **Respecter la casse**. Si seule une empreinte est disponible, cochez **Changer la source** et ressaisissez le texte.
 - Les recherches libres restent masquées jusqu’à ce que vous cochiez **Afficher les recherches libres**. Vous pouvez alors les filtrer par leur contenu.
-- Double-cliquez sur une règle ou choisissez **Modifier…**. Changez le texte fictif ou le masque noir. Pour remplacer aussi la valeur à rechercher, cochez **Changer la source**. Cliquez sur **Valider**.
+- Double-cliquez sur une règle ou choisissez **Modifier…**. Changez le texte fictif ou le masque opaque. Pour remplacer aussi la valeur à rechercher, cochez **Changer la source**. Cliquez sur **Valider**.
 
 [![Gestionnaire de règles avec une adresse modifiée, une recherche ajoutée et une suppression en attente](Regles-OCR.png)](Regles-OCR.png)
 
@@ -465,7 +465,7 @@ _L’export crée un fichier protégé. ClickBadge n’envoie rien à vos collè
 
 _Chaque membre de l’équipe dispose de sa propre copie. Les modifications et les suppressions locales ne se propagent pas aux autres postes._
 
-> **Contenu sensible** Le partage inclut les valeurs fictives, les masques noirs, les éléments nécessaires à la reconnaissance des règles et les termes des recherches libres. Le destinataire peut accéder à ces termes. Les captures, le CSV et la transcription complète de l’OCR restent exclus. Si seules certaines règles doivent être transmises, créez un nouveau profil à partir des lignes cochées. Ne joignez pas le fichier d’échange aux guides diffusés.
+> **Contenu sensible** Le partage inclut les valeurs fictives, les masques opaques, les éléments nécessaires à la reconnaissance des règles et les termes des recherches libres. Le destinataire peut accéder à ces termes. Les captures, le CSV et la transcription complète de l’OCR restent exclus. Si seules certaines règles doivent être transmises, créez un nouveau profil à partir des lignes cochées. Ne joignez pas le fichier d’échange aux guides diffusés.
 
 **En cas de difficulté** Vérifiez l’extension `.cgocrx`. Le fichier local `.cgocr` reste lié au compte Windows. Un mot de passe incorrect ou un fichier endommagé bloque l’import. Si le mot de passe est perdu, la personne qui détient le profil local peut refaire un export avec une nouvelle phrase de passe.
 
@@ -488,20 +488,20 @@ _Pour deux profils locaux, sélectionnez le second dans la liste. Aucun mot de p
 
 ### Choisir les valeurs à conserver
 
-Deux graphies distinctes avec **Respecter la casse** restent deux règles après fusion. Pour le même texte, la règle qui respecte la casse est prioritaire. Si elle ne correspond pas, une règle sans distinction de casse peut s’appliquer. Par exemple, la règle stricte `DUPONT` peut masquer ce nom en noir, tandis que la règle générale remplace `Dupont` et `dupont` par `Contact 01`.
+Deux graphies distinctes avec **Respecter la casse** restent deux règles après fusion. Pour le même texte, la règle qui respecte la casse est prioritaire. Si elle ne correspond pas, une règle sans distinction de casse peut s’appliquer. Par exemple, la règle stricte `DUPONT` peut masquer ce nom, tandis que la règle générale remplace `Dupont` et `dupont` par `Contact 01`.
 
 | État | Résultat |
 | --- | --- |
 | Locale ou Ajout | La règle figure dans un seul profil. Elle est conservée. |
-| Doublon | Les deux profils associent la même donnée au même texte ou au même masque noir. Une seule règle est conservée. |
-| Conflit | Les deux profils proposent des remplacements différents pour la même donnée. Cliquez sur la valeur locale ou importée pour la retenir. Un choix est aussi nécessaire si un profil propose un masque noir et l’autre un texte. |
+| Doublon | Les deux profils associent la même donnée au même texte ou au même masque opaque. Une seule règle est conservée. |
+| Conflit | Les deux profils proposent des remplacements différents pour la même donnée. Cliquez sur la valeur locale ou importée pour la retenir. Un choix est aussi nécessaire si un profil propose un masque opaque et l’autre un texte. |
 | Résolu | La colonne **Valeur retenue** indique le choix. Vous pouvez encore le modifier. |
 
-Cochez **Conflits uniquement** pour filtrer le tableau. Vous pouvez aussi sélectionner une ligne et choisir **Masque noir** ou saisir votre propre valeur puis cliquer sur **Retenir ce texte**. Si plusieurs données différentes produisent le même texte fictif, les cellules correspondantes sont signalées en orange. Ces règles restent distinctes.
+Cochez **Conflits uniquement** pour filtrer le tableau. Vous pouvez aussi sélectionner une ligne et choisir **Masque opaque** ou saisir votre propre valeur puis cliquer sur **Retenir ce texte**. Si plusieurs données différentes produisent le même texte fictif, les cellules correspondantes sont signalées en orange. Ces règles restent distinctes.
 
 [![Comparaison des valeurs locales et importées avec un conflit résolu, un conflit en attente et deux doublons](Fusion-OCR.png)](Fusion-OCR.png)
 
-_Dans cet exemple, la valeur locale a été retenue pour l’adresse e-mail. Pour le code de récupération, il reste à choisir entre un texte fictif et un masque noir. Le résultat contiendra six règles._
+_Dans cet exemple, la valeur locale a été retenue pour l’adresse e-mail. Pour le code de récupération, il reste à choisir entre un texte fictif et un masque opaque. Le résultat contiendra six règles._
 
 Vérifiez la colonne **Valeur retenue**, donnez un nom disponible au résultat et cliquez sur **Créer le profil fusionné**. Ce bouton reste désactivé tant qu’un conflit identifié attend une décision. **Annuler** abandonne la comparaison sans écrire de profil. Pour utiliser le résultat, sélectionnez le nouveau nom dans **Profil OCR** après la détection.
 
@@ -513,10 +513,16 @@ Les profils enregistrés à partir de la version 1.8 contiennent une empreinte d
 
 ## Masquer des informations sensibles
 
+Dans **Paramètres**, choisissez **Masque par défaut…** pour régler la couleur des prochains masques manuels et OCR. Le noir est utilisé par défaut. Le réglage est local au compte Windows et indépendant des profils partagés.
+
+Pour modifier une zone, sélectionnez-la et laissez **Texte fictif** vide. Choisissez une couleur dans **Palette**, cliquez sur l’échantillon ou saisissez un code comme `#135AAB`. Avec **Pipette**, cliquez sur un pixel de l’image d’origine. La couleur est toujours opaque.
+
+**Tous les masques** applique la couleur aux zones en attente de la capture active. **Couleur sur la session…** conserve les positions individuelles, y compris celles de l’OCR. Les deux commandes laissent les textes fictifs intacts. Les masques déjà intégrés aux PNG ne peuvent plus être modifiés comme des zones.
+
 Pour cacher un identifiant ou une adresse qui revient au même endroit, préparez les zones communes sur une seule capture. Ajustez ensuite les exceptions image par image.
 
 1. Après l’arrêt de la session, cliquez sur **Modifier les captures…**. Sélectionnez une ligne cochée et cliquez sur **Masquer ou remplacer…**.
-2. Maintenez le bouton gauche et tracez un rectangle autour de chaque information à cacher. Laissez une marge autour des caractères et gardez le champ **Texte fictif** vide pour obtenir un masque noir. Agrandissez la fenêtre pour gagner en précision.
+2. Maintenez le bouton gauche et tracez un rectangle autour de chaque information à cacher. Laissez une marge autour des caractères et gardez le champ **Texte fictif** vide pour obtenir un masque opaque. Agrandissez la fenêtre pour gagner en précision.
 3. Un clic droit sur une zone la retire. <kbd>Ctrl + Z</kbd> annule le dernier geste. **Tout effacer** retire les rectangles de l’éditeur. **Annuler** ferme l’éditeur sans retenir les changements.
 4. Choisissez **Toute la session** pour reporter ces zones sur toutes les captures, même celles que vous recocherez ensuite. Si des masques ou des textes fictifs existent déjà, l’outil demande confirmation avant de remplacer les ajustements individuels.
 
@@ -528,9 +534,9 @@ _Le contour bleu indique la zone active, le vert les autres zones. Ces contours 
 
 Parcourez les lignes avec les flèches. Si un champ s’est déplacé, ouvrez **Masquer ou remplacer…**, retirez le rectangle concerné, retracez-le puis choisissez **Cette capture**. Pour annuler les zones manuelles d’une session sans OCR, ouvrez une image masquée, choisissez **Tout effacer** puis **Toute la session** et confirmez.
 
-Choisissez **Créer une copie triée** pour enregistrer une nouvelle session, ou **Appliquer le tri** pour remplacer la session avec sauvegarde. Dans les deux cas, les zones sans texte sont recouvertes de noir opaque dans `Originaux` et `Annotes`. Les repères sont ensuite redessinés sur les images annotées. Les masques et les textes enregistrés font partie des pixels de ces PNG.
+Choisissez **Créer une copie triée** pour enregistrer une nouvelle session, ou **Appliquer le tri** pour remplacer la session avec sauvegarde. Dans les deux cas, les zones sans texte sont recouvertes de la couleur opaque choisie dans `Originaux` et `Annotes`. Les repères sont ensuite redessinés sur les images annotées. Les masques et les textes enregistrés font partie des pixels de ces PNG.
 
-[![Aperçu de la capture recadrée avec deux masques noirs et le repère numéro 3](Apercu-masquage.png)](Apercu-masquage.png)
+[![Aperçu de la capture recadrée avec deux masques opaques et le repère numéro 3](Apercu-masquage.png)](Apercu-masquage.png)
 
 _Le compteur « Zones sur 9 / 9 » indique que les neuf captures conservées ont des zones en attente. L’aperçu montre le résultat de la ligne sélectionnée._
 
@@ -549,11 +555,11 @@ Pour conserver le même nom, la même adresse e-mail ou le même identifiant fic
 
 [![Éditeur avec deux valeurs de substitution et la première zone active](Remplacement.png)](Remplacement.png)
 
-_Chaque zone possède son propre texte et son propre fond. Videz le champ pour revenir au masque noir._
+_Chaque zone possède son propre texte et son propre fond. Videz le champ pour revenir au masque opaque._
 
 ### Appliquer les mêmes valeurs à la session
 
-Répétez l’opération pour chaque zone. Vous pouvez mélanger plusieurs textes et des masques noirs sur une même image. Choisissez **Toute la session** pour reporter l’ensemble des zones et de leurs valeurs. Cette commande remplace les réglages individuels après confirmation.
+Répétez l’opération pour chaque zone. Vous pouvez mélanger plusieurs textes et des masques opaques sur une même image. Choisissez **Toute la session** pour reporter l’ensemble des zones et de leurs valeurs. Cette commande remplace les réglages individuels après confirmation.
 
 Vérifiez chaque aperçu. Pour corriger une exception, rouvrez la zone concernée, ajustez son texte puis choisissez **Cette capture**. Si le champ s’est déplacé, retirez sa zone par clic droit et retracez-la au bon endroit.
 
@@ -717,4 +723,4 @@ _Le texte de la licence est intégré à ClickBadge._
 
 ---
 
-ClickBadge 1.28.0 · © 2026 lambda-it-mu · Windows 11 x64 avec .NET Framework 4.8 · Aucune installation ni extension requise. L’outil ne transmet pas les fichiers, n’enregistre pas les touches saisies et ne produit pas de vidéo. Le mode fenêtre utilise Windows Graphics Capture. Les captures sont enregistrées en clair.
+ClickBadge 1.29.0 · © 2026 lambda-it-mu · Windows 11 x64 avec .NET Framework 4.8 · Aucune installation ni extension requise. L’outil ne transmet pas les fichiers, n’enregistre pas les touches saisies et ne produit pas de vidéo. Le mode fenêtre utilise Windows Graphics Capture. Les captures sont enregistrées en clair.

@@ -76,7 +76,7 @@ sealed class MergeWindow : FluentForm {
         page.Controls.Add(grid,0,4);
         local=ActionFor("Valeur locale",Blue,(s,e)=>Choose(true));
         received=ActionFor("Valeur importée",Blue,(s,e)=>Choose(false));
-        mask=ActionFor("Masque noir",Ink,(s,e)=>Decide(""));
+        mask=ActionFor("Masque opaque",Ink,(s,e)=>Decide(""));
         set=ActionFor("Retenir ce texte",Teal,(s,e)=>Decide(custom.Text.Trim()));
         page.Controls.Add(Line(local,received,mask,custom,set),0,5);
         notice=Caption("");notice.ForeColor=Gray;page.Controls.Add(notice,0,6);

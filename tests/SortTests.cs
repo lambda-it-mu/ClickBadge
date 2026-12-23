@@ -224,6 +224,20 @@ class SortTests {
         var size=new Size(710,405);
         var zones=new[]{new Rectangle(71,110,300,63),new Rectangle(455,188,100,35),
             new Rectangle(200,265,50,45),new Rectangle(0,0,50,50),new Rectangle(708,403,2,2)};
+        Color tint;
+        Check(!OpaqueColor.Parse("#00FFCC44",out tint)&&!OpaqueColor.Parse("#XYZXYZ",out tint)&&
+            OpaqueColor.Parse("#135AAB",out tint)&&tint.A==255,"couleur RVB opaque, rejet des valeurs alpha et invalides");
+        Check(OpaqueColor.SaveMask(tint)&&OpaqueColor.DefaultMask.ToArgb()==tint.ToArgb(),"couleur par défaut du compte");
+        Check(OpaqueColor.SaveMask(Color.Black),"retour au noir");
+        var mixed=new MaskPlan(size,new[]{new MaskZone(zones[0],"",ZoneStyle.White,true),new MaskZone(zones[1],"Contact 01")});
+        var changed=mixed.Recolor(Color.FromArgb(0,tint));
+        var projected=changed.MapZones(size).ToArray();
+        Check(projected[0].Automatic&&projected[0].Bounds==zones[0]&&projected[0].Tint==tint&&projected[1].Value=="Contact 01",
+            "couleur opaque, position OCR et texte préservés");
+        var colored=new CaptureSession(session.Apply(keep,true,true,null,null,Enumerable.Repeat(changed,keep.Length).ToArray()));
+        using(var raw=new Bitmap(colored.Rows[0].Raw))
+        using(var marked=new Bitmap(colored.Rows[0].Marked))
+            Check(raw.GetPixel(71,110)==tint&&marked.GetPixel(71,110)==tint,"couleur identique dans les deux PNG");
         var mask=new MaskPlan(size,zones);
         Check(mask.Map(size).SequenceEqual(zones),"zones identiques à taille constante");
         var scaled=mask.Map(new Size(640,345)).ToArray();
@@ -484,7 +498,15 @@ class SortTests {
                     timer.Stop();
                     try{
                         var canvas=(MaskCanvas)typeof(MaskWindow).GetField("canvas",BindingFlags.NonPublic|BindingFlags.Instance).GetValue(dialog);
-                        DrawZones(canvas);await Task.Delay(260);
+                        DrawZones(canvas);
+                        var field=(ColorField)typeof(MaskWindow).GetField("tint",BindingFlags.NonPublic|BindingFlags.Instance).GetValue(dialog);
+                        field.Value=Color.SteelBlue;
+                        Check(canvas.Current.Tint.ToArgb()==Color.SteelBlue.ToArgb(),"couleur de la zone sélectionnée");
+                        canvas.Recolor(Color.White,true);
+                        Check(canvas.Plan().MapZones(new Size(710,405)).All(z=>z.Tint.ToArgb()==Color.White.ToArgb()),"tous les masques de la capture");
+                        canvas.Undo();canvas.Undo();
+                        Check(canvas.Current.Tint.ToArgb()==Color.Black.ToArgb(),"annulation de la couleur");
+                        await Task.Delay(260);
                         using(var image=await new Source(Target.Demo(dialog.Handle),false).Take(true,null,false))image.Image.Save("masquage.png",ImageFormat.Png);
                         var button=(Button)typeof(MaskWindow).GetField("all",BindingFlags.NonPublic|BindingFlags.Instance).GetValue(dialog);
                         button.PerformClick();

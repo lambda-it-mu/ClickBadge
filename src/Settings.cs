@@ -138,10 +138,14 @@ partial class Dashboard {
     TableLayoutPanel BuildSettings(){
         var page=Stack(new[]{46,30,56,158,38,32,76,30,38,0},new[]{0});
         page.Padding=new Padding(16,3,16,7);
-        var heading=Stack(new[]{0},new[]{0,197});
+        var heading=Stack(new[]{0},new[]{0,175,197});
         heading.Controls.Add(Caption("Paramètres",17,()=>Ink,true),0,0);
         openShortcuts=Command("Raccourcis clavier…","\uE765",(s,e)=>EditShortcuts());
-        heading.Controls.Add(openShortcuts,1,0);page.Controls.Add(heading,0,0);
+        var colors=Command("Masque par défaut…",null,(s,e)=>OpaqueColor.Pick(this,OpaqueColor.DefaultMask,c=>{
+            if(!OpaqueColor.SaveMask(c))MessageBox.Show(this,"Enregistrement de la couleur impossible.");
+        }));
+        heading.Controls.Add(colors,1,0);
+        heading.Controls.Add(openShortcuts,2,0);page.Controls.Add(heading,0,0);
         page.Controls.Add(Caption("Apparence",12,()=>Ink,true),0,1);
         var info=Stack(new[]{22,21},new[]{43,0},true);
         info.Padding=new Padding(6,6,10,6);

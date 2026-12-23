@@ -1,5 +1,9 @@
 # ClickBadge — Historique des versions
 
+## 1.29.0
+
+- La couleur des masques opaques est personnalisable. Une même couleur peut être appliquée aux zones masquées de toute une session.
+
 ## 1.28.0
 
 - L’option « Mot entier uniquement » limite les recherches OCR aux mots complets. Elle peut être combinée avec « Respecter la casse ».

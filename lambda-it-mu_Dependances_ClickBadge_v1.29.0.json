@@ -1,5 +1,5 @@
 {
-  "Application": "ClickBadge 1.28.0",
+  "Application": "ClickBadge 1.29.0",
   "Plateforme": "Windows 11 x64, .NET Framework 4.8 ou compatible",
   "ReferencesDirectes": [
     "mscorlib 4.0.0.0",

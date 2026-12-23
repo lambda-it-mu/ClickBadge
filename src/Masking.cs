@@ -6,7 +6,7 @@ using System.Drawing.Imaging;
 using System.Linq;
 using System.Windows.Forms;
 
-// A blank replacement is a solid black mask. Only the operator's fictional
+// A blank replacement is an opaque RGB mask. Only the operator's fictional
 // text and an opaque palette are used to paint a replacement, never source pixels.
 enum ZoneStyle { White,LightGray,Dark }
 
@@ -15,13 +15,15 @@ sealed class MaskZone {
     public readonly string Value;
     public readonly ZoneStyle Style;
     public readonly bool Automatic;
+    public readonly Color Tint;
+    public MaskZone Recolor(Color tint){return HasText?this:new MaskZone(Bounds,Value,Style,Automatic,tint);}
     public bool HasText {get{return !String.IsNullOrWhiteSpace(Value);}}
-    public MaskZone(Rectangle bounds,string value="",ZoneStyle style=ZoneStyle.White,bool automatic=false){
-        Bounds=bounds;Value=value??"";Style=style;Automatic=automatic;
+    public MaskZone(Rectangle bounds,string value="",ZoneStyle style=ZoneStyle.White,bool automatic=false,Color? tint=null){
+        Bounds=bounds;Value=value??"";Style=style;Automatic=automatic;Tint=Color.FromArgb(255,tint??Color.Black);
     }
-    public MaskZone At(Rectangle bounds){return new MaskZone(bounds,Value,Style,Automatic);}
+    public MaskZone At(Rectangle bounds){return new MaskZone(bounds,Value,Style,Automatic,Tint);}
     public void Paint(Graphics g,Rectangle bounds){
-        if(!HasText){g.FillRectangle(Brushes.Black,bounds);return;}
+        if(!HasText){using(var cover=new SolidBrush(Tint))g.FillRectangle(cover,bounds);return;}
         var state=g.Save();
         try{
             g.SetClip(bounds,CombineMode.Intersect);
@@ -70,6 +72,7 @@ sealed class MaskPlan {
         return new MaskPlan(target.reference,merged);
     }
     public int TextCount {get{return zones.Count(z=>z.HasText);}}
+    internal MaskPlan Recolor(Color tint){return new MaskPlan(reference,zones.Select(z=>z.Recolor(tint)));}
     public MaskPlan(Size size,IEnumerable<Rectangle> boxes):this(size,boxes.Select(b=>new MaskZone(b))){}
     public MaskPlan(Size size,IEnumerable<MaskZone> boxes){
         reference=size;
@@ -144,7 +147,16 @@ sealed class MaskCanvas : ImageCanvas {
         bool textEdit=style==old.Style;
         if(!typing||!textEdit)Remember();
         typing=textEdit;
-        zones[selected]=new MaskZone(old.Bounds,value,style,old.Automatic);
+        zones[selected]=new MaskZone(old.Bounds,value,style,old.Automatic,old.Tint);
+        Notify();
+    }
+    internal Color NextTint=OpaqueColor.DefaultMask;
+    internal Action<Color> Sample;
+    internal void Recolor(Color tint,bool all){
+        NextTint=tint;
+        if(!zones.Where((z,i)=>all||i==selected).Any(z=>!z.HasText&&z.Tint.ToArgb()!=tint.ToArgb()))return;
+        Remember();
+        for(int i=0;i<zones.Count;i++)if(all||i==selected)zones[i]=zones[i].Recolor(tint);
         Notify();
     }
     void Notify(){
@@ -163,6 +175,16 @@ sealed class MaskCanvas : ImageCanvas {
     protected override void OnMouseDown(MouseEventArgs e){
         base.OnMouseDown(e);
         if(start.HasValue||!View.Contains(e.Location))return;
+        if(Sample!=null){
+            var pick=Sample;Sample=null;
+            if(e.Button==MouseButtons.Left){
+                var v=View;
+                int x=Limit((int)((e.X-v.Left)*image.Width/v.Width),0,image.Width-1);
+                int y=Limit((int)((e.Y-v.Top)*image.Height/v.Height),0,image.Height-1);
+                pick(image.GetPixel(x,y));
+            }
+            Notify();return;
+        }
         if(e.Button==MouseButtons.Right){
             int index=zones.FindLastIndex(z=>OnScreen(z.Bounds).Contains(e.Location));
             if(index>=0){Remember();zones.RemoveAt(index);selected=Math.Min(index,Count-1);Notify();}
@@ -192,7 +214,7 @@ sealed class MaskCanvas : ImageCanvas {
             if(hit>=0&&Math.Abs(start.Value.X-e.X)<=2*Unit&&Math.Abs(start.Value.Y-e.Y)<=2*Unit){
                 selected=hit;typing=false;
             }else if(box.Width>0&&box.Height>0){
-                Remember();zones.Add(new MaskZone(box));selected=Count-1;
+                Remember();zones.Add(new MaskZone(box,tint:NextTint));selected=Count-1;
             }
             start=null;draft=Rectangle.Empty;Capture=false;Notify();
         }
@@ -211,7 +233,7 @@ sealed class MaskCanvas : ImageCanvas {
             g.TranslateTransform(View.Left,View.Top);
             g.ScaleTransform(View.Width/image.Width,View.Height/image.Height);
             foreach(var zone in zones)zone.Paint(g,zone.Bounds);
-            if(!draft.IsEmpty)g.FillRectangle(Brushes.Black,draft);
+            if(!draft.IsEmpty)using(var cover=new SolidBrush(NextTint))g.FillRectangle(cover,draft);
         }finally{g.Restore(state);}
         if(crop.HasValue){
             using(var outside=new Region(View))
@@ -242,6 +264,9 @@ sealed class MaskWindow : FluentForm {
     readonly Button examples;
     bool updating;
     readonly bool hadMasks;
+    readonly ColorField tint=new ColorField("Masque",OpaqueColor.DefaultMask);
+    readonly Button pipette;
+    internal Color? SessionTint {get;private set;}
     public MaskPlan Result {get;private set;}
     public bool ForAll {get;private set;}
     static Color Ink {get{return Fluent.Ink;}}
@@ -262,9 +287,9 @@ sealed class MaskWindow : FluentForm {
         AutoScaleDimensions=new SizeF(96,96);AutoScaleMode=AutoScaleMode.Dpi;
         ClientSize=new Size(1024,674);StartPosition=FormStartPosition.CenterParent;
         ForeColor=Ink;BackColor=Fluent.Canvas;AutoScroll=true;
-        var page=new TableLayoutPanel{Dock=DockStyle.Fill,ColumnCount=1,RowCount=7,Padding=new Padding(16,10,16,10),MinimumSize=new Size(900,480)};
+        var page=new TableLayoutPanel{Dock=DockStyle.Fill,ColumnCount=1,RowCount=8,Padding=new Padding(16,10,16,10),MinimumSize=new Size(900,480)};
         page.ColumnStyles.Add(new ColumnStyle(SizeType.Percent,100));
-        foreach(int h in new[]{42,32,0,51,46,34,49})page.RowStyles.Add(h==0?new RowStyle(SizeType.Percent,100):new RowStyle(SizeType.Absolute,h));
+        foreach(int h in new[]{42,32,0,48,44,43,32,49})page.RowStyles.Add(h==0?new RowStyle(SizeType.Percent,100):new RowStyle(SizeType.Absolute,h));
         var title=Caption("Masquer ou remplacer   /   "+caption+"   •   "+shot.Image.Width+" × "+shot.Image.Height+" px");
         title.Font=new Font("Segoe UI",15,FontStyle.Bold);page.Controls.Add(title,0,0);
         page.Controls.Add(Caption("Tracez une zone ou cliquez dessus pour modifier son texte. Un clic droit retire la zone. Laissez une marge autour des données."),0,1);
@@ -292,13 +317,41 @@ sealed class MaskWindow : FluentForm {
         undo=ActionFor("Annuler le geste  (Ctrl+Z)",Ink,(s,e)=>canvas.Undo());
         clear=ActionFor("Tout effacer",Ink,(s,e)=>canvas.ClearZones());
         status=Caption("");status.Font=new Font("Segoe UI",10,FontStyle.Bold);status.ForeColor=Teal;
-        edits.Controls.AddRange(new Control[]{undo,clear,status});page.Controls.Add(edits,0,4);
-        page.Controls.Add(Caption("Un champ vide donne un masque noir. Les zones suivent les proportions de l’image. Vérifiez chaque aperçu."),0,5);
+        edits.Controls.AddRange(new Control[]{undo,clear,status});page.Controls.Add(edits,0,5);
+        var colors=new FlowLayoutPanel{Dock=DockStyle.Fill,WrapContents=false,Margin=Padding.Empty};
+        var presets=new ContextMenuStrip();
+        foreach(var pair in new[]{Tuple.Create("Noir",Color.Black),Tuple.Create("Blanc",Color.White),
+            Tuple.Create("Gris clair",Color.FromArgb(239,243,247)),Tuple.Create("Anthracite",Color.FromArgb(45,48,53))}){
+            var item=presets.Items.Add(pair.Item1);
+            item.Click+=(s,e)=>tint.Value=pair.Item2;
+        }
+        Disposed+=(s,e)=>presets.Dispose();
+        var preset=ActionFor("Palette ▾",Ink,(s,e)=>{var b=(Button)s;presets.Show(b,0,b.Height);});
+        pipette=ActionFor("Pipette",Ink,(s,e)=>{
+            if(canvas.Sample==null)canvas.Sample=c=>tint.Value=c;
+            else canvas.Sample=null;
+            RefreshStatus();
+        });
+        var capture=ActionFor("Tous les masques",Blue,(s,e)=>{if(tint.Valid)canvas.Recolor(tint.Value,true);});
+        var session=ActionFor("Couleur sur la session…",Teal,(s,e)=>{
+            if(!tint.Valid)return;
+            if(MessageBox.Show(this,"Appliquer cette couleur à tous les masques en attente, y compris les masques OCR ? Les textes et les positions sont conservés.",
+                "Couleur de la session",MessageBoxButtons.YesNo,MessageBoxIcon.Question,MessageBoxDefaultButton.Button2)!=DialogResult.Yes)return;
+            SessionTint=tint.Value;canvas.Recolor(tint.Value,true);Accept(false);
+        });
+        tint.Changed+=(s,e)=>{
+            if(updating)return;
+            if(tint.Valid)canvas.Recolor(tint.Value,false);
+            RefreshStatus();
+        };
+        colors.Controls.AddRange(new Control[]{Caption("Masque"),tint,preset,pipette,capture,session});
+        page.Controls.Add(colors,0,4);
+        page.Controls.Add(Caption("Texte vide = masque opaque. Cliquez sur la couleur ou saisissez #RRGGBB. La pipette lit l’image d’origine."),0,6);
         var actions=new FlowLayoutPanel{Dock=DockStyle.Fill,WrapContents=false,FlowDirection=FlowDirection.RightToLeft,Margin=Padding.Empty};
         single=ActionFor("Cette capture",Blue,(s,e)=>Accept(false));
         all=ActionFor(existing!=null&&existing.HasOcr?"Zones manuelles sur toute la session":"Toute la session",Teal,(s,e)=>Accept(true));
         var cancel=ActionFor("Annuler",Ink,(s,e)=>DialogResult=DialogResult.Cancel);CancelButton=cancel;
-        actions.Controls.AddRange(new Control[]{all,single,cancel});page.Controls.Add(actions,0,6);
+        actions.Controls.AddRange(new Control[]{all,single,cancel});page.Controls.Add(actions,0,7);
         Controls.Add(page);canvas.Changed+=(s,e)=>RefreshStatus();RefreshStatus();ResumeLayout(true);
     }
     protected override bool ProcessCmdKey(ref Message msg,Keys key){
@@ -319,13 +372,16 @@ sealed class MaskWindow : FluentForm {
             string value=zone==null?"":zone.Value;
             if(replacement.Text!=value){replacement.Text=value;replacement.SelectionStart=value.Length;}
             palette.SelectedIndex=zone==null?0:(int)zone.Style;
+            if(tint.Valid&&zone!=null&&!zone.HasText&&tint.Value.ToArgb()!=zone.Tint.ToArgb())tint.Value=zone.Tint;
+            pipette.Text=canvas.Sample==null?"Pipette":"Annuler";
+            palette.Enabled=zone!=null&&zone.HasText;
         }finally{updating=false;}
         int text=canvas.TextCount,black=canvas.Count-text;
-        status.Text=canvas.Count==0?"  Tracez une première zone.":
-            "  "+text+(text>1?" textes fictifs":" texte fictif")+"   •   "+black+(black>1?" masques noirs":" masque noir")+
+        status.Text=!tint.Valid?"  Saisissez une couleur #RRGGBB.":canvas.Sample!=null?"  Cliquez sur la couleur à prélever dans l’image.":canvas.Count==0?"  Tracez une première zone.":
+            "  "+text+(text>1?" textes fictifs":" texte fictif")+"   •   "+black+(black>1?" masques opaques":" masque opaque")+
             (canvas.Current.Automatic?"   •   Zone OCR de cette capture":"   •   Zone active en bleu");
         undo.Enabled=canvas.CanUndo;clear.Enabled=canvas.Count>0;
-        single.Enabled=all.Enabled=hadMasks||canvas.Count>0;
+        single.Enabled=all.Enabled=tint.Valid&&(hadMasks||canvas.Count>0);
     }
     void Accept(bool batch){
         ForAll=batch;Result=canvas.Plan();DialogResult=DialogResult.OK;
