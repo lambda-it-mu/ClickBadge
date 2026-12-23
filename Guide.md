@@ -1,12 +1,12 @@
 # ClickBadge — Guide utilisateur
 
-WINDOWS 64 BITS / VERSION 1.31.0
+WINDOWS 64 BITS / VERSION 1.32.0
 
 Créez une série de captures pour illustrer une procédure. Chaque clic détecté donne une image originale et une copie avec un cercle numéroté.
 
 Pour utiliser la page d’exercice, décompressez l’archive et ouvrez Essai.html dans un navigateur. Le fichier [Guide.html](Guide.html) permet de consulter ce guide hors ligne avec ses illustrations.
 
-[Premier essai](#debut) · [Paramètres et affichage](#parametres) · [Fenêtres secondaires](#secondaires) · [Réinitialiser les fenêtres](#reinitialisation) · [Repères et couleurs](#annotations) · [Repères par capture](#selection) · [Trier et renuméroter](#tri) · [Recadrer](#recadrer) · [Détection OCR](#ocr) · [Profils OCR](#profils) · [Sites et applications](#associations) · [Session multisite](#multisite) · [Choix par capture](#choix) · [Profil par défaut](#defaut) · [Gérer les profils](#gestion) · [Gérer les règles](#regles) · [Partager un profil](#partage) · [Fusionner](#fusion) · [Masquer](#masquer) · [Texte fictif](#remplacer) · [Choisir la source](#source) · [Zone de l’écran](#zone) · [Raccourcis](#touches) · [Fichiers](#sortie) · [Dépannage](#aide) · [Licence](#licence)
+[Premier essai](#debut) · [Paramètres et affichage](#parametres) · [Fenêtres secondaires](#secondaires) · [Réinitialiser les fenêtres](#reinitialisation) · [Repères et couleurs](#annotations) · [Styles enregistrés](#styles) · [Repères par capture](#selection) · [Trier et renuméroter](#tri) · [Recadrer](#recadrer) · [Détection OCR](#ocr) · [Profils OCR](#profils) · [Sites et applications](#associations) · [Session multisite](#multisite) · [Choix par capture](#choix) · [Profil par défaut](#defaut) · [Gérer les profils](#gestion) · [Gérer les règles](#regles) · [Partager un profil](#partage) · [Fusionner](#fusion) · [Masquer](#masquer) · [Texte fictif](#remplacer) · [Choisir la source](#source) · [Zone de l’écran](#zone) · [Raccourcis](#touches) · [Fichiers](#sortie) · [Dépannage](#aide) · [Licence](#licence)
 
 > **Avant de commencer** Connectez-vous d’abord à l’application. Préférez un compte de démonstration. Les images conservent les informations affichées, y compris les identifiants visibles, les noms de machines et les notifications. La détection OCR se lance après l’arrêt de la session. Les captures initiales restent en clair.
 
@@ -114,6 +114,23 @@ _Fenêtre agrandie. Cliquez sur l’illustration pour la voir en taille réelle.
 [![Couleurs, dimensions et aperçu des annotations et du masque](Annotations.png)](Annotations.png)
 
 _Exemple avec un cercle bleu de 5 pixels et un badge à 140 %._
+
+<a name="styles"></a>
+
+## Enregistrer et réutiliser un style de repère
+
+1. Dans **Paramètres → Annotations et masquage…** ou **Modifier les captures… → Repères…**, réglez le cercle, le fond du badge, le numéro, le contraste, l’épaisseur et la taille. La couleur du masque reste indépendante.
+2. Cliquez sur **Enregistrer sous…**. Saisissez un nom distinct, par exemple **Guide bleu**, puis cliquez sur **Créer**. La bibliothèque du compte Windows conserve le style même si vous fermez ensuite la fenêtre sans appliquer les réglages.
+3. Pour le réutiliser dans une autre session, sélectionnez les captures, ouvrez **Repères…**, puis choisissez le style dans la liste. Vérifiez l’aperçu et le champ **Appliquer à**. Cliquez sur **Appliquer** puis enregistrez le tri.
+4. Pour en faire votre réglage de départ pour les prochaines captures, sélectionnez ce style dans les paramètres puis cliquez sur **Enregistrer**.
+
+[![Création du style de repère Guide bleu](Style-repere.png)](Style-repere.png)
+
+_Créer ajoute le style à la bibliothèque du compte. Le choix du style pour les prochaines sessions reste indépendant._
+
+Vous pouvez ajuster ponctuellement le style chargé. La mention **Style modifié** indique que les réglages affichés diffèrent de ceux chargés. Pour conserver une variante, utilisez **Enregistrer sous…**. Pour modifier le style enregistré, choisissez **Gérer → Mettre à jour…** et confirmez. Le menu **Gérer** permet aussi de renommer ou de supprimer un style.
+
+Les sessions conservent leurs propres réglages. La modification ou la suppression d’un style dans la bibliothèque laisse les captures existantes et les préférences du compte intactes. Le nom du style reste local.
 
 <a name="selection"></a>
 
@@ -759,4 +776,4 @@ _Le texte de la licence est intégré à ClickBadge._
 
 ---
 
-ClickBadge 1.31.0 · © 2026 lambda-it-mu · Windows 11 x64 avec .NET Framework 4.8 · Aucune installation ni extension requise. L’outil ne transmet pas les fichiers, n’enregistre pas les touches saisies et ne produit pas de vidéo. Le mode fenêtre utilise Windows Graphics Capture. Les captures sont enregistrées en clair.
+ClickBadge 1.32.0 · © 2026 lambda-it-mu · Windows 11 x64 avec .NET Framework 4.8 · Aucune installation ni extension requise. L’outil ne transmet pas les fichiers, n’enregistre pas les touches saisies et ne produit pas de vidéo. Le mode fenêtre utilise Windows Graphics Capture. Les captures sont enregistrées en clair.

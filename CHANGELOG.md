@@ -1,5 +1,9 @@
 # ClickBadge — Historique des versions
 
+## 1.32.0
+
+- Les styles de repères peuvent être enregistrés dans une bibliothèque locale et réutilisés d’une session à l’autre.
+
 ## 1.31.0
 
 - Le style des repères peut être personnalisé sur une ou plusieurs captures sans modifier les autres images de la session.

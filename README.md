@@ -96,6 +96,14 @@ Dans **Modifier les captures…**, cliquez sur les numéros avec **Ctrl** pour s
 
 Les repères suivent les captures lors du recadrage et de la renumérotation. Pour la personnalisation d’une sélection, les autres images sans clic gardent leur numéro ou son absence, sauf modification explicite de la case de numérotation. Conservez `Reperes.txt` avec les images. Il contient le style commun et les éventuelles exceptions par numéro. La réédition des styles individuels exige ClickBadge 1.31.0 ou supérieur. Le format à style commun est lisible en 1.30.0. Une session standard fonctionne sans ce fichier.
 
+### Styles de repères enregistrés
+
+Dans **Paramètres → Annotations et masquage…** ou **Modifier les captures… → Repères…**, choisissez **Enregistrer sous…**, donnez un nom au style puis cliquez sur **Créer**. Un style contient les couleurs du cercle, du fond et du numéro, le choix du contraste automatique, l’épaisseur et la taille du badge. Le masque et la portée de la sélection restent indépendants. Voir le [guide illustré](Guide.md#styles).
+
+Choisissez un style dans la liste pour charger ses valeurs. **Appliquer** prépare leur utilisation dans la session et **Enregistrer** dans les paramètres les définit pour les prochaines captures. **Gérer** permet de mettre à jour, renommer ou supprimer un style. Les noms comportent de 1 à 48 caractères et doivent être distincts sans tenir compte de la casse.
+
+La bibliothèque `styles-reperes.txt` est enregistrée en UTF-8 dans le dossier local des préférences du compte Windows. Sa taille maximale est de 256 Kio. Les sessions conservent les valeurs appliquées et restent autonomes. Si la bibliothèque est indisponible, les réglages manuels restent accessibles. Si une autre fenêtre a modifié la bibliothèque, rouvrez l’éditeur pour la recharger.
+
 ## Couleur des masques
 
 Choisissez **Paramètres** puis **Annotations et masquage…** pour régler la couleur des masques manuels et OCR du compte Windows. Le noir est utilisé par défaut. Dans **Masquer ou remplacer…**, choisissez une couleur opaque par zone, par capture ou pour les masques en attente de la session. La pipette lit les pixels de l’image d’origine. Le fond d’un texte fictif reste indépendant. Les masques enregistrés font partie des pixels des deux PNG.
@@ -182,7 +190,7 @@ Le fichier local `%LOCALAPPDATA%\ClickBadge\theme.txt` ne contient que le choix 
 
 ## Dépendances et fonctionnement hors ligne
 
-L’[inventaire des dépendances directes](lambda-it-mu_Dependances_ClickBadge_v1.31.0.json) est produit à partir des métadonnées de l’exécutable, des références du compilateur et des ressources HTML. Il ne recense pas les dépendances internes de Windows. Les numéros des références WinRT et .NET sont ceux des contrats du binaire. Les mises à jour des composants sont gérées sur le poste.
+L’[inventaire des dépendances directes](lambda-it-mu_Dependances_ClickBadge_v1.32.0.json) est produit à partir des métadonnées de l’exécutable, des références du compilateur et des ressources HTML. Il ne recense pas les dépendances internes de Windows. Les numéros des références WinRT et .NET sont ceux des contrats du binaire. Les mises à jour des composants sont gérées sur le poste.
 
 | Composant | Usage |
 | --- | --- |

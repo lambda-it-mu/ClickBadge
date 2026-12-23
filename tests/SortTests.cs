@@ -169,6 +169,60 @@ class SortTests {
             ExpectFailure(()=>new CaptureSession(uniform.Folder),"liste de styles incohérente refusée");
         }
     }
+    static void LibraryTests(string root){
+        string original=Environment.CurrentDirectory;
+        string folder=Directory.CreateDirectory(Path.Combine(root,"styles")).FullName;
+        try{
+            Environment.CurrentDirectory=folder;
+            var library=new MarkerLibrary();
+            Check(!library.Names.Any(),"bibliothèque initialement vide");
+            var auto=new MarkerStyle(Color.SteelBlue,Color.Gold,Color.HotPink,true,8,145);
+            var custom=new MarkerStyle(Color.Green,Color.White,Color.DarkRed,false,3,115);
+            string key=library.Create("  Démonstration  ",auto);
+            library.Create("Validation",custom);
+            var reopened=new MarkerLibrary();
+            Check(key=="Démonstration"&&reopened.Get(key).Encode()==auto.Encode()&&reopened.Get("validation").Encode()==custom.Encode(),
+                "styles nommés, accents, contraste automatique et couleur manuelle");
+            foreach(string invalid in new[]{"   ","DÉMONSTRATION","De\u0301monstration","a\nb","a\tb",new string('x',49)}){
+                bool refused=false;
+                try{library.Create(invalid,custom);}catch(ArgumentException){refused=true;}
+                Check(refused,"rejet des noms invalides ou en double");
+            }
+            bool collision=false;
+            try{library.Rename(key,"VALIDATION");}catch(ArgumentException){collision=true;}
+            Check(collision&&library.Get(key).Encode()==auto.Encode(),"renommage sans écrasement");
+            var first=new CaptureSession(Sample(root,false));
+            var keep=first.Rows.Select(r=>true).ToArray();
+            var firstSaved=new CaptureSession(first.Apply(keep,true,true,null,null,null,reopened.Get(key)));
+            string initial=Fingerprint(firstSaved.Folder);
+            var second=new CaptureSession(Sample(root,false));
+            var plan=second.Markers.Copy();
+            foreach(int id in new[]{1,4,8})plan.Set(id,new MarkerLibrary().Get(key));
+            var secondSaved=new CaptureSession(second.ApplyMarkers(keep,true,true,null,null,null,plan,true));
+            Check(secondSaved.Markers.For(1).Encode()==firstSaved.Style.Encode()&&!secondSaved.Markers.Custom(2),
+                "réutilisation sur une sélection d’une autre session");
+            Check(!File.ReadAllText(Path.Combine(secondSaved.Folder,MarkerStyle.FileName)).Contains(key),
+                "aucun nom de style dans les sessions");
+            key=library.Rename(key,"Exemple");
+            ExpectFailure(()=>reopened.Update("Validation",auto),"écriture concurrente détectée");
+            library.Update(key,custom);
+            Check(new MarkerLibrary().Get(key).Encode()==custom.Encode(),"mise à jour explicite du style");
+            library.Remove(key);
+            Check(new MarkerLibrary().Names.Single()=="Validation"&&Fingerprint(firstSaved.Folder)==initial&&
+                new CaptureSession(secondSaved.Folder).Markers.Same(plan),"sessions inchangées après modification et suppression");
+            foreach(var session in new[]{firstSaved,secondSaved})using(var check=session.Rows[0].Clean())
+                Check(check.Click.HasValue,"repère autonome après suppression");
+            Check(MarkerStyle.Preferred.Encode()==MarkerStyle.Standard.Encode()&&OpaqueColor.DefaultMask.ToArgb()==Color.Black.ToArgb(),
+                "préférences de capture et masque indépendants de la bibliothèque");
+            string path=Path.Combine(LocalPreference.Folder,MarkerLibrary.FileName);
+            File.WriteAllText(path,"ClickBadge/1\nExemple\tinvalide\n");
+            ExpectBadFrame(()=>new MarkerLibrary(),"style illisible refusé");
+            ExpectFailure(()=>library.Remove("Validation"),"bibliothèque modifiée préservée");
+            Check(File.ReadAllText(path).EndsWith("invalide\n"),"aucun écrasement d’une bibliothèque corrompue");
+            File.WriteAllText(path,new string('X',256*1024+1));
+            ExpectBadFrame(()=>new MarkerLibrary(),"taille de la bibliothèque bornée");
+        }finally{Environment.CurrentDirectory=original;}
+    }
     static void MarkerTests(string root){
         IndividualMarkers(root);
         var legacy=new CaptureSession(Sample(root,false));
@@ -210,6 +264,7 @@ class SortTests {
         Check(AreaPicker.Between(new Point(42,91),new Point(42,91)).Size==new Size(1,1),"sélection ponctuelle");
         string root=Path.GetFullPath("demo-"+Guid.NewGuid().ToString("N"));
         MarkerTests(root);
+        LibraryTests(root);
         MenuTests(root);
         var dir=Sample(root,true);
         var all=new CaptureSession(dir);
@@ -501,6 +556,16 @@ class SortTests {
                     Check(scope.SelectedIndex==0&&scope.Text.Contains(count==1?"Cette capture":count+" captures"),"portée limitée à la sélection");
                     if(all)scope.SelectedIndex=1;
                     if(reset)Field<Button>(dialog,"reset").PerformClick();
+                    else if(count==3){
+                        var presets=Field<ComboBox>(dialog,"presets");
+                        presets.SelectedItem="Guide bleu";
+                        Check(dialog.Result.Percent==140&&dialog.Result.Thickness==5&&
+                            dialog.Result.Ring.ToArgb()==Color.FromArgb(0,105,185).ToArgb()&&scope.SelectedIndex==0,
+                            "réutilisation du style enregistré dans les paramètres sur une sélection");
+                        Field<NumericUpDown>(dialog,"size").Value=percent;
+                        Check(Field<ToolStripMenuItem>(dialog,"updateStyle").Enabled&&new MarkerLibrary().Get("Guide bleu").Percent==140,
+                            "ajustement ponctuel sans modification du style enregistré");
+                    }
                     else{
                         Field<NumericUpDown>(dialog,"size").Value=percent;
                         Field<ColorField>(dialog,"ring").Value=Color.FromArgb(0,105,185);
@@ -527,6 +592,27 @@ class SortTests {
             Field<NumericUpDown>(editor,"size").Value=140;
             Field<NumericUpDown>(editor,"width").Value=5;
             Check(editor.Result.Percent==140&&editor.Result.Thickness==5&&editor.Result.Ink==Color.White,"aperçu et contraste du badge");
+            var badgeSize=Field<NumericUpDown>(editor,"size");
+            var maskField=Field<ColorField>(editor,"mask");
+            Check(badgeSize.Bottom<maskField.Top&&badgeSize.Left==maskField.Left,"alignement de la taille et du masque");
+            var save=Field<Button>(editor,"saveAs");
+            var name=Field<TextBox>(editor,"styleName");
+            var presets=Field<ComboBox>(editor,"presets");
+            var manage=Field<Button>(editor,"manage");
+            save.PerformClick();
+            Check(name.Visible&&!save.Enabled&&manage.Text=="Annuler","saisie du nom et validation du champ vide");
+            name.Text="Guide bleu";
+            await Task.Delay(350);
+            using(var image=await new Source(Target.Demo(editor.Handle),false).Take(true,null,false))image.Image.Save("style-repere.png",ImageFormat.Png);
+            save.PerformClick();
+            Check(presets.Text=="Guide bleu"&&manage.Enabled&&new MarkerLibrary().Get("Guide bleu").Percent==140,
+                "création du style depuis l’aperçu");
+            save.PerformClick();name.Text="Brouillon";manage.PerformClick();
+            Check(!name.Visible&&new MarkerLibrary().Names.Count()==1,"annulation de la création d’un style");
+            var menu=Field<ContextMenuStrip>(editor,"styleMenu");
+            menu.Items[1].PerformClick();name.Text="Bleu";save.PerformClick();
+            Check(presets.Text=="Bleu"&&new MarkerLibrary().Get("Bleu").Percent==140,"renommage dans le gestionnaire");
+            menu.Items[1].PerformClick();name.Text="Guide bleu";save.PerformClick();
             await Task.Delay(350);
             using(var image=await new Source(Target.Demo(editor.Handle),false).Take(true,null,false))image.Image.Save("annotations.png",ImageFormat.Png);
             Field<CheckBox>(editor,"automatic").Checked=false;
@@ -535,6 +621,16 @@ class SortTests {
             editor.Close();
         }
         Check(MarkerStyle.Preferred.Encode()==MarkerStyle.Standard.Encode(),"annulation des préférences");
+        using(var editor=new MarkerWindow(MarkerStyle.Standard,true)){
+            editor.Show(parent);await Task.Delay(120);
+            Field<ColorField>(editor,"mask").Value=Color.DarkSlateGray;
+            Field<ComboBox>(editor,"presets").SelectedItem="Guide bleu";
+            Check(editor.Result.Percent==140&&Field<ColorField>(editor,"mask").Value.ToArgb()==Color.DarkSlateGray.ToArgb(),
+                "réouverture et chargement sans changer le masque");
+            Field<ComboBox>(editor,"presets").SelectedIndex=0;
+            Check(editor.Result.Percent==100,"retour aux réglages d’ouverture");
+            editor.Close();
+        }
         var folder=Sample(Path.GetFullPath("demo-ui-"+Guid.NewGuid().ToString("N")),false);
         using(var window=new SortWindow()){
             if(!window.LoadSession(folder,parent))throw new Exception("Échec du chargement");
@@ -819,6 +915,18 @@ class SortTests {
     [STAThread] static void Main(string[] args){
         Application.EnableVisualStyles();
         Application.SetCompatibleTextRenderingDefault(false);
+        if(args.Length==2&&args[0]=="styles"){
+            var presets=new MarkerLibrary();
+            if(args[1]=="save"){
+                presets.Create("Exemple foncé",new MarkerStyle(Color.SteelBlue,Color.Navy,Color.Gold,false,7,160));
+                Check(presets.Names.Count()==1,"style créé dans un processus indépendant");
+            }else{
+                var saved=presets.Get("Exemple foncé");
+                Check(!saved.Automatic&&saved.Ink.ToArgb()==Color.Gold.ToArgb()&&saved.Percent==160&&saved.Thickness==7,
+                    "style retrouvé au redémarrage");
+            }
+            return;
+        }
         if(args.Length==2&&args[0]=="restart"){RestartWindow(args[1]=="save");return;}
         if(args.Length==2&&args[0]=="theme"){OcrTests.CheckTheme(args[1]);return;}
         if(args.Length>0&&args[0]=="ocr"){Task.Run(()=>OcrTests.ReadDemo()).GetAwaiter().GetResult();return;}

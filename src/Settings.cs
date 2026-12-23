@@ -48,7 +48,7 @@ static class LocalPreference {
             try{
                 using(var output=new FileStream(temp,FileMode.CreateNew,FileAccess.Write,FileShare.None)){
                     created=true;
-                    var bytes=System.Text.Encoding.ASCII.GetBytes(value);
+                    var bytes=System.Text.Encoding.UTF8.GetBytes(value);
                     output.Write(bytes,0,bytes.Length);
                 }
                 if(!File.Exists(file))File.Move(temp,file);

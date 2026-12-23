@@ -10,8 +10,8 @@ using System.Runtime.InteropServices;
 [assembly: AssemblyCopyright("Copyright (C) 2026 lambda-it-mu")]
 [assembly: AssemblyDescription("ClickBadge - GNU GPL v3 (GPL-3.0-only)")]
 [assembly: AssemblyProduct("ClickBadge")]
-[assembly: AssemblyInformationalVersion("1.31.0")]
-[assembly: AssemblyVersion("1.31.0.0")]
+[assembly: AssemblyInformationalVersion("1.32.0")]
+[assembly: AssemblyVersion("1.32.0.0")]
 class Program {
     [STAThread] static void Main(string[] args) {
         Application.EnableVisualStyles();
