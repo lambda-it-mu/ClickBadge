@@ -106,7 +106,7 @@ partial class Dashboard {
             using(var dialog=new RuleManager.LinkWindow(new ProfileStore(),""))dialog.ShowDialog(this);
         });
         share=Nav("Partager un profil OCR…","\uE72D",8,(s,e)=>ShareWindow.Open(this,new ProfileStore()));
-        version=Caption("Version 1.35.0",9,()=>Gray);version.Margin=new Padding(21,0,0,0);
+        version=Caption("Version 1.36.0",9,()=>Gray);version.Margin=new Padding(21,0,0,0);
         preferences=Nav("Paramètres","\uE713",10,(s,e)=>ShowPage(true));
         rail.Controls.Add(version,0,11);
         shell.Controls.Add(rail,0,0);
@@ -149,7 +149,7 @@ partial class Dashboard {
             capturePage.RowStyles[4].Height=wide?0:24*scale;
             capturePage.RowStyles[5].Height=wide?0:117*scale;
             recording.Margin=new Padding(wide?(int)(10*scale):0,0,0,0);
-            settingsPage.RowStyles[3].Height=Math.Max(126,Math.Min(206,158+(height-550)*0.49f))*scale;
+            settingsPage.RowStyles[2].Height=Math.Max(104,Math.Min(206,150+(height-550)*0.70f))*scale;
         }finally{
             capturePage.ResumeLayout(true);shell.ResumeLayout(true);
             arranging=false;

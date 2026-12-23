@@ -674,6 +674,7 @@ static class OcrTests {
         string neighbor="fenetre-autre.txt";
         Check(LocalPreference.Write(neighbor,"autre")&&ThemePreference.Save(AppTheme.Windows),"préférences de contrôle");
         var theme=File.ReadAllBytes(Path.Combine(root,"theme.txt"));
+        Check(MarkerConflictPreference.Save(MarkerAction.Keep),"préférence de conflit avant réinitialisation");
         var target=Target.Demo(parent.Handle);
         using(var ui=new Dashboard(target,true)){
             ui.Show(parent);await Task.Delay(350);
@@ -710,6 +711,8 @@ static class OcrTests {
             Check(theme.SequenceEqual(File.ReadAllBytes(Path.Combine(root,"theme.txt")))&&LocalPreference.Read(neighbor,20)=="autre"&&
                 original.SequenceEqual(File.ReadAllBytes(Path.Combine(profiles,"Test fenêtres.cgocr"))),"thème, profil et fichier tiers inchangés");
             Check(Field<Label>(ui,"placementHint").ForeColor==Fluent.Success,"confirmation visuelle de la réussite");
+            Check(MarkerConflictPreference.Load()==MarkerAction.Keep&&Field<ComboBox>(ui,"conflictDefault").SelectedItem.ToString()=="Conserver",
+                "préférence relue et préservée par la réinitialisation des fenêtres");
             using(var image=await new Source(Target.Demo(ui.Handle),false).Take(true,null,false))
                 image.Image.Save("reset-ok.png",ImageFormat.Png);
             ui.Close();
@@ -914,6 +917,13 @@ static class OcrTests {
                     "page de paramètres accessible et choix Windows par défaut");
                 using(var image=await new Source(Target.Demo(ui.Handle),false).Take(true,null,false))
                     image.Image.Save("parametres.png",ImageFormat.Png);
+                var conflict=Field<ComboBox>(ui,"conflictDefault");
+                Check(conflict.Visible&&conflict.SelectedItem.ToString()=="Créer une copie"&&conflict.Items.Count==3,
+                    "choix initial et trois actions proposées dans les paramètres");
+                conflict.SelectedItem="Conserver";
+                Check(MarkerConflictPreference.Load()==MarkerAction.Keep,"préférence Conserver enregistrée immédiatement");
+                conflict.SelectedItem="Remplacer";
+                Check(MarkerConflictPreference.Load()==MarkerAction.Replace,"préférence Remplacer enregistrée immédiatement");
                 Field<FluentButton>(ui,"openLicense").PerformClick();
                 await Task.Delay(250);
                 var license=Field<TextBox>(ui,"licenseText");
@@ -924,6 +934,7 @@ static class OcrTests {
                     image.Image.Save("licence.png",ImageFormat.Png);
                 Field<FluentButton>(ui,"backFromLicense").PerformClick();
                 Check(!license.Visible&&Field<FluentButton>(ui,"openLicense").Visible,"retour aux paramètres depuis la licence");
+                Check(conflict.SelectedItem.ToString()=="Remplacer","préférence conservée au retour sur la page");
                 foreach(var choice in new[]{AppTheme.Light,AppTheme.Dark,AppTheme.Windows}){
                     var tile=tiles[(int)choice];
                     tile.PerformClick();
@@ -962,6 +973,17 @@ static class OcrTests {
                     "accès aux associations conservé en mode compact");
                 themeSettings.PerformClick();
                 Check(themeSettings.Compact&&tiles.All(t=>t.Visible)&&!ui.HorizontalScroll.Visible,"paramètres en navigation réduite");
+                Check(conflict.SelectedItem.ToString()=="Remplacer"&&conflict.BackColor==Fluent.Input,
+                    "préférence et couleurs après les changements de thème");
+                conflict.SelectedItem="Créer une copie";
+                Check(MarkerConflictPreference.Load()==MarkerAction.Copy,"retour au réglage de copie");
+                ui.Size=ui.MinimumSize;await Task.Delay(150);
+                var licenseButton=Field<Button>(ui,"openLicense");
+                Check(ui.ClientRectangle.Contains(ui.RectangleToClient(conflict.RectangleToScreen(conflict.ClientRectangle)))&&
+                    ui.ClientRectangle.Contains(ui.RectangleToClient(licenseButton.RectangleToScreen(licenseButton.ClientRectangle)))&&
+                    !ui.VerticalScroll.Visible&&!ui.HorizontalScroll.Visible,"import et licence accessibles à la taille minimale");
+                using(var compactSettings=await new Source(Target.Demo(ui.Handle),false).Take(true,null,false))
+                    compactSettings.Image.Save("options-mini.png",ImageFormat.Png);
                 home.PerformClick();
                 ui.Size=ui.MinimumSize;
                 await Task.Delay(250);

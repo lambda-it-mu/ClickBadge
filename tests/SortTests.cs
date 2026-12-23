@@ -202,6 +202,20 @@ class SortTests {
             Environment.CurrentDirectory=Directory.CreateDirectory(Path.Combine(folder,"destination")).FullName;
             var target=new MarkerLibrary();
             target.Create("DÉMONSTRATION",blue);target.Create("validation",blue);target.Create(longest,green);
+            Check(MarkerConflictPreference.Load()==MarkerAction.Copy,"copie initiale sans fichier de préférence");
+            foreach(string invalidChoice in new[]{"","replace","Add","2","Replace+" ,"Replace"+new string(' ',32)}){
+                Check(LocalPreference.Write(MarkerConflictPreference.FileName,invalidChoice)&&
+                    MarkerConflictPreference.Load()==MarkerAction.Copy,"préférence invalide écartée sans remplacement");
+            }
+            foreach(var value in new[]{MarkerAction.Keep,MarkerAction.Replace,MarkerAction.Copy}){
+                Check(MarkerConflictPreference.Save(value)&&MarkerConflictPreference.Load()==value,
+                    "relecture de la préférence "+value);
+                string unchanged=Fingerprint(LocalPreference.Folder);
+                var preview=target.PreviewImport(file);
+                Check(preview.Count(e=>e.Conflict&&e.Action==value)==2&&preview.Count(e=>e.Action==MarkerAction.Add)==1&&
+                    preview.Single(e=>e.Name=="Démonstration").Skipped,"préférence limitée aux seuls conflits pour "+value);
+                Check(Fingerprint(LocalPreference.Folder)==unchanged,"aucune écriture à la préparation de "+value);
+            }
             string before=Fingerprint(LocalPreference.Folder);
             var proposed=target.PreviewImport(file);
             Check(proposed.Single(p=>p.Name=="Démonstration").Skipped&&proposed.Single(p=>p.Name=="Validation").Target=="Validation (3)",
@@ -215,6 +229,10 @@ class SortTests {
             Check(reopened.Names.Count()==6&&reopened.Get("Validation").Encode()==blue.Encode()&&
                 reopened.Get("Validation (3)").Encode()==green.Encode(),"les deux styles en conflit coexistent après réouverture");
             Check(reopened.PreviewImport(file).All(p=>p.Skipped),"second import sans nouvelle copie");
+            Check(MarkerConflictPreference.Save(MarkerAction.Replace)&&reopened.PreviewImport(file).Count(p=>p.Action==MarkerAction.Replace)==2,
+                "remplacement du style initial même si une copie numérotée existe");
+            Check(MarkerConflictPreference.Save(MarkerAction.Copy)&&reopened.PreviewImport(file).All(p=>p.Skipped),
+                "retour à la copie sans multiplier les copies déjà disponibles");
             string exportedPair=Path.Combine(folder,"paire.cbstyles");
             MarkerLibrary.Export(exportedPair,new[]{new MarkerTransfer("Validation",green),new MarkerTransfer("Validation (3)",green)});
             Check(reopened.PreviewImport(exportedPair).All(p=>p.Skipped),
@@ -710,6 +728,31 @@ class SortTests {
             Check(Field<Button>(empty,"allConflicts")==null,"commande collective absente sans conflit");
         book.Create("Contrôle",green);book.Create("Guide",blue);book.Create("Navigation",green);
         book.Create("Repère rouge",MarkerStyle.Standard);
+        Check(MarkerConflictPreference.Save(MarkerAction.Keep),"préférence de conservation disponible");
+        using(var dialog=new MarkerExchangeWindow(book,book.PreviewImport(file),true)){
+            dialog.Show(parent);await Task.Delay(150);
+            var grid=Field<DataGridView>(dialog,"grid");
+            Check(dialog.Selection().Single().Name=="Validation"&&grid.Rows[0].Cells[3].ToolTipText!="Une copie identique existe déjà.",
+                "conservation par défaut sans faux signalement de copie");
+            ChooseImport(grid,0,"Remplacer");
+            Check(dialog.Count==2&&MarkerConflictPreference.Load()==MarkerAction.Keep,"exception temporaire sur une seule ligne");
+            dialog.SelectStyles(false);dialog.SelectStyles(true);
+            Check(dialog.Selection().Count(e=>e.Action==MarkerAction.Copy)==3,"sélection manuelle possible après conservation");
+            dialog.Close();
+        }
+        Check(MarkerConflictPreference.Save(MarkerAction.Replace),"préférence de remplacement disponible");
+        using(var dialog=new MarkerExchangeWindow(book,book.PreviewImport(file),true)){
+            dialog.Show(parent);await Task.Delay(150);
+            var accept=Field<Button>(dialog,"accept");
+            Check(accept.Text.Contains("(3)")&&dialog.Count==4&&new MarkerLibrary().Get("Contrôle").Encode()==green.Encode(),
+                "remplacements annoncés sans écriture avant confirmation");
+            Field<ContextMenuStrip>(dialog,"conflictMenu").Items[0].PerformClick();
+            Check(dialog.Count==1&&MarkerConflictPreference.Load()==MarkerAction.Replace,"choix collectif temporaire");
+            ((Button)dialog.CancelButton).PerformClick();
+            dialog.Close();
+        }
+        Check(book.PreviewImport(file).Count(e=>e.Action==MarkerAction.Replace)==3&&MarkerConflictPreference.Save(MarkerAction.Copy),
+            "la préférence de remplacement reste active à la réouverture");
         string before=Fingerprint(LocalPreference.Folder);
         var entries=book.PreviewImport(file);
         using(var dialog=new MarkerExchangeWindow(book,entries,true)){
@@ -1186,6 +1229,11 @@ class SortTests {
     [STAThread] static void Main(string[] args){
         Application.EnableVisualStyles();
         Application.SetCompatibleTextRenderingDefault(false);
+        if(args.Length==2&&args[0]=="conflict"){
+            if(args[1]=="save")Check(MarkerConflictPreference.Save(MarkerAction.Replace),"préférence enregistrée sur disque");
+            else Check(MarkerConflictPreference.Load()==MarkerAction.Replace,"préférence retrouvée dans un autre processus");
+            return;
+        }
         if(args.Length==2&&args[0]=="styles"){
             var presets=new MarkerLibrary();
             if(args[1]=="save"){

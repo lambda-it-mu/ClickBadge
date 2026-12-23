@@ -1,5 +1,9 @@
 # ClickBadge — Historique des versions
 
+## 1.36.0
+
+- Les paramètres permettent de choisir la décision proposée par défaut en cas de conflit à l’import de styles de repères.
+
 ## 1.35.0
 
 - Une même décision peut s’appliquer à tous les conflits d’un import. Chaque choix reste modifiable individuellement avant validation.

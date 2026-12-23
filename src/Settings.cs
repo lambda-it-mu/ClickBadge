@@ -63,6 +63,22 @@ static class LocalPreference {
     }
 }
 
+static class MarkerConflictPreference {
+    internal const string FileName="conflits-styles.txt";
+    internal static MarkerAction Load(){
+        switch(LocalPreference.Read(FileName,16)){
+            case "Keep":return MarkerAction.Keep;
+            case "Replace":return MarkerAction.Replace;
+            default:return MarkerAction.Copy;
+        }
+    }
+    internal static bool Save(MarkerAction action){
+        if(action!=MarkerAction.Keep&&action!=MarkerAction.Replace&&action!=MarkerAction.Copy)
+            throw new ArgumentOutOfRangeException("action");
+        return LocalPreference.Write(FileName,action.ToString());
+    }
+}
+
 static class ThemePreference {
     internal static AppTheme Load(){
         switch(LocalPreference.Read("theme.txt",16)){
@@ -135,10 +151,37 @@ partial class Dashboard {
     Label placementTitle,placementHint;
     FluentButton resetWindows,cancelReset;
     TableLayoutPanel placementCard;
+    readonly ComboBox conflictDefault=new FluentComboBox{
+        DropDownStyle=ComboBoxStyle.DropDownList,AccessibleName="Action par défaut en cas de conflit entre styles de repères",
+        Anchor=AnchorStyles.Left|AnchorStyles.Right,Font=new Font("Segoe UI",10)
+    };
+    TableLayoutPanel BuildConflictSettings(){
+        var card=Stack(new[]{23,0},new[]{42,0,162},true);
+        card.Padding=new Padding(6,6,10,6);
+        var icon=Symbol("\uE8B5",15,()=>Blue);
+        card.Controls.Add(icon,0,0);card.SetRowSpan(icon,2);
+        card.Controls.Add(Caption("Action par défaut en cas de conflit",10,()=>Ink,true),1,0);
+        card.Controls.Add(Caption("Choix modifiable avant de confirmer l’import.",9.3f,()=>Gray),1,1);
+        var actions=new[]{MarkerAction.Copy,MarkerAction.Keep,MarkerAction.Replace};
+        conflictDefault.Items.AddRange(new[]{MarkerExchangeWindow.Copy,MarkerExchangeWindow.Keep,MarkerExchangeWindow.Replace});
+        conflictDefault.SelectedIndex=Array.IndexOf(actions,MarkerConflictPreference.Load());
+        bool restoring=false;
+        conflictDefault.SelectedIndexChanged+=(s,e)=>{
+            int index=conflictDefault.SelectedIndex;
+            if(restoring||index<0||MarkerConflictPreference.Save(actions[index]))return;
+            restoring=true;
+            try{conflictDefault.SelectedIndex=Array.IndexOf(actions,MarkerConflictPreference.Load());}
+            finally{restoring=false;}
+            MessageBox.Show(this,"Choix non enregistré. Vérifiez les droits sur le dossier des préférences.",
+                "Import de styles de repères",MessageBoxButtons.OK,MessageBoxIcon.Warning);
+        };
+        card.Controls.Add(conflictDefault,2,0);card.SetRowSpan(conflictDefault,2);
+        return card;
+    }
     TableLayoutPanel BuildSettings(){
-        var page=Stack(new[]{46,30,56,158,38,32,76,30,38,0},new[]{0});
+        var page=Stack(new[]{46,30,150,32,30,60,30,70,30,38,0},new[]{0});
         page.Padding=new Padding(16,3,16,7);
-        var heading=Stack(new[]{0},new[]{0,213,181});
+        var heading=Stack(new[]{0},new[]{0,202,172});
         heading.Controls.Add(Caption("Paramètres",17,()=>Ink,true),0,0);
         openShortcuts=Command("Raccourcis clavier…","\uE765",(s,e)=>EditShortcuts());
         var colors=Command("Annotations et masquage…",null,(s,e)=>{
@@ -147,15 +190,8 @@ partial class Dashboard {
         heading.Controls.Add(colors,1,0);
         heading.Controls.Add(openShortcuts,2,0);page.Controls.Add(heading,0,0);
         page.Controls.Add(Caption("Apparence",12,()=>Ink,true),0,1);
-        var info=Stack(new[]{22,21},new[]{43,0},true);
-        info.Padding=new Padding(6,6,10,6);
-        var icon=Symbol("\uE790",15,()=>Blue);
-        info.Controls.Add(icon,0,0);info.SetRowSpan(icon,2);
-        info.Controls.Add(Caption("Thème de l’application",10,()=>Ink,true),1,0);
-        info.Controls.Add(Caption("Le choix s’applique immédiatement à ClickBadge.",9.5f,()=>Gray),1,1);
-        page.Controls.Add(info,0,2);
         var tiles=Stack(new[]{0},new[]{0,0,0});
-        tiles.Padding=new Padding(0,10,0,0);
+        tiles.Padding=new Padding(0,4,0,0);
         string[] labels={"Windows","Clair","Sombre"};
         for(int i=0;i<themes.Length;i++){
             var tile=themes[i]=new ThemeTile((AppTheme)i,labels[i]);
@@ -168,33 +204,36 @@ partial class Dashboard {
             };
             tiles.Controls.Add(tile,i,0);
         }
-        page.Controls.Add(tiles,0,3);
-        themeState=Caption("",9.5f,()=>Gray);page.Controls.Add(themeState,0,4);
-        page.Controls.Add(Caption("Fenêtres",12,()=>Ink,true),0,5);
+        page.Controls.Add(tiles,0,2);
+        themeState=Caption("",9.5f,()=>Gray);page.Controls.Add(themeState,0,3);
+        page.Controls.Add(Caption("Import de styles de repères",12,()=>Ink,true),0,4);
+        page.Controls.Add(BuildConflictSettings(),0,5);
+        page.Controls.Add(Caption("Fenêtres",12,()=>Ink,true),0,6);
         placementCard=Stack(new[]{0},new[]{42,0,126,1},true);
         placementCard.Padding=new Padding(6,6,10,6);
         placementCard.Controls.Add(Symbol("\uE737",15,()=>Blue),0,0);
-        var text=Stack(new[]{24,0},new[]{0});
+        var text=Stack(new[]{20,0},new[]{0});
         placementTitle=Caption("",10,()=>Ink,true);
         placementHint=Caption("",9.3f,()=>Gray);
+        placementHint.AutoEllipsis=false;
         text.Controls.Add(placementTitle,0,0);text.Controls.Add(placementHint,0,1);
         placementCard.Controls.Add(text,1,0);
         cancelReset=Command("Annuler",null,(s,e)=>CancelWindowReset());
         resetWindows=Command("Réinitialiser…",null,(s,e)=>RequestWindowReset());
-        foreach(var button in new[]{cancelReset,resetWindows})button.Margin=new Padding(5,14,0,14);
+        foreach(var button in new[]{cancelReset,resetWindows})button.Margin=new Padding(5,11,0,11);
         // Keep Cancel under the original click so a double-click cannot confirm.
         placementCard.Controls.Add(resetWindows,2,0);
         placementCard.Controls.Add(cancelReset,3,0);
-        page.Controls.Add(placementCard,0,6);
+        page.Controls.Add(placementCard,0,7);
         SetResetPrompt(false);
-        page.Controls.Add(Caption("À propos",12,()=>Ink,true),0,7);
+        page.Controls.Add(Caption("À propos",12,()=>Ink,true),0,8);
         var about=Stack(new[]{0},new[]{43,0,148},true);
         about.Padding=new Padding(6,0,8,0);
         about.Controls.Add(Symbol("\uE722",14,()=>Blue),0,0);
         about.Controls.Add(Caption("ClickBadge   •   "+version.Text,10,()=>Ink,true),1,0);
         openLicense=Command("Licence GPL v3",null,(s,e)=>ShowLicense());
         openLicense.Margin=new Padding(4,3,0,3);
-        about.Controls.Add(openLicense,2,0);page.Controls.Add(about,0,8);
+        about.Controls.Add(openLicense,2,0);page.Controls.Add(about,0,9);
         ShowThemeState();
         return page;
     }

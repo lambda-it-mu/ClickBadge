@@ -1,6 +1,6 @@
 # ClickBadge — Guide utilisateur
 
-WINDOWS 64 BITS / VERSION 1.35.0
+WINDOWS 64 BITS / VERSION 1.36.0
 
 Créez une série de captures pour illustrer une procédure. Chaque clic détecté donne une image originale et une copie avec un cercle numéroté.
 
@@ -44,6 +44,14 @@ Le changement est immédiat. Le choix reste enregistré pour votre compte. Il ne
 [![Page Paramètres avec trois vignettes Windows, Clair et Sombre](Parametres.png)](Parametres.png)
 
 _Le contour bleu repère le choix actif. [Voir la page en thème clair](Parametres-clairs.png)._
+
+<a name="conflits-styles"></a>
+
+### Choisir l’action par défaut à l’import de styles de repères
+
+Dans **Paramètres → Import de styles de repères**, choisissez **Conserver**, **Remplacer** ou **Créer une copie** dans la liste **Action par défaut en cas de conflit**. ClickBadge enregistre immédiatement le choix pour votre compte Windows. Il reste actif après redémarrage.
+
+Ce réglage prépare les lignes où deux styles portent le même nom avec des réglages différents. Vous pouvez ajuster les choix dans [l’aperçu d’import](#styles-partage), sans modifier votre préférence. Même avec **Remplacer**, la bibliothèque reste intacte tant que vous n’avez pas confirmé.
 
 <a name="fenetre"></a>
 
@@ -169,7 +177,7 @@ _Guide bleu (2) et Validation sont ajoutés. Le style Guide bleu existant et le 
 - **Remplacer** applique les réglages reçus au style existant en conservant son nom. Les autres styles restent inchangés.
 - **Créer une copie** conserve le style local et ajoute le style reçu sous un nom disponible, par exemple **Guide bleu (2)**.
 
-La copie est proposée par défaut. Si une copie numérotée identique existe déjà, **Conserver** est proposé. Décochez puis recochez un conflit pour revenir à la copie. Le remplacement nécessite toujours un choix explicite.
+La [préférence du compte](#conflits-styles) détermine le choix proposé à chaque import. Le réglage initial est **Créer une copie**. Avec ce réglage, si une copie numérotée identique existe déjà, ClickBadge propose **Conserver** pour éviter de multiplier les copies. Décochez puis recochez un conflit pour préparer une copie. Les décisions prises dans cet aperçu sont limitées à l’import en cours.
 
 ### Appliquer un choix à tous les conflits
 
@@ -828,4 +836,4 @@ _Le texte de la licence est intégré à ClickBadge._
 
 ---
 
-ClickBadge 1.35.0 · © 2026 lambda-it-mu · Windows 11 x64 avec .NET Framework 4.8 · Aucune installation ni extension requise. L’outil ne transmet pas les fichiers, n’enregistre pas les touches saisies et ne produit pas de vidéo. Le mode fenêtre utilise Windows Graphics Capture. Les captures sont enregistrées en clair.
+ClickBadge 1.36.0 · © 2026 lambda-it-mu · Windows 11 x64 avec .NET Framework 4.8 · Aucune installation ni extension requise. L’outil ne transmet pas les fichiers, n’enregistre pas les touches saisies et ne produit pas de vidéo. Le mode fenêtre utilise Windows Graphics Capture. Les captures sont enregistrées en clair.

@@ -13,17 +13,18 @@ sealed class MarkerTransfer {
     internal readonly string Name,LocalName,CopyName;
     internal readonly MarkerStyle Style,LocalStyle;
     internal readonly MarkerAction Action;
+    internal readonly bool HasCopy;
     internal bool Conflict {get{return LocalStyle!=null&&LocalStyle.Encode()!=Style.Encode();}}
     internal bool Skipped {get{return Action==MarkerAction.Keep;}}
     internal string Target {get{return Action==MarkerAction.Copy?CopyName:LocalName??Name;}}
     internal MarkerTransfer(string name,MarkerStyle style,string localName=null,MarkerStyle localStyle=null,
-        string copyName=null,MarkerAction action=MarkerAction.Add){
-        Name=name;Style=style;LocalName=localName;LocalStyle=localStyle;CopyName=copyName;Action=action;
+        string copyName=null,MarkerAction action=MarkerAction.Add,bool hasCopy=false){
+        Name=name;Style=style;LocalName=localName;LocalStyle=localStyle;CopyName=copyName;Action=action;HasCopy=hasCopy;
     }
     internal MarkerTransfer Resolve(MarkerAction action){
         if(!Conflict||(action!=MarkerAction.Keep&&action!=MarkerAction.Replace&&action!=MarkerAction.Copy))
             throw new InvalidOperationException("Ce choix nécessite deux styles différents de même nom.");
-        return new MarkerTransfer(Name,Style,LocalName,LocalStyle,CopyName,action);
+        return new MarkerTransfer(Name,Style,LocalName,LocalStyle,CopyName,action,HasCopy);
     }
 }
 
@@ -79,6 +80,7 @@ sealed partial class MarkerLibrary {
     }
     internal MarkerTransfer[] PreviewImport(string path){
         var incoming=ReadExchange(path);
+        var preference=MarkerConflictPreference.Load();
         var reserved=new HashSet<string>(incoming.Keys,StringComparer.OrdinalIgnoreCase);
         var names=items.Keys.ToDictionary(n=>n,StringComparer.OrdinalIgnoreCase);
         var result=new List<MarkerTransfer>();
@@ -94,7 +96,7 @@ sealed partial class MarkerLibrary {
                 continue;
             }
             string target;
-            var action=MarkerAction.Copy;
+            bool hasCopy=false;
             for(int index=2;;index++){
                 string suffix=" ("+index.ToString(CultureInfo.InvariantCulture)+")";
                 int length=Math.Min(NameLength-suffix.Length,pair.Key.Length);
@@ -102,10 +104,11 @@ sealed partial class MarkerLibrary {
                 target=pair.Key.Substring(0,length).TrimEnd()+suffix;
                 MarkerStyle found;
                 if(items.TryGetValue(target,out found)){
-                    if(found.Encode()==pair.Value.Encode())action=MarkerAction.Keep;
+                    if(found.Encode()==pair.Value.Encode())hasCopy=true;
                 }else if(reserved.Add(target))break;
             }
-            result.Add(new MarkerTransfer(pair.Key,pair.Value,local,existing,target,action));
+            var action=hasCopy&&preference==MarkerAction.Copy?MarkerAction.Keep:preference;
+            result.Add(new MarkerTransfer(pair.Key,pair.Value,local,existing,target,action,hasCopy));
         }
         return result.ToArray();
     }
@@ -157,7 +160,7 @@ sealed partial class MarkerWindow {
 }
 
 sealed class MarkerExchangeWindow : FluentForm {
-    const string Keep="Conserver",Replace="Remplacer",Copy="Créer une copie";
+    internal const string Keep="Conserver",Replace="Remplacer",Copy="Créer une copie";
     readonly MarkerLibrary library;
     readonly MarkerTransfer[] choices;
     readonly ContextMenuStrip conflictMenu;
@@ -231,7 +234,7 @@ sealed class MarkerExchangeWindow : FluentForm {
                 cell.Items.AddRange(Keep,Replace,Copy);
                 row.Cells[3]=cell;
                 SetAction(index,entry.Action);
-                if(entry.Skipped)cell.ToolTipText="Une copie identique existe déjà.";
+                if(entry.HasCopy)cell.ToolTipText="Une copie identique existe déjà.";
             }else{
                 row.Cells[3].ReadOnly=true;
                 if(entry.Skipped){row.ReadOnly=true;row.DefaultCellStyle.ForeColor=Fluent.Disabled;}
@@ -345,7 +348,7 @@ sealed class MarkerExchangeWindow : FluentForm {
             for(int i=0;i<rows.Length;i++){
                 if(rows[i].Conflict){
                     if(!value)SetAction(i,MarkerAction.Keep);
-                    else if(choices[i].Skipped&&!rows[i].Skipped)SetAction(i,MarkerAction.Copy);
+                    else if(choices[i].Skipped&&!rows[i].HasCopy)SetAction(i,MarkerAction.Copy);
                 }else if(!rows[i].Skipped)grid.Rows[i].Cells[0].Value=value;
             }
         }finally{updating=false;RefreshCount();}
