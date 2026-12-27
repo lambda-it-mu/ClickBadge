@@ -67,7 +67,7 @@ sealed class MergeWindow : FluentForm {
         grid.DefaultCellStyle.Padding=new Padding(4,0,4,0);
         grid.DefaultCellStyle.SelectionBackColor=Fluent.Selected;grid.DefaultCellStyle.SelectionForeColor=Ink;
         grid.GridColor=Fluent.Border;grid.AutoSizeColumnsMode=DataGridViewAutoSizeColumnsMode.Fill;
-        string[] labels={I18n.T("État"),"Type",I18n.T("Valeur locale"),I18n.T("Valeur importée"),I18n.T("Valeur retenue")};
+        string[] labels={I18n.T("État"),I18n.T("Type"),I18n.T("Valeur locale"),I18n.T("Valeur importée"),I18n.T("Valeur retenue")};
         int[] widths={12,16,24,24,24};
         for(int i=0;i<labels.Length;i++)grid.Columns.Add(new DataGridViewTextBoxColumn{
             HeaderText=labels[i],FillWeight=widths[i],SortMode=DataGridViewColumnSortMode.NotSortable});

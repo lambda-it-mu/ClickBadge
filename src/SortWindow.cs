@@ -135,7 +135,7 @@ sealed class SortWindow : FluentForm {
         grid.Columns.Add(new DataGridViewCheckBoxColumn{HeaderText=I18n.T("Garder"),Name="keep",FillWeight=21});
         grid.Columns.Add(new DataGridViewTextBoxColumn{HeaderText=I18n.T("Avant"),ReadOnly=true,FillWeight=20});
         grid.Columns.Add(new DataGridViewTextBoxColumn{HeaderText=I18n.T("Après"),ReadOnly=true,FillWeight=21});
-        grid.Columns.Add(new DataGridViewTextBoxColumn{HeaderText="Action",ReadOnly=true,FillWeight=38});
+        grid.Columns.Add(new DataGridViewTextBoxColumn{HeaderText=I18n.T("Action"),ReadOnly=true,FillWeight=38});
         foreach(DataGridViewColumn col in grid.Columns)col.SortMode=DataGridViewColumnSortMode.NotSortable;
         grid.AutoSizeColumnsMode=DataGridViewAutoSizeColumnsMode.Fill;
         grid.CurrentCellDirtyStateChanged+=(s,e)=>{if(grid.IsCurrentCellDirty)grid.CommitEdit(DataGridViewDataErrorContexts.Commit);};

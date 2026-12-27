@@ -1,6 +1,6 @@
 # <img src="ClickBadge.svg" width="48" height="48" align="middle" alt=""> ClickBadge
 
-[Français](README.md) · [Illustrated user guide](Guide-en-US.md) · [Windows x64 releases](https://github.com/lambda-it-mu/ClickBadge/releases/latest) · [Release history](CHANGELOG.md)
+[Français](README.md) · [Español (España)](README-es-ES.md) · [Deutsch (Deutschland)](README-de-DE.md) · [Português (Portugal)](README-pt-PT.md) · [Illustrated user guide](Guide-en-US.md) · [Windows x64 releases](https://github.com/lambda-it-mu/ClickBadge/releases/latest) · [Release history](CHANGELOG.md)
 
 ClickBadge records steps on Windows 11 x64. Capture a window, an active tab or a fixed screen area. Sort the screenshots, crop them, mark clicks and remove sensitive information before sharing a procedure.
 
@@ -17,11 +17,11 @@ See the [offline user guide](Guide-en-US.html) for capture modes, cropping, mark
 
 ## Display language
 
-Open **Settings → App language** or **Paramètres → Langue de l’application**. Choose **Use Windows display language**, **Français** or **English (United States)**. Stop recording first. The main window reopens automatically. Check the preview again before recording.
+Open **Settings → App language** or **Paramètres → Langue de l’application**. Choose **Use Windows display language**, **Français**, **English (United States)**, **Español (España)**, **Deutsch (Deutschland)** or **Português (Portugal)**. Stop recording first. The main window reopens automatically. Check the preview again before recording.
 
-The Windows option selects French for any French display language and US English otherwise. ClickBadge follows Windows on a fresh setup. A populated settings folder without a language preference starts in French. The preference is saved per Windows account in `language.txt`. Windows dialogs may use the system language.
+Windows mode maps French, English, Spanish, German and Portuguese variants to fr-FR, en-US, es-ES, de-DE and pt-PT respectively. Other languages use US English. ClickBadge follows Windows on a fresh setup. A populated settings folder without a language preference starts in French. The preference is saved per Windows account in `language.txt`. Windows dialogs may use the system language.
 
-[Language.cs](src/Language.cs) resolves the preference. French source strings passed to `I18n.T` are keys in the embedded [English dictionary](src/English.cs). Stored identifiers, filenames, keyboard shortcuts and OCR recognition are independent of the display language.
+[Language.cs](src/Language.cs) resolves the preference. French source strings passed to `I18n.T` are keys in the embedded [English](src/English.cs), [Spanish](src/Spanish.cs), [German](src/German.cs) and [Portuguese](src/Portuguese.cs) dictionaries. Stored identifiers, filenames, keyboard shortcuts and OCR recognition are independent of the display language.
 
 ## Default shortcuts
 
@@ -42,7 +42,7 @@ Local OCR requires a Windows OCR language. ClickBadge prefers French, then Engli
 
 Protect the originals and backups. They may retain unmasked data. Local profiles use Windows account protection. A password-protected export can include sensitive search terms. Send its password separately. Marker style files and import history are separate from OCR profiles.
 
-The [dependency inventory](lambda-it-mu_Dependances_ClickBadge_v1.41.0.json) lists direct references, native imports and local resources. The application, translations, practice pages and guides work offline.
+The [dependency inventory](lambda-it-mu_Dependances_ClickBadge_v1.42.0.json) lists direct references, native imports and local resources. The application, translations, practice pages and guides work offline.
 
 ## Command line
 
@@ -61,7 +61,7 @@ if ($LASTEXITCODE) { throw 'Test build failed' }
 .\tests\Verifier-Langues.ps1
 ```
 
-Run `tests\SortTests.exe` from a new temporary working directory for each suite. Use no arguments for the French editing suite or `ocr` for OCR. Prefix either command with `en-US` to exercise English. The `language` suite exercises the language selector on an interactive desktop. Run `.\tools\Generer-Guide.ps1 -English` to generate the English Markdown guide from the English HTML file. Omit `-English` for French.
+Run `tests\SortTests.exe` from a new temporary working directory for each suite. Use no arguments for the French editing suite or `ocr` for OCR. Prefix the arguments with `en-US`, `es-ES`, `de-DE` or `pt-PT` to test a translation. The `language` suite exercises the language selector on an interactive desktop. Run `.\tools\Generer-Guide.ps1 -English` to generate the English Markdown guide from the English HTML file. Omit `-English` for French. Use `-Langue es-ES`, `-Langue de-DE` or `-Langue pt-PT` for the other guides.
 
 ## License and reporting
 

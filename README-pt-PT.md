@@ -1,0 +1,73 @@
+# <img src="ClickBadge.svg" width="48" height="48" align="middle" alt=""> ClickBadge
+
+[Français](README.md) · [English (United States)](README-en-US.md) · [Español (España)](README-es-ES.md) · [Deutsch (Deutschland)](README-de-DE.md)
+
+Documente um procedimento, assinale os cliques e oculte os dados sensíveis antes de partilhar as capturas.
+
+[Windows x64](https://github.com/lambda-it-mu/ClickBadge/releases/latest) · [Guia do utilizador](Guide-pt-PT.md) · [HTML](Guide-pt-PT.html) · [CHANGELOG](CHANGELOG.md) · [GNU GPL v3](LICENSE)
+
+## Primeiros passos
+
+1. No Windows 11 x64 com .NET Framework 4.8 ou posterior, extraia todo o ZIP portátil para uma pasta local com permissão de escrita. Mantenha as imagens e as páginas HTML junto de `ClickBadge.exe`.
+2. Abra a [página de treino](Essai-pt-PT.html) num navegador, inicie o ClickBadge e escolha a janela do navegador. Selecione **Janela inteira** e clique em **Pré-visualizar**.
+3. Confirme o enquadramento. Clique em **Iniciar** e volte ao navegador. Use os cliques automáticos ou os atalhos. Para abrir um menu de contexto, clique com o botão direito e aguarde um momento antes de escolher com o esquerdo.
+4. Termine a sessão e abra **Editar capturas**. Desmarque os passos desnecessários, recorte as capturas e oculte os dados sensíveis. Escolha **Criar cópia ordenada** para manter o original.
+
+[![ClickBadge](pt-PT-Interface.png)](Guide-pt-PT.md)
+
+**Só o separador ativo** permite isolar o conteúdo em aplicações compatíveis. **Área do ecrã** grava tudo o que estiver visível no retângulo, incluindo notificações e partes de outras janelas. Citrix, RDP e outras aplicações podem limitar a captura. Consulte o [guia ilustrado](Guide-pt-PT.md#sources).
+
+## **Idioma da aplicação**
+
+Abra **Definições** → **Idioma da aplicação** antes ou depois de gravar. Na interface francesa escolha **Paramètres → Langue de l’application → Português (Portugal)**. Ao mudar de idioma a janela volta a abrir. Repita a pré-visualização.
+
+O modo Windows reconhece variantes regionais de francês, inglês, espanhol, alemão e português. Os outros idiomas usam inglês dos EUA. As contas com definições anteriores sem preferência de idioma mantêm o francês. A escolha fica guardada por conta em `language.txt`.
+
+**Français** (`fr-FR`) · **English (United States)** (`en-US`) · **Español (España)** (`es-ES`) · **Deutsch (Deutschland)** (`de-DE`) · **Português (Portugal)** (`pt-PT`)
+
+## **Atalhos de teclado**
+
+- **Alt + Q** para capturar a área (janela ou separador).
+- **Alt + Z** para capturar a área (janela ou separador) e marcar a posição do ponteiro.
+- **Alt + D** para suspender a captura durante a introdução de dados sensíveis. Prima de novo para retomar a captura.
+- **Alt + F** para terminar a sessão.
+
+Os atalhos funcionam com ou sem captura automática. Em **Definições** → **Atalhos** atribua Ctrl, Alt ou Alt Gr com uma letra. Numa área fixa têm prioridade em todas as aplicações.
+
+## Dados locais e OCR
+
+As definições e os perfis ficam em `%LOCALAPPDATA%\ClickBadge`. Se existir apenas `%LOCALAPPDATA%\CaptureGuide`, é usada essa pasta. Ao mover uma sessão mantenha os nomes `Originaux`, `Annotes` e `Etapes.csv`.
+
+O OCR local do Windows dá prioridade ao francês, depois ao inglês e por fim a outro idioma instalado. A interface não altera esta ordem. Pode desenhar máscaras sem OCR. A escolha manual por captura tem prioridade sobre o site exato, a aplicação e o perfil predefinido.
+
+**Reveja cada imagem antes de partilhar.** O OCR pode omitir dados. Proteja originais e cópias de segurança. As pesquisas literais podem conter dados sensíveis. Para partilhar um perfil .cgocrx envie a palavra-passe em separado. Os ficheiros .cbstyles incluem nomes e definições em texto simples.
+
+## Linha de comandos
+
+```bat
+start "" /b /wait ".\ClickBadge.exe" -check
+echo %ERRORLEVEL%
+```
+
+Use uma opção de cada vez. `-check` verifica os requisitos locais, `-version` mostra a versão e `-help` apresenta a ajuda. Códigos de saída: 0 êxito, 1 aviso, 2 requisito em falta, 3 comando inválido ou erro de diagnóstico.
+
+## Compilação e testes
+
+Feche o ClickBadge e execute estes comandos na raiz do projeto com o PowerShell 7.2 ou posterior. O compilador usa o .NET Framework e os metadados do Windows. As traduções estão incorporadas no executável. O programa e os guias funcionam offline. Consulte o [inventário de dependências](lambda-it-mu_Dependances_ClickBadge_v1.42.0.json).
+
+```powershell
+.\src\Compiler.cmd
+if ($LASTEXITCODE) { throw $LASTEXITCODE }
+.\src\Compiler.cmd test
+if ($LASTEXITCODE) { throw $LASTEXITCODE }
+.\tests\Verifier-Dependances.ps1
+.\tests\Verifier-Langues.ps1
+```
+
+Execute `tests\SortTests.exe pt-PT` para testar a edição, `tests\SortTests.exe pt-PT ocr` para o OCR e `tests\SortTests.exe language` para o seletor. Use o caminho completo do executável a partir de uma pasta temporária vazia diferente em cada teste. Para gerar o guia Markdown a partir do HTML use `.\tools\Generer-Guide.ps1 -Langue pt-PT`.
+
+## Licença e comunicações
+
+© 2026 lambda-it-mu · [GNU GPL v3](LICENSE)
+
+Pode criar um fork e [comunicar erros](https://github.com/lambda-it-mu/ClickBadge/issues/new/choose) com dados fictícios. O repositório oficial não aceita contribuições externas. Comunique [vulnerabilidades em privado](https://github.com/lambda-it-mu/ClickBadge/security/advisories/new).

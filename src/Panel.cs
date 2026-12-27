@@ -30,7 +30,7 @@ partial class Dashboard : FluentForm {
     readonly Stopwatch watch=Stopwatch.StartNew();
     public Dashboard(Target demo=null,bool rememberDemo=false) : base(WindowRole.Accueil){
         SuspendLayout();
-        Text="ClickBadge   •   1.41.0";
+        Text="ClickBadge   •   1.42.0";
         Font=new Font("Segoe UI",10f);
         StartPosition=FormStartPosition.CenterScreen;
         AutoScaleDimensions=new SizeF(96,96);
@@ -110,14 +110,14 @@ partial class Dashboard : FluentForm {
         check.Enabled=!locked&&!busy&&(ZoneMode||windows.SelectedItem!=null);
         go.Enabled=!locked&&!busy&&source!=null;
         pause.Enabled=stop.Enabled=locked;
-        pause.Text=running||!locked?"Pause":I18n.T("Reprendre");
+        pause.Text=running||!locked?I18n.T("Pause"):I18n.T("Reprendre");
         foreach(var b in new[]{go,stop,pause,refresh,check,choose})
             b.BackColor=!b.Enabled?Fluent.Active:b==go||b==check&&source==null?Jade:b==stop?Fluent.Danger:Gray;
         ((FluentButton)pause).Glyph=running||!locked?"\uE769":"\uE768";
         badge.Text=locked?(running?I18n.T("●   Capture active"):I18n.T("Ⅱ   En pause")):(source==null?I18n.T("Configuration"):I18n.T("Aperçu prêt"));
         if(!locked&&counter.Text=="")counter.Text=I18n.T("0 image");
         badge.ForeColor=running?Fluent.Danger:source==null?Gray:Jade;
-        Text=(running?I18n.T("● Enregistrement   |   "):locked?I18n.T("En pause   |   "):"")+"ClickBadge   •   1.41.0";
+        Text=(running?I18n.T("● Enregistrement   |   "):locked?I18n.T("En pause   |   "):"")+"ClickBadge   •   1.42.0";
     }
     void SortCaptures(){
         if(album!=null||busy)return;
@@ -130,7 +130,7 @@ partial class Dashboard : FluentForm {
             if(!editor.LoadSession(dir,this))return;
             if(editor.ShowDialog(this)==DialogResult.OK){
                 folder.Text=editor.Output;
-                counter.Text=editor.Count+" image"+(editor.Count==1?"":"s");
+                counter.Text=editor.Count+(editor.Count==1?I18n.T(" image"):I18n.T(" images"));
                 status.Text=I18n.T("Tri terminé. Cliquez sur Ouvrir pour retrouver les captures renumérotées.");
             }
         }
@@ -346,7 +346,7 @@ partial class Dashboard : FluentForm {
                 }
                 if(g!=generation)return;
                 await Task.Run(()=>a.Save(shot,kind));
-                counter.Text=a.Count+" image"+(a.Count>1?"s":"");
+                counter.Text=a.Count+(a.Count==1?I18n.T(" image"):I18n.T(" images"));
                 if(g!=generation)return;
                 ShowImage(new Bitmap(shot.Image));
                 note.Text=I18n.T("Dernière image   •   ")+a.Count.ToString("D4")+"   •   "+shot.Image.Width+" × "+shot.Image.Height+" px";

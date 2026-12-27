@@ -232,13 +232,13 @@ sealed class MarkerExchangeWindow : FluentForm {
         grid.Columns.Add(new DataGridViewCheckBoxColumn{HeaderText=I18n.T("Choix"),FillWeight=12});
         grid.Columns.Add(new DataGridViewTextBoxColumn{HeaderText=import?I18n.T("Nom reçu"):I18n.T("Style enregistré"),ReadOnly=true,FillWeight=import?30:42});
         grid.Columns.Add(new DataGridViewTextBoxColumn{HeaderText=import?I18n.T("Nom local"):I18n.T("Cercle et badge"),ReadOnly=true,FillWeight=import?32:26});
-        grid.Columns.Add(new DataGridViewTextBoxColumn{HeaderText=import?"Action":I18n.T("Taille"),FillWeight=import?28:20});
+        grid.Columns.Add(new DataGridViewTextBoxColumn{HeaderText=import?I18n.T("Action"):I18n.T("Taille"),FillWeight=import?28:20});
         if(undo){
             grid.ReadOnly=true;
             grid.Columns[0].Visible=false;
             grid.Columns[1].HeaderText=I18n.T("Style concerné");
             grid.Columns[2].HeaderText=I18n.T("Taille");
-            grid.Columns[3].HeaderText="Action";
+            grid.Columns[3].HeaderText=I18n.T("Action");
         }
         foreach(DataGridViewColumn column in grid.Columns)column.SortMode=DataGridViewColumnSortMode.NotSortable;
         int first=-1;
@@ -357,7 +357,7 @@ sealed class MarkerExchangeWindow : FluentForm {
         summary.Text=rows.Length==0?I18n.T("Aucun changement de style. Seul l’historique sera modifié."):
             restore+(restore==1?I18n.T(" style à restaurer"):I18n.T(" styles à restaurer"))+"   •   "+
             remove+(remove==1?I18n.T(" style à supprimer"):I18n.T(" styles à supprimer"));
-        accept.Text=count==1?I18n.T("Annuler cet import"):I18n.T("Annuler ")+count+" imports";
+        accept.Text=count==1?I18n.T("Annuler cet import"):String.Format(I18n.T("Annuler {0} imports"),count);
         if(rows.Length==0){
             Render(preview,null);Render(localPreview,null);
             localLabel.Visible=incomingLabel.Visible=localPreview.Visible=false;

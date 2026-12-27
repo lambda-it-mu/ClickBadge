@@ -1,12 +1,12 @@
 # <img src="ClickBadge.svg" width="48" height="48" align="middle" alt=""> ClickBadge — Guide utilisateur
 
-WINDOWS 64 BITS / VERSION 1.41.0
+WINDOWS 64 BITS / VERSION 1.42.0
 
 Créez une série de captures pour illustrer une procédure. Chaque clic détecté donne une image originale et une copie avec un cercle numéroté.
 
 Pour utiliser la page d’exercice, décompressez l’archive et ouvrez Essai.html dans un navigateur. Le fichier [Guide.html](Guide.html) permet de consulter ce guide hors ligne avec ses illustrations.
 
-[English (US)](Guide-en-US.md) · [Langue](#langue) · [Premier essai](#debut) · [Ligne de commande](#commandes) · [Paramètres et affichage](#parametres) · [Fenêtres secondaires](#secondaires) · [Réinitialiser les fenêtres](#reinitialisation) · [Repères et couleurs](#annotations) · [Styles enregistrés](#styles) · [Partager des styles](#styles-partage) · [Repères par capture](#selection) · [Trier et renuméroter](#tri) · [Recadrer](#recadrer) · [Détection OCR](#ocr) · [Profils OCR](#profils) · [Sites et applications](#associations) · [Session multisite](#multisite) · [Choix par capture](#choix) · [Profil par défaut](#defaut) · [Gérer les profils](#gestion) · [Gérer les règles](#regles) · [Partager un profil](#partage) · [Fusionner](#fusion) · [Masquer](#masquer) · [Texte fictif](#remplacer) · [Choisir la source](#source) · [Zone de l’écran](#zone) · [Raccourcis](#touches) · [Fichiers](#sortie) · [Dépannage](#aide) · [Licence](#licence)
+[English (United States)](Guide-en-US.md) · [Español (España)](Guide-es-ES.md) · [Deutsch (Deutschland)](Guide-de-DE.md) · [Português (Portugal)](Guide-pt-PT.md) · [Langue](#langue) · [Premier essai](#debut) · [Ligne de commande](#commandes) · [Paramètres et affichage](#parametres) · [Fenêtres secondaires](#secondaires) · [Réinitialiser les fenêtres](#reinitialisation) · [Repères et couleurs](#annotations) · [Styles enregistrés](#styles) · [Partager des styles](#styles-partage) · [Repères par capture](#selection) · [Trier et renuméroter](#tri) · [Recadrer](#recadrer) · [Détection OCR](#ocr) · [Profils OCR](#profils) · [Sites et applications](#associations) · [Session multisite](#multisite) · [Choix par capture](#choix) · [Profil par défaut](#defaut) · [Gérer les profils](#gestion) · [Gérer les règles](#regles) · [Partager un profil](#partage) · [Fusionner](#fusion) · [Masquer](#masquer) · [Texte fictif](#remplacer) · [Choisir la source](#source) · [Zone de l’écran](#zone) · [Raccourcis](#touches) · [Fichiers](#sortie) · [Dépannage](#aide) · [Licence](#licence)
 
 > **Avant de commencer** Connectez-vous d’abord à l’application. Préférez un compte de démonstration. Les images conservent les informations affichées, y compris les identifiants visibles, les noms de machines et les notifications. La détection OCR se lance après l’arrêt de la session. Les captures initiales restent en clair.
 
@@ -54,7 +54,7 @@ Utilisez un seul commutateur à la fois. Sans argument, ClickBadge ouvre sa fen�
 
 En cas de plusieurs anomalies, le code le plus élevé prévaut. ClickBadge vérifie Windows 11 x64, l’architecture 64 bits, .NET Framework 4.8 ou supérieur et la capture de fenêtres avec Direct3D 11. Si le système empêche le démarrage de ClickBadge, le diagnostic ne peut pas s’exécuter.
 
-Les autres contrôles portent sur le moteur OCR et le français, la protection des données du compte Windows, les droits sur les dossiers de préférences et de captures par défaut, le fichier `Guide.html` ou `Guide-en-US.html` selon la langue affichée et les raccourcis. Les raccourcis sont brièvement réservés puis libérés. En cas de conflit, terminez toute session en cours avant de réessayer.
+Les autres contrôles portent sur le moteur OCR et le français, la protection des données du compte Windows, les droits sur les dossiers de préférences et de captures par défaut, le guide HTML correspondant à la langue affichée et les raccourcis. Les raccourcis sont brièvement réservés puis libérés. En cas de conflit, terminez toute session en cours avant de réessayer.
 
 Les droits sur les dossiers sont vérifiés sans créer de fichier. Utilisez ensuite l’aperçu pour vérifier que la fenêtre choisie autorise la capture.
 
@@ -66,13 +66,13 @@ Les droits sur les dossiers sont vérifiés sans créer de fichier. Utilisez ens
 
 ### Choisir la langue de l’application
 
-Avant la capture ou après son arrêt, ouvrez **Paramètres → Langue de l’application**. Choisissez **Utiliser la langue de Windows**, **Français** ou **English (United States)**. En anglais, le sélecteur se trouve dans **Settings → App language**.
+Avant la capture ou après son arrêt, ouvrez **Paramètres → Langue de l’application**. Choisissez **Utiliser la langue de Windows**, **Français**, **English (United States)**, **Español (España)**, **Deutsch (Deutschland)** ou **Português (Portugal)**. En anglais, le sélecteur se trouve dans **Settings → App language**.
 
 La fenêtre principale se rouvre sur les paramètres dans la langue choisie. Le mode, la cible disponible, le dossier et les options sont conservés. Refaites l’aperçu avant de démarrer. Le choix reste enregistré pour votre compte Windows et s’applique aux prochains appels de la ligne de commande.
 
-Sur un compte sans préférences, ClickBadge suit la langue d’affichage de Windows. Toutes les variantes du français utilisent le français. Les autres langues utilisent l’anglais américain. Les comptes disposant déjà de réglages sans préférence linguistique conservent le français. Le mode Windows réévalue la langue au démarrage.
+Sur un compte sans préférences, ClickBadge suit la langue d’affichage de Windows. Les variantes régionales du français, de l’anglais, de l’espagnol, de l’allemand et du portugais utilisent respectivement les éditions fr-FR, en-US, es-ES, de-DE et pt-PT. Pour les autres langues, ClickBadge utilise l’anglais américain. Les comptes disposant déjà de réglages sans préférence linguistique conservent le français. Le mode Windows réévalue la langue au démarrage.
 
-> La langue de l’interface ne change ni le moteur OCR ni les données enregistrées. Les noms des profils, des règles, des dossiers et des fichiers de session restent identiques. Les boîtes de dialogue système peuvent suivre la langue de Windows. Pour ouvrir l’autre guide, choisissez la langue en haut de cette page.
+> La langue de l’interface ne change ni le moteur OCR ni les données enregistrées. Les noms des profils, des règles, des dossiers et des fichiers de session restent identiques. Les boîtes de dialogue système peuvent suivre la langue de Windows. Pour changer la langue du guide, utilisez les liens en haut de cette page.
 
 ### Choisir le thème
 
@@ -373,7 +373,7 @@ Pour enregistrer, choisissez **Créer une copie triée** ou **Appliquer le tri**
 
 > **Avant diffusion** Une lecture incomplète peut laisser des caractères visibles ou regrouper des valeurs différentes. Vérifiez chaque PNG, notamment les petits caractères, les codes, les champs en plusieurs lignes et les images sans résultat. Les noms et les références libres nécessitent une recherche complémentaire ou une sélection manuelle. Protégez la session initiale ou sa sauvegarde, qui conserve les données avant traitement.
 
-**Si l’OCR est indisponible** Vérifiez que la reconnaissance optique de caractères est installée dans les options linguistiques Windows. ClickBadge privilégie le français, puis l’anglais, puis la première langue OCR disponible. Vous pouvez toujours utiliser les zones manuelles.
+**Si l’OCR est indisponible** Vérifiez que la reconnaissance optique de caractères est installée dans les options linguistiques Windows. ClickBadge privilégie le français, puis l’anglais, puis la première langue OCR disponible. Le détecteur automatique de numéros de téléphone cible les formats français, quelle que soit la langue de l’interface. Vous pouvez toujours utiliser les zones manuelles.
 
 <a name="profils"></a>
 
@@ -899,4 +899,4 @@ _Le texte de la licence est intégré à ClickBadge._
 
 ---
 
-ClickBadge 1.41.0 · © 2026 lambda-it-mu · Windows 11 x64 avec .NET Framework 4.8 · Aucune installation ni extension requise. L’outil ne transmet pas les fichiers, n’enregistre pas les touches saisies et ne produit pas de vidéo. Le mode fenêtre utilise Windows Graphics Capture. Les captures sont enregistrées en clair.
+ClickBadge 1.42.0 · © 2026 lambda-it-mu · Windows 11 x64 avec .NET Framework 4.8 · Aucune installation ni extension requise. L’outil ne transmet pas les fichiers, n’enregistre pas les touches saisies et ne produit pas de vidéo. Le mode fenêtre utilise Windows Graphics Capture. Les captures sont enregistrées en clair.

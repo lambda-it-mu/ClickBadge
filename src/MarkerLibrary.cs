@@ -96,7 +96,7 @@ sealed partial class MarkerWindow {
         Anchor=AnchorStyles.Left|AnchorStyles.Right};
     readonly TextBox styleName=new TextBox{AccessibleName=I18n.T("Nom du style"),MaxLength=MarkerLibrary.NameLength,
         Anchor=AnchorStyles.Left|AnchorStyles.Right,Visible=false};
-    readonly Label libraryLabel=LabelFor("Style");
+    readonly Label libraryLabel=LabelFor(I18n.T("Style"));
     readonly ContextMenuStrip styleMenu=new ContextMenuStrip();
     readonly ToolStripMenuItem updateStyle=new ToolStripMenuItem(I18n.T("Mettre à jour…"));
     readonly ToolStripMenuItem undoImport=new ToolStripMenuItem(I18n.T("Historique des imports…"));
@@ -174,7 +174,7 @@ sealed partial class MarkerWindow {
         if(library==null||Result==null)return;
         string name=SelectedName;
         bool changed=Result.Encode()!=(name==null?opening:library.Get(name)).Encode();
-        libraryLabel.Text=naming?I18n.T("Nom du style"):changed?I18n.T("Style modifié"):"Style";
+        libraryLabel.Text=naming?I18n.T("Nom du style"):changed?I18n.T("Style modifié"):I18n.T("Style");
         renameStyle.Enabled=removeStyle.Enabled=name!=null;
         exportStyles.Enabled=library.Names.Any();
         undoImport.Enabled=library.CanUndo;

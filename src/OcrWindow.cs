@@ -80,7 +80,7 @@ sealed partial class OcrWindow : FluentForm {
         grid.GridColor=Fluent.Border;grid.AutoSizeColumnsMode=DataGridViewAutoSizeColumnsMode.Fill;
         grid.EditMode=DataGridViewEditMode.EditOnEnter;
         grid.Columns.Add(new DataGridViewCheckBoxColumn{HeaderText=I18n.T("Traiter"),FillWeight=9});
-        string[] labels={"Type",I18n.T("Valeur lue"),I18n.T("Texte fictif"),I18n.T("Nombre"),I18n.T("Captures"),I18n.T("Profil")};
+        string[] labels={I18n.T("Type"),I18n.T("Valeur lue"),I18n.T("Texte fictif"),I18n.T("Nombre"),I18n.T("Captures"),I18n.T("Profil")};
         float[] sizes={17,25,30,10,12,12};
         for(int i=0;i<labels.Length;i++)grid.Columns.Add(new DataGridViewTextBoxColumn{
             HeaderText=labels[i],FillWeight=sizes[i],ReadOnly=i!=2,MaxInputLength=512,SortMode=DataGridViewColumnSortMode.NotSortable});

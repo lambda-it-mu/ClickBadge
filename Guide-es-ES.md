@@ -1,0 +1,487 @@
+# <img src="ClickBadge.svg" width="48" height="48" align="middle" alt=""> ClickBadge — Guía de usuario
+
+WINDOWS 64-BIT / VERSIÓN 1.42.0
+
+Documente un procedimiento, marque los clics y oculte los datos sensibles antes de compartir las capturas.
+
+Extraiga el ZIP y abra [Guide-es-ES.html](Guide-es-ES.html) para consultar la guía sin conexión o [Essai-es-ES.html](Essai-es-ES.html) para practicar.
+
+[Français](Guide.md) · [English (United States)](Guide-en-US.md) · [Deutsch (Deutschland)](Guide-de-DE.md) · [Português (Portugal)](Guide-pt-PT.md) · [Primera captura](#first) · [Modos de captura](#sources) · [Idioma y configuración](#settings) · [Atajos de teclado](#keys) · [Ordenar y recortar](#edit) · [Marcas y colores](#markers) · [Compartir estilos y deshacer importaciones](#styles) · [Ocultar o reemplazar datos](#mask) · [Reconocimiento local de texto](#ocr) · [Perfiles y reglas OCR](#profiles) · [Sitios, aplicaciones y capturas](#links) · [Compartir perfiles protegidos](#share) · [Guardar y verificar](#files) · [Línea de comandos y ayuda](#cli)
+
+<a name="first"></a>
+
+## Primera captura
+
+En Windows 11 x64 con .NET Framework 4.8 o posterior, extraiga el ZIP completo en una carpeta local con permiso de escritura. Mantenga juntos el ejecutable, las páginas HTML y las imágenes.
+
+Abra [la página de práctica](Essai-es-ES.html) en el navegador y ejecute ClickBadge.exe. Elija la ventana del navegador y **Ventana completa**. Para cambiar el idioma desde el francés, abra Paramètres → Langue de l’application → Español (España).
+
+### Vista previa
+
+Elija un destino con **Carpeta** y pulse **Vista previa**. Compruebe los bordes de la imagen. Si está negra o no corresponde a la ventana, no empiece. Active **Capturar clics izquierdo y derecho** y **Añadir el resultado tras 1 segundo**. Pulse **Iniciar**, vuelva al navegador y pulse el botón de la página dos veces con dos segundos de intervalo. Finalice con Alt + F y abra la carpeta con **Abrir**.
+
+[![Vista previa](es-ES-Interface.png)](es-ES-Interface.png)
+
+_Vista previa · Abrir la imagen ampliada_
+
+> Practique con datos ficticios. Pause antes de introducir información confidencial y reanude solo cuando ya no esté visible. Proteja originales, copias de seguridad y perfiles.
+
+<a name="sources"></a>
+
+## Modos de captura
+
+### Ventana completa
+
+Incluye las barras de la ventana elegida. Para Citrix o RDP elija la ventana restaurada del cliente local. Algunas sesiones impiden la captura.
+
+### Solo pestaña activa
+
+Mantenga activa la pestaña en el navegador, Notepad++, Windows Terminal o el Explorador de archivos de Windows 11. Este último muestra solo la lista de archivos. Si cambia de pestaña, vuelva a la original y reanude. Tras cambiar el tamaño de la ventana, espere a que se ajuste el encuadre y repita la última acción si hace falta.
+
+### Zona de pantalla
+
+Pulse **Delimitar** y arrastre el ratón. Esc cancela la selección. Revise la vista previa. Se graba todo lo visible dentro del rectángulo fijo, incluidas notificaciones y ventanas parciales. Si cambia la disposición de los monitores, detenga la sesión y seleccione la zona de nuevo.
+
+[![Zona de pantalla](es-ES-Zone-ecran.png)](es-ES-Zone-ecran.png)
+
+_Zona de pantalla · Abrir la imagen ampliada_
+
+### Clic derecho
+
+Abra el menú contextual con el botón derecho, déjelo visible un momento y elija una opción con el izquierdo. Si falta el menú, use **Zona de pantalla**.
+
+<a name="settings"></a>
+
+## Idioma y configuración
+
+### Idioma de la aplicación
+
+Antes o después de grabar, abra **Configuración** → **Idioma de la aplicación**. Elija un idioma o **Usar el idioma de Windows**. La ventana se vuelve a abrir y guarda la elección para su cuenta. Compruebe de nuevo la vista previa.
+
+[![Idioma de la aplicación](es-ES-Parametres.png)](es-ES-Parametres.png)
+
+_Idioma de la aplicación · Abrir la imagen ampliada_
+
+En la primera ejecución se usa el idioma de Windows. Las variantes regionales de francés, inglés, español, alemán y portugués usan fr-FR, en-US, es-ES, de-DE y pt-PT. Los demás idiomas usan en-US. Si ya hay ajustes sin idioma elegido, se conserva el francés. El OCR, los datos y los nombres de archivos no cambian. Los diálogos de Windows pueden mantener el idioma del sistema.
+
+### Apariencia
+
+Elija Windows, **Claro** o **Oscuro**. El borde azul identifica el tema seleccionado. No se modifica el tema de Windows.
+
+[![Apariencia](es-ES-Parametres-clairs.png)](es-ES-Parametres-clairs.png)
+
+_Apariencia · Abrir la imagen ampliada_
+
+### Nueva captura
+
+Vuelva a **Nueva captura**. Use **Actualizar** si la ventana que acaba de abrir no aparece en la lista.
+
+[![Nueva captura](es-ES-Interface-claire.png)](es-ES-Interface-claire.png)
+
+_Nueva captura · Abrir la imagen ampliada_
+
+### Ventana compacta
+
+[![Ventana compacta](es-ES-Interface-compacte.png)](es-ES-Interface-compacte.png)
+
+_Ventana compacta · Abrir la imagen ampliada_
+
+Reduzca el ancho para mostrar solo los iconos laterales. Pase el puntero sobre ellos para identificar las acciones.
+
+### Ventana ampliada
+
+[![Ventana ampliada](es-ES-Interface-agrandie.png)](es-ES-Interface-agrandie.png)
+
+_Ventana ampliada · Abrir la imagen ampliada_
+
+Amplíe la ventana para ver más detalles. La aplicación recuerda el tamaño y la posición de cada ventana, incluso con varios monitores.
+
+### Tamaño y posición
+
+En **Configuración** pulse **Restablecer** y confirme. Se centra la ventana principal y las 18 secundarias recuperan sus valores iniciales al abrirlas. Se conservan el tema, las capturas y los perfiles.
+
+[![Tamaño y posición](es-ES-Reinitialisation.png)](es-ES-Reinitialisation.png)
+
+_Tamaño y posición · Abrir la imagen ampliada_
+
+<a name="keys"></a>
+
+## Atajos de teclado
+
+| Teclas | Acción | Uso |
+| --- | --- | --- |
+| <kbd>Alt + Q</kbd> | Captura manual | para capturar la zona (ventana o pestaña). |
+| <kbd>Alt + Z</kbd> | Captura con marca | para capturar la zona (ventana o pestaña) y marcar la posición del puntero. |
+| <kbd>Alt + D</kbd> | Pausa / seguir | para pausar la captura al introducir datos sensibles. Pulse de nuevo para reanudar la captura. |
+| <kbd>Alt + F</kbd> | Detener | para finalizar la sesión. |
+
+Los atajos de ventana y pestaña también funcionan en la zona fija de pantalla. Pase el puntero sobre ellos para ver la ayuda.
+
+### Atajos de teclado
+
+Los atajos funcionan con o sin captura automática. Mantenga la ventana de destino en primer plano. En una zona fija, los atajos se aplican a todas las aplicaciones. En **Configuración** → **Atajos**, elija una acción y pulse Ctrl, Alt o Alt Gr con una letra de A a Z. Pulse **Guardar**. Si hay un conflicto, cambie la combinación.
+
+[![Atajos de teclado](es-ES-Raccourcis.png)](es-ES-Raccourcis.png)
+
+_Atajos de teclado · Abrir la imagen ampliada_
+
+<a name="edit"></a>
+
+## Ordenar y recortar
+
+### Editar capturas
+
+Abra la carpeta que contiene Etapes.csv. Desmarque **Conservar** o pulse Supr para excluir una fila. **Quitar resultados** quita las imágenes de resultado. Compare **Antes** y **Después** antes de guardar.
+
+[![Editar capturas](es-ES-Tri.png)](es-ES-Tri.png)
+
+_Editar capturas · Abrir la imagen ampliada_
+
+### Recortar
+
+Dibuje la zona que desea conservar o ajuste los márgenes en píxeles. Elija **Esta captura** o **Toda la sesión**. Use márgenes proporcionales para imágenes de tamaños distintos.
+
+[![Recortar](es-ES-Recadrage.png)](es-ES-Recadrage.png)
+
+_Recortar · Abrir la imagen ampliada_
+
+### Vista previa
+
+Compruebe que el centro del clic sigue visible. Corrija individualmente las filas con «!» o pulse **Deshacer recortes**. Al guardar se reajustan las coordenadas.
+
+[![Vista previa](es-ES-Apercu-recadrage.png)](es-ES-Apercu-recadrage.png)
+
+_Vista previa · Abrir la imagen ampliada_
+
+<a name="markers"></a>
+
+## Marcas y colores
+
+### Anotaciones y máscaras
+
+Abra **Configuración** → **Anotaciones y máscaras**. Elija los colores del círculo, el fondo, el número y la máscara. **Contraste automático** selecciona blanco o negro para el número. Guarde los valores para las próximas capturas.
+
+[![Anotaciones y máscaras](es-ES-Annotations.png)](es-ES-Annotations.png)
+
+_Anotaciones y máscaras · Abrir la imagen ampliada_
+
+### Marcas
+
+En el editor seleccione los números con Ctrl o Mayús y pulse **Marcas**. Las filas seleccionadas y las casillas **Conservar** tienen funciones distintas.
+
+[![Marcas](es-ES-Reperes-selection.png)](es-ES-Reperes-selection.png)
+
+_Marcas · Abrir la imagen ampliada_
+
+### Personalizar marcas
+
+Aplique el estilo a la selección o a toda la sesión. El símbolo ◆ identifica un estilo individual. Pulse **Usar estilo de la sesión** para volver al estilo común.
+
+[![Personalizar marcas](es-ES-Reperes.png)](es-ES-Reperes.png)
+
+_Personalizar marcas · Abrir la imagen ampliada_
+
+### Guardar como
+
+Dé un nombre al estilo y pulse **Crear**. Se guardan los colores, el contraste, el grosor y el tamaño de la insignia. La máscara es independiente.
+
+[![Guardar como](es-ES-Style-repere.png)](es-ES-Style-repere.png)
+
+_Guardar como · Abrir la imagen ampliada_
+
+<a name="styles"></a>
+
+## Compartir estilos y deshacer importaciones
+
+### Exportar estilos
+
+En **Gestionar ▾** elija **Exportar estilos**. Marque los estilos y pulse **Exportar**. El archivo .cbstyles contiene nombres y ajustes sin cifrar. Revise los nombres antes de compartir.
+
+[![Exportar estilos](es-ES-Styles-export.png)](es-ES-Styles-export.png)
+
+_Exportar estilos · Abrir la imagen ampliada_
+
+### Importar estilos
+
+Abra el archivo recibido y compare los estilos. Se omiten los duplicados idénticos.
+
+[![Importar estilos](es-ES-Styles-import.png)](es-ES-Styles-import.png)
+
+_Importar estilos · Abrir la imagen ampliada_
+
+### Acción en caso de conflicto
+
+Para cada nombre en conflicto elija **Conservar**, **Reemplazar** o **Crear copia**. Puede aplicar una opción a todos y luego cambiar filas individuales. En **Configuración** → **Importar estilos de marcas** se define la opción inicial. Compruebe el número de reemplazos antes de confirmar.
+
+[![Acción en caso de conflicto](es-ES-Styles-conflits.png)](es-ES-Styles-conflits.png)
+
+_Acción en caso de conflicto · Abrir la imagen ampliada_
+
+### Historial
+
+Abra el historial y seleccione cuántas importaciones recientes desea deshacer, hasta 20. Revise los estilos que se restaurarán o eliminarán. Las sesiones no cambian. Modificar un estilo puede impedir la anulación.
+
+[![Historial](es-ES-Styles-annulation.png)](es-ES-Styles-annulation.png)
+
+_Historial · Abrir la imagen ampliada_
+
+<a name="mask"></a>
+
+## Ocultar o reemplazar datos
+
+### Ocultar o reemplazar
+
+Seleccione una captura, pulse **Ocultar o reemplazar** y dibuje un rectángulo con margen. Deje vacío el texto para crear una máscara opaca. Elija un color o use **Cuentagotas**. Quite una zona con clic derecho o deshaga el último gesto con Ctrl+Z.
+
+[![Ocultar o reemplazar](es-ES-Masquage.png)](es-ES-Masquage.png)
+
+_Ocultar o reemplazar · Abrir la imagen ampliada_
+
+### Todas las máscaras
+
+Use **Toda la sesión** solo si los datos mantienen su posición. Revise cada imagen después de desplazarse por una página. Corrija las zonas que no coincidan.
+
+[![Todas las máscaras](es-ES-Apercu-masquage.png)](es-ES-Apercu-masquage.png)
+
+_Todas las máscaras · Abrir la imagen ampliada_
+
+### Texto de reemplazo
+
+Para sustituir información, escriba un valor ficticio como 12345-jdoe y elija un fondo. Cada rectángulo puede contener un texto distinto.
+
+[![Texto de reemplazo](es-ES-Remplacement.png)](es-ES-Remplacement.png)
+
+_Texto de reemplazo · Abrir la imagen ampliada_
+
+### Vista previa
+
+Compruebe que el nuevo texto se lee y que los bordes no revelan caracteres originales. Ajuste cada imagen antes de guardar.
+
+[![Vista previa](es-ES-Apercu-remplacement.png)](es-ES-Apercu-remplacement.png)
+
+_Vista previa · Abrir la imagen ampliada_
+
+<a name="ocr"></a>
+
+## Reconocimiento local de texto
+
+> El detector automático de teléfonos reconoce formatos franceses. Cambiar el idioma de la interfaz no cambia este detector. El OCR de Windows da prioridad al francés, después al inglés y luego a otro idioma instalado. Compruebe los demás formatos con búsquedas adicionales o máscaras manuales.
+
+### Detección OCR
+
+En el editor pulse **Detección OCR**. El OCR de Windows busca correos, direcciones IPv4, identificadores, posibles códigos y teléfonos aunque cambien de posición. Añada nombres o referencias separados por punto y coma y pulse **Buscar**.
+
+[![Detección OCR](es-ES-OCR.png)](es-ES-OCR.png)
+
+_Detección OCR · Abrir la imagen ampliada_
+
+**Distinguir mayúsculas** distingue mayúsculas y minúsculas. **Solo palabras completas** evita coincidencias dentro de palabras más largas. Ambas opciones están desactivadas inicialmente para búsquedas adicionales. Repita la búsqueda tras cambiarlas. No modifican los detectores automáticos.
+
+### Preparar reemplazos
+
+Revise las propuestas. Edite el texto, vacíe la celda para ocultar o desmarque la fila para omitirla. Pulse **Preparar reemplazos** y compruebe todas las vistas previas. Si falta un dato, dibuje una zona manual.
+
+[![Preparar reemplazos](es-ES-Apercu-OCR.png)](es-ES-Apercu-OCR.png)
+
+_Preparar reemplazos · Abrir la imagen ampliada_
+
+<a name="profiles"></a>
+
+## Perfiles y reglas OCR
+
+### Nuevo perfil
+
+Tras el análisis, marque las filas que desea conservar y elija **Nuevo perfil**. Use un nombre sin información sensible. El nombre es visible aunque las reglas estén protegidas por su cuenta de Windows.
+
+[![Nuevo perfil](es-ES-Profil-creation.png)](es-ES-Profil-creation.png)
+
+_Nuevo perfil · Abrir la imagen ampliada_
+
+### Perfil OCR
+
+Elija un perfil tras el análisis para recuperar los reemplazos. **Actualizar** guarda las reglas marcadas, retira las desmarcadas y conserva las ausentes de la sesión.
+
+[![Perfil OCR](es-ES-Profil-OCR.png)](es-ES-Profil-OCR.png)
+
+_Perfil OCR · Abrir la imagen ampliada_
+
+### Predeterminar
+
+En **Perfiles y reglas OCR** seleccione el perfil y pulse **Predeterminar**. Para dejar de usarlo automáticamente sin borrarlo, pulse **Quitar predeterminado**.
+
+[![Predeterminar](es-ES-Profil-defaut.png)](es-ES-Profil-defaut.png)
+
+_Predeterminar · Abrir la imagen ampliada_
+
+### Perfil predeterminado
+
+El perfil predeterminado se usa si no hay una asociación más precisa. Revise el perfil antes de confirmar. Si no está disponible, elija otro o continúe sin perfil.
+
+[![Perfil predeterminado](es-ES-OCR-defaut.png)](es-ES-OCR-defaut.png)
+
+_Perfil predeterminado · Abrir la imagen ampliada_
+
+### Perfiles y reglas OCR
+
+También puede gestionar perfiles desde la ventana principal sin grabar. Guarde o deshaga las reglas pendientes antes de cambiar de perfil. **Eliminar perfil** elimina el perfil local tras la confirmación.
+
+[![Perfiles y reglas OCR](es-ES-Gestion-profils.png)](es-ES-Gestion-profils.png)
+
+_Perfiles y reglas OCR · Abrir la imagen ampliada_
+
+### Cambiar nombre
+
+Asigne un nombre libre. Se conservan las reglas, el estado predeterminado y las selecciones manuales de las capturas.
+
+[![Cambiar nombre](es-ES-Renommage-profil.png)](es-ES-Renommage-profil.png)
+
+_Cambiar nombre · Abrir la imagen ampliada_
+
+### Duplicar
+
+La copia es independiente y conserva las reglas. Duplicar el perfil predeterminado no cambia la selección automática.
+
+[![Duplicar](es-ES-Duplication-profil.png)](es-ES-Duplication-profil.png)
+
+_Duplicar · Abrir la imagen ampliada_
+
+### Filtrar reglas
+
+Filtre por tipo o reemplazo. **Origen exacto** permite buscar el valor completo aunque solo quede su huella. Muestre las búsquedas personalizadas únicamente si puede hacerlo sin revelar datos.
+
+[![Filtrar reglas](es-ES-Regles-OCR.png)](es-ES-Regles-OCR.png)
+
+_Filtrar reglas · Abrir la imagen ampliada_
+
+### Añadir
+
+Indique el origen y el texto ficticio o marque **Máscara opaca**. Para texto libre use **Forzar búsqueda literal**. Confirme y pulse **Guardar perfil**. Quien reciba el perfil podrá leer los términos literales.
+
+[![Añadir](es-ES-Regle-ajout.png)](es-ES-Regle-ajout.png)
+
+_Añadir · Abrir la imagen ampliada_
+
+<a name="links"></a>
+
+## Sitios, aplicaciones y capturas
+
+### Asociaciones
+
+Elija **Sitio web** o **Aplicación**. Introduzca el host exacto, por ejemplo portal.example.org, o el ejecutable, por ejemplo mstsc.exe. Elija un perfil y pulse **Asociar**.
+
+[![Asociaciones](es-ES-Associations-OCR.png)](es-ES-Associations-OCR.png)
+
+_Asociaciones · Abrir la imagen ampliada_
+
+### Perfil automático
+
+El sitio exacto tiene prioridad sobre la aplicación y luego se usa el perfil predeterminado. Sin coincidencia se trabaja sin perfil. En áreas fijas no se identifica sitio ni aplicación.
+
+[![Perfil automático](es-ES-OCR-associe.png)](es-ES-OCR-associe.png)
+
+_Perfil automático · Abrir la imagen ampliada_
+
+### Automático • por captura
+
+En sesiones con varios sitios, compare el perfil y los números de captura de cada fila. Un mismo dato puede tener reemplazos distintos según el perfil.
+
+[![Automático • por captura](es-ES-OCR-multisite.png)](es-ES-OCR-multisite.png)
+
+_Automático • por captura · Abrir la imagen ampliada_
+
+### Perfiles por captura
+
+Seleccione una o varias filas. Aplique otro perfil, seleccione **(Sin perfil)** o pulse **Restablecer modo automático**. Confirme, prepare los reemplazos y guarde la sesión ordenada. Las asociaciones generales no cambian.
+
+[![Perfiles por captura](es-ES-OCR-choix.png)](es-ES-OCR-choix.png)
+
+_Perfiles por captura · Abrir la imagen ampliada_
+
+<a name="share"></a>
+
+## Compartir perfiles protegidos
+
+### Exportar perfil
+
+Abra **Compartir perfil OCR**, elija el perfil y una ruta .cgocrx. Confirme una contraseña única de al menos 15 caracteres. Pulse **Exportar**. Envíe el archivo y la contraseña por canales distintos. No se incluyen capturas.
+
+[![Exportar perfil](es-ES-Partage-export.png)](es-ES-Partage-export.png)
+
+_Exportar perfil · Abrir la imagen ampliada_
+
+### Importar perfil
+
+Abra solo archivos de confianza. Elija otro nombre local e introduzca la contraseña recibida. Los perfiles existentes no se sobrescriben.
+
+[![Importar perfil](es-ES-Partage-import.png)](es-ES-Partage-import.png)
+
+_Importar perfil · Abrir la imagen ampliada_
+
+### Combinar
+
+Seleccione el perfil base y un segundo perfil local o un archivo protegido. Pulse **Comparar**. Se conservarán ambos originales.
+
+[![Combinar](es-ES-Fusion-source.png)](es-ES-Fusion-source.png)
+
+_Combinar · Abrir la imagen ampliada_
+
+### Solo conflictos
+
+Revise las diferencias. Elija el valor local, el importado, otro texto o una máscara. Compruebe las repeticiones en naranja, resuelva los conflictos y pulse **Crear perfil combinado**.
+
+[![Solo conflictos](es-ES-Fusion-OCR.png)](es-ES-Fusion-OCR.png)
+
+_Solo conflictos · Abrir la imagen ampliada_
+
+<a name="files"></a>
+
+## Guardar y verificar
+
+### Crear copia ordenada
+
+Elija esta opción para conservar la sesión original. Es obligatoria si hay archivos adicionales. Se renumeran las imágenes, las marcas y las filas de Etapes.csv.
+
+### Aplicar orden
+
+Esta opción reemplaza la sesión tras crear una copia de seguridad completa en una carpeta contigua. Revise las cantidades antes de confirmar.
+
+> Las zonas ocultas o reemplazadas modifican de forma permanente los píxeles de los PNG de salida en Originaux y Annotes. El original y la copia de seguridad pueden conservar los datos sensibles. Revise imagen por imagen y comparta solo los archivos necesarios.
+
+<a name="cli"></a>
+
+## Línea de comandos y ayuda
+
+Desde la carpeta extraída, abra cmd.exe y ejecute estas órdenes en líneas separadas. Use una sola opción por ejecución. Sin opciones se abre la ventana principal.
+
+`start "" /b /wait ".\ClickBadge.exe" -check`
+
+`echo %ERRORLEVEL%`
+
+| Opción | Acción |
+| --- | --- |
+| -check | Comprobar los requisitos locales sin hacer capturas. |
+| -version | Mostrar la versión. |
+| -help | Mostrar esta ayuda. |
+
+| Código de salida | Resultado |
+| --- | --- |
+| 0 | Correcto |
+| 1 | Aviso |
+| 2 | Falta un requisito obligatorio |
+| 3 | Comando incorrecto o error de diagnóstico |
+
+El diagnóstico comprueba los 11 requisitos locales, incluido el OCR en francés, independientemente del idioma de la interfaz. Si una combinación está ocupada, detenga la sesión o cambie el atajo. Si faltan imágenes del manual, vuelva a extraer el ZIP completo.
+
+Si la vista previa está negra, restaure la ventana y compruebe el controlador gráfico y los permisos. Respete las restricciones de captura. Si falta el OCR, instale el reconocimiento óptico en las opciones de idioma de Windows o use zonas manuales.
+
+### Licencia GPL v3
+
+En **Configuración** → **Acerca de** abra **Licencia GPL v3** para leer la licencia sin conexión. Use datos ficticios al informar de errores y el canal privado de GitHub para vulnerabilidades.
+
+[![Licencia GPL v3](es-ES-Licence.png)](es-ES-Licence.png)
+
+_Licencia GPL v3 · Abrir la imagen ampliada_
+
+---
+
+ClickBadge 1.42.0 · © 2026 lambda-it-mu · Windows 11 x64

@@ -1,6 +1,6 @@
 # <img src="ClickBadge.svg" width="48" height="48" align="middle" alt=""> ClickBadge
 
-[English (US)](README-en-US.md) · [English user guide](Guide-en-US.md)
+[English (United States)](README-en-US.md) · [Español (España)](README-es-ES.md) · [Deutsch (Deutschland)](README-de-DE.md) · [Português (Portugal)](README-pt-PT.md)
 
 ClickBadge est un outil Windows x64 de capture de zones d’écran, d’onglets et de fenêtres, y compris les fenêtres Citrix et RDP. Il enregistre les images originales, des copies avec les clics entourés et numérotés et un fichier CSV chronologique. Les captures peuvent être triées, recadrées et masquées avant diffusion.
 
@@ -10,13 +10,13 @@ ClickBadge est un outil Windows x64 de capture de zones d’écran, d’onglets 
 
 ## Langue de l’application
 
-Dans **Paramètres → Langue de l’application**, choisissez **Utiliser la langue de Windows**, **Français** ou **English (United States)**. La fenêtre principale se rouvre dans la langue choisie. Vérifiez à nouveau l’aperçu avant de démarrer. Pour changer de langue pendant une session, terminez d’abord la session.
+Dans **Paramètres → Langue de l’application**, choisissez **Utiliser la langue de Windows**, **Français**, **English (United States)**, **Español (España)**, **Deutsch (Deutschland)** ou **Português (Portugal)**. La fenêtre principale se rouvre dans la langue choisie. Vérifiez à nouveau l’aperçu avant de démarrer. Pour changer de langue pendant une session, terminez d’abord la session.
 
-Sans préférence enregistrée, un dossier de réglages déjà renseigné conserve le français. Une installation sans réglages suit Windows. Toutes les variantes du français donnent une interface française. Pour les autres langues, l’interface utilise l’anglais américain.
+Sans préférence enregistrée, un dossier de réglages déjà renseigné conserve le français. Une installation sans réglages suit Windows. Les variantes régionales du français, de l’anglais, de l’espagnol, de l’allemand et du portugais utilisent respectivement les éditions fr-FR, en-US, es-ES, de-DE et pt-PT. Pour les autres langues, l’interface utilise l’anglais américain.
 
-Le fichier local `language.txt` mémorise le choix du compte Windows avec la valeur `Windows`, `fr-FR` ou `en-US`. Ce réglage s’applique aussi à l’aide en ligne de commande et au choix du guide contrôlé par `-check`. La reconnaissance OCR utilise les langues disponibles dans Windows, indépendamment de ce choix. Les sessions, profils, règles et styles gardent leurs noms et leur format.
+Le fichier local `language.txt` mémorise le choix du compte Windows avec la valeur `Windows`, `fr-FR`, `en-US`, `es-ES`, `de-DE` ou `pt-PT`. Ce réglage s’applique aussi à l’aide en ligne de commande et au choix du guide contrôlé par `-check`. La reconnaissance OCR utilise les langues disponibles dans Windows, indépendamment de ce choix. Les sessions, profils, règles et styles gardent leurs noms et leur format.
 
-[Language.cs](src/Language.cs) résout la langue au démarrage. Les textes français passés à `I18n.T` servent de clés au dictionnaire anglais intégré [English.cs](src/English.cs). Conservez les espaces et les paramètres de format dans chaque traduction. Les valeurs enregistrées restent indépendantes des libellés affichés.
+[Language.cs](src/Language.cs) résout la langue au démarrage. Les textes français passés à `I18n.T` servent de clés aux dictionnaires intégrés [anglais](src/English.cs), [espagnol](src/Spanish.cs), [allemand](src/German.cs) et [portugais](src/Portuguese.cs). Conservez les espaces et les paramètres de format dans chaque traduction. Les valeurs enregistrées restent indépendantes des libellés affichés.
 
 ## Consulter le guide
 
@@ -81,7 +81,7 @@ exit /b %code%
 
 **Prérequis obligatoires** — Windows 11 x64, architecture 64 bits du système et du processus, .NET Framework 4.8 ou supérieur, Windows Graphics Capture avec Direct3D 11.
 
-**Fonctions complémentaires** — Moteur OCR Windows et langue française, protection des données du compte (DPAPI), droits sur les dossiers des préférences et des captures par défaut, lecture de `Guide.html` ou `Guide-en-US.html` et disponibilité des raccourcis configurés. Le contrôle des raccourcis les réserve brièvement puis les libère. Une session en cours peut les occuper.
+**Fonctions complémentaires** — Moteur OCR Windows et langue française, protection des données du compte (DPAPI), droits sur les dossiers des préférences et des captures par défaut, lecture du guide HTML de la langue choisie et disponibilité des raccourcis configurés. Le contrôle des raccourcis les réserve brièvement puis les libère. Une session en cours peut les occuper.
 
 Le diagnostic ne prend aucune capture et ne modifie aucun réglage. Il vérifie les droits sur les dossiers sans écrire de fichier. Si un dossier manque, il vérifie le droit de le créer dans le dossier parent. Le contrôle ne garantit ni l’espace disponible ni la capture d’une fenêtre protégée. Si Windows ou .NET empêche le démarrage du binaire, ClickBadge ne peut pas produire son diagnostic ni ses codes de retour.
 
@@ -269,7 +269,7 @@ Le fichier local `%LOCALAPPDATA%\ClickBadge\theme.txt` ne contient que le choix 
 
 ## Dépendances et fonctionnement hors ligne
 
-L’[inventaire des dépendances directes](lambda-it-mu_Dependances_ClickBadge_v1.41.0.json) est produit à partir des métadonnées de l’exécutable, des références du compilateur et des ressources HTML. Il ne recense pas les dépendances internes de Windows. Les numéros des références WinRT et .NET sont ceux des contrats du binaire. Les mises à jour des composants sont gérées sur le poste.
+L’[inventaire des dépendances directes](lambda-it-mu_Dependances_ClickBadge_v1.42.0.json) est produit à partir des métadonnées de l’exécutable, des références du compilateur et des ressources HTML. Il ne recense pas les dépendances internes de Windows. Les numéros des références WinRT et .NET sont ceux des contrats du binaire. Les mises à jour des composants sont gérées sur le poste.
 
 | Composant | Usage |
 | --- | --- |
@@ -319,7 +319,7 @@ try {
 }
 ```
 
-Dans des dossiers vierges distincts, `& $tests en-US` et `& $tests en-US ocr` exécutent les contrôles en anglais américain. `& $tests language` vérifie la sélection de langue, sa mémorisation et le changement de langue depuis les paramètres. `.\tests\Verifier-Langues.ps1` contrôle les traductions et les paramètres de format.
+Dans des dossiers vierges distincts, `& $tests en-US` et `& $tests en-US ocr` exécutent les contrôles en anglais américain. Remplacez `en-US` par `es-ES`, `de-DE` ou `pt-PT` pour les autres traductions. `& $tests language` vérifie la sélection de langue, sa mémorisation et le changement de langue depuis les paramètres. `.\tests\Verifier-Langues.ps1` contrôle les traductions et les paramètres de format.
 
 Les options `zoneui` et `triui` testent respectivement la capture de deux fenêtres de démonstration superposées et l’éditeur de tri. Utilisez un répertoire vierge pour chaque série.
 
@@ -339,7 +339,7 @@ Avec PowerShell 7.2 ou supérieur, compilez l’exécutable puis lancez ce contr
 .\tests\Verifier-Dependances.ps1
 ```
 
-Le contrôle lit les métadonnées PE sans charger le programme, compare les références et les imports, vérifie les liens et les ressources des quatre pages HTML et signale les usages réseau courants à examiner. Il ne trace pas les paquets réseau. Pour régénérer le JSON après examen des dépendances, utilisez `-Actualiser`, relisez les différences puis relancez le contrôle sans option.
+Le contrôle lit les métadonnées PE sans charger le programme, compare les références et les imports, vérifie les liens et les ressources des dix pages HTML et signale les usages réseau courants à examiner. Il ne trace pas les paquets réseau. Pour régénérer le JSON après examen des dépendances, utilisez `-Actualiser`, relisez les différences puis relancez le contrôle sans option.
 
 ### Logo et icône Windows
 
@@ -356,13 +356,15 @@ La commande `.\tools\Generer-Icone.ps1 -Verifier` compare le rendu local au fich
 
 ### Synchroniser les deux formats du guide
 
-Le [générateur du guide](tools/Generer-Guide.ps1) convertit `Guide.html` en `Guide.md` et, avec `-English`, `Guide-en-US.html` en `Guide-en-US.md` avec les mêmes illustrations. Avec PowerShell 7.2 ou supérieur, exécutez les commandes suivantes à la racine du projet après modification du fichier HTML.
+Le [générateur du guide](tools/Generer-Guide.ps1) convertit `Guide.html` en `Guide.md` et, avec `-English`, `Guide-en-US.html` en `Guide-en-US.md` avec les mêmes illustrations. L’option `-Langue` accepte les cinq codes de langue. Avec PowerShell 7.2 ou supérieur, exécutez les commandes suivantes à la racine du projet après modification du fichier HTML.
 
 ```powershell
 .\tools\Generer-Guide.ps1
 .\tools\Generer-Guide.ps1 -Verifier
 .\tools\Generer-Guide.ps1 -English
 .\tools\Generer-Guide.ps1 -English -Verifier
+foreach ($lang in "es-ES","de-DE","pt-PT") { .\tools\Generer-Guide.ps1 -Langue $lang }
+.\tests\Verifier-Langues.ps1
 ```
 
 L’option `-Verifier` compare le rendu attendu au fichier Markdown sans écrire de fichier.

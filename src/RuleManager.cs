@@ -95,7 +95,7 @@ sealed partial class RuleManager : FluentForm {
         grid.DefaultCellStyle.Padding=new Padding(4,0,4,0);
         grid.DefaultCellStyle.SelectionBackColor=Fluent.Selected;grid.DefaultCellStyle.SelectionForeColor=Ink;
         grid.GridColor=Fluent.Border;grid.AutoSizeColumnsMode=DataGridViewAutoSizeColumnsMode.Fill;
-        string[] labels={"Type","Source",I18n.T("Remplacement"),I18n.T("État"),I18n.T("Casse"),I18n.T("Mot entier")};
+        string[] labels={I18n.T("Type"),I18n.T("Source"),I18n.T("Remplacement"),I18n.T("État"),I18n.T("Casse"),I18n.T("Mot entier")};
         int[] widths={17,22,25,13,10,13};
         for(int i=0;i<labels.Length;i++)grid.Columns.Add(new DataGridViewTextBoxColumn{
             HeaderText=labels[i],FillWeight=widths[i],SortMode=DataGridViewColumnSortMode.NotSortable});
@@ -381,7 +381,7 @@ sealed partial class RuleManager : FluentForm {
                 string type=changing&&hasSource?OcrReport.Manual(source.Text,literal.Checked,matchCase.Checked,wholeWord.Checked).Kind:null;
                 kind.Text=!changing?I18n.T("Source conservée"):!hasSource?I18n.T("Saisissez la source."):
                     type==OcrReport.Exact?I18n.T("Type   •   Texte (Aa)"):
-                    type==OcrReport.Custom?I18n.T("Type   •   Recherche littérale"):"Type   •   "+I18n.T(type);
+                    type==OcrReport.Custom?I18n.T("Type   •   Recherche littérale"):I18n.T("Type")+"   •   "+I18n.T(type);
                 message.ForeColor=Gray;
                 message.Text=mask.Checked?I18n.T("La zone sera remplacée par un rectangle opaque."):
                     I18n.T("Saisissez la valeur de substitution ou cochez « Masque opaque ».");

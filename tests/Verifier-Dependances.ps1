@@ -47,19 +47,22 @@ $logo = Get-Content -Raw -LiteralPath $logoPath
 if ($logo -match '(?i)<!|<\?|<(?!/?(?:svg|title|path)\b)|\bon\w+\s*=|href|url\s*\(|style\s*=|@import') {
     throw 'Contenu actif ou externe à examiner dans le logo'
 }
-foreach ($document in 'README.md','Guide.md','Guide.html','README-en-US.md','Guide-en-US.md','Guide-en-US.html') {
+$suffixes = '','-en-US','-es-ES','-de-DE','-pt-PT'
+$pages = foreach ($suffix in $suffixes) { "Guide$suffix.html"; "Essai$suffix.html" }
+$documents = foreach ($suffix in $suffixes) { "README$suffix.md"; "Guide$suffix.md"; "Guide$suffix.html" }
+foreach ($document in $documents) {
     if ((Get-Content -Raw -LiteralPath (Join-Path $root $document)) -cnotmatch '<img src="ClickBadge\.svg"') {
         throw "Logo absent — $document"
     }
 }
-$assets = foreach ($page in 'Guide.html','Essai.html','Guide-en-US.html','Essai-en-US.html') {
+$assets = foreach ($page in $pages) {
     $html = Get-Content -Raw -Encoding utf8 -LiteralPath (Join-Path $root $page)
     if ($html -notmatch 'http-equiv="Content-Security-Policy"' -or $html -notmatch "default-src 'none'" -or
         $html -notmatch "connect-src 'none'" -or $html -match 'https?:|@import|url\s*\(|<base\b|<iframe\b|<object\b|\bsrcset\s*=|\bon\w+\s*=|\bfetch\s*\(|XMLHttpRequest|WebSocket|EventSource|navigator\.sendBeacon') {
         throw "Ressource ou politique de connexion à examiner — $page"
     }
     $scripts = [regex]::Matches($html,'(?is)<script\b[^>]*>(.*?)</script>')
-    if ($scripts.Count -ne [int]($page -in @('Essai.html','Essai-en-US.html'))) { throw "Scripts à examiner — $page" }
+    if ($scripts.Count -ne [int]($page -like 'Essai*.html')) { throw "Scripts à examiner — $page" }
     foreach ($script in $scripts) {
         $bytes = [Text.Encoding]::UTF8.GetBytes($script.Groups[1].Value)
         $digest = [Convert]::ToBase64String([Security.Cryptography.SHA256]::HashData($bytes))
@@ -83,7 +86,7 @@ $inventory = [ordered]@{
     ImportsNatifs = @($imports | Sort-Object -Unique)
     IconeWindows = 'src/ClickBadge.ico'
     ReferencesCompilation = @($refs | Sort-Object -Unique)
-    PagesEtRessourcesLocales = @(('Guide.html','Essai.html','Guide-en-US.html','Essai-en-US.html') + @($assets) | Sort-Object -Unique)
+    PagesEtRessourcesLocales = @(($pages) + @($assets) | Sort-Object -Unique)
     PolicesInterface = @('Segoe UI','Segoe UI Semibold','Segoe Fluent Icons')
     PrerequisOCR = 'Au moins une langue Windows OCR installée pour la détection'
     Portee = 'Dépendances directes. Voir README.md pour les prérequis, les vérifications et leurs limites.'

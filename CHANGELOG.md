@@ -1,5 +1,11 @@
 # ClickBadge — Historique des versions
 
+## 1.42.0
+
+- L’interface, l’aide et le diagnostic sont disponibles en espagnol d’Espagne, en allemand d’Allemagne et en portugais du Portugal.
+- Le mode Windows reconnaît les variantes régionales des cinq langues. Le choix manuel reste prioritaire.
+- Les guides illustrés, les pages d’exercice hors ligne et les README permettent de passer d’une langue à l’autre.
+
 ## 1.41.0
 
 - Dans les paramètres, choisissez la langue de Windows, le français ou l’anglais américain. Le choix reste associé au compte Windows et s’applique aussi à l’aide et au diagnostic en ligne de commande.

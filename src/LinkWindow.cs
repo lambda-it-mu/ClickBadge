@@ -25,7 +25,7 @@ sealed partial class RuleManager {
             var reload=ActionFor(I18n.T("Recharger"),Gray,(s,e)=>RefreshLinks(profile.Text));
             page.Controls.Add(Line(heading,reload),0,0);
             page.Controls.Add(Caption(I18n.T("Pour chaque capture, priorité au site exact, puis à l’application Windows, puis au profil par défaut.")),0,1);
-            type.Items.AddRange(new[]{I18n.T("Site Web"),"Application"});
+            type.Items.AddRange(new[]{I18n.T("Site Web"),I18n.T("Application")});
             type.SelectedIndex=0;
             page.Controls.Add(Line(Caption(I18n.T("Type de source"),true),Caption(I18n.T("Site ou application"),true),Caption(I18n.T("Profil OCR"),true)),0,2);
             var inputs=Line(type,target,profile);
@@ -48,8 +48,8 @@ sealed partial class RuleManager {
             table.DefaultCellStyle.SelectionBackColor=Fluent.Selected;
             table.DefaultCellStyle.SelectionForeColor=Ink;
             table.GridColor=Fluent.Border;
-            foreach(string header in new[]{"Type","Source",I18n.T("Profil OCR")})table.Columns.Add(new DataGridViewTextBoxColumn{
-                HeaderText=header,FillWeight=header=="Type"?21:header=="Source"?42:37,SortMode=DataGridViewColumnSortMode.NotSortable});
+            foreach(string header in new[]{I18n.T("Type"),I18n.T("Source"),I18n.T("Profil OCR")})table.Columns.Add(new DataGridViewTextBoxColumn{
+                HeaderText=header,FillWeight=header==I18n.T("Type")?21:header==I18n.T("Source")?42:37,SortMode=DataGridViewColumnSortMode.NotSortable});
             page.Controls.Add(table,0,7);
             remove=ActionFor(I18n.T("Dissocier"),Red,(s,e)=>UpdateLink(true));
             var close=ActionFor(I18n.T("Fermer"),Gray,(s,e)=>Close());
@@ -78,7 +78,7 @@ sealed partial class RuleManager {
                 if(profile.SelectedIndex<0&&profile.Items.Count>0)profile.SelectedIndex=0;
                 links=store.Links();
                 foreach(var link in links.OrderByDescending(x=>x.Web).ThenBy(x=>x.Target)){
-                    var row=table.Rows[table.Rows.Add(link.Web?I18n.T("Site Web"):"Application",link.Target,link.Name)];
+                    var row=table.Rows[table.Rows.Add(link.Web?I18n.T("Site Web"):I18n.T("Application"),link.Target,link.Name)];
                     row.Height=table.Font.Height+16;row.Tag=link;
                 }
                 table.CurrentCell=null;table.ClearSelection();

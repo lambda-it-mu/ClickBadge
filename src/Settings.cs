@@ -181,7 +181,8 @@ partial class Dashboard {
     TableLayoutPanel BuildSettings(){
         var page=Stack(new[]{42,42,26,128,26,26,60,26,70,26,38,0},new[]{0});
         page.Padding=new Padding(16,3,16,7);
-        var heading=Stack(new[]{0},new[]{0,202,172});
+        var heading=Stack(new[]{0},I18n.Language==I18n.Germany?new[]{0,182,150}:
+            I18n.Language==I18n.Spain||I18n.Language==I18n.Portugal?new[]{0,202,120}:new[]{0,202,172});
         heading.Controls.Add(Caption(I18n.T("Paramètres"),17,()=>Ink,true),0,0);
         openShortcuts=Command(I18n.T("Raccourcis clavier…"),"\uE765",(s,e)=>EditShortcuts());
         var colors=Command(I18n.T("Annotations et masquage…"),null,(s,e)=>{

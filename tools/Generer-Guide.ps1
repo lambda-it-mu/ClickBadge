@@ -1,9 +1,22 @@
 #requires -Version 7.2
-param([switch]$Verifier, [switch]$English)
+param(
+    [switch]$Verifier,
+    [switch]$English,
+    [ValidateSet('fr-FR','en-US','es-ES','de-DE','pt-PT')][string]$Langue='fr-FR'
+)
 Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
-$stem = if ($English) { 'Guide-en-US' } else { 'Guide' }
+if ($English) { $Langue = 'en-US' }
+$suffix = if ($Langue -eq 'fr-FR') { '' } else { "-$Langue" }
+$stem = "Guide$suffix"
+$title = @{
+    'fr-FR' = 'Guide utilisateur'
+    'en-US' = 'User guide'
+    'es-ES' = 'Guía de usuario'
+    'de-DE' = 'Benutzerhandbuch'
+    'pt-PT' = 'Guia do utilizador'
+}[$Langue]
 $target = Join-Path $root "$stem.md"
 $html = Get-Content -LiteralPath (Join-Path $root "$stem.html") -Raw -Encoding utf8
 $main = [regex]::Match($html, '(?s)<main>.*?</main>').Value
@@ -44,10 +57,16 @@ function Add-GuideBlock([Xml.XmlElement]$Node) {
         '^header$' {
             $logo = $Node.SelectSingleNode('h1/img')
             if (!$logo -or $logo.GetAttribute('src') -cne 'ClickBadge.svg') { throw 'Logo du guide introuvable' }
-            $blocks.Add('# <img src="ClickBadge.svg" width="48" height="48" align="middle" alt=""> ' + $Node.h1.InnerText + $(if ($English) { ' — User guide' } else { ' — Guide utilisateur' }))
+            $blocks.Add('# <img src="ClickBadge.svg" width="48" height="48" align="middle" alt=""> ' + $Node.h1.InnerText + ' — ' + $title)
             $blocks.Add(($Node.small -replace '\s+', ' '))
             $blocks.Add((Format-GuideInline $Node.SelectSingleNode('p')))
-            if ($English) {
+            if ($Langue -eq 'es-ES') {
+                $blocks.Add("Extraiga el ZIP y abra [Guide-es-ES.html](Guide-es-ES.html) para consultar la guía sin conexión o [Essai-es-ES.html](Essai-es-ES.html) para practicar.")
+            } elseif ($Langue -eq 'de-DE') {
+                $blocks.Add("ZIP entpacken und [Guide-de-DE.html](Guide-de-DE.html) zum Offline-Lesen oder [Essai-de-DE.html](Essai-de-DE.html) zum Üben öffnen.")
+            } elseif ($Langue -eq 'pt-PT') {
+                $blocks.Add("Extraia o ZIP e abra [Guide-pt-PT.html](Guide-pt-PT.html) para consultar o guia offline ou [Essai-pt-PT.html](Essai-pt-PT.html) para praticar.")
+            } elseif ($Langue -eq 'en-US') {
                 $blocks.Add("Extract the archive and open Essai-en-US.html to practice. Open [Guide-en-US.html](Guide-en-US.html) for the illustrated offline guide.")
             } else {
                 $blocks.Add("Pour utiliser la page d’exercice, décompressez l’archive et ouvrez Essai.html dans un navigateur. Le fichier [Guide.html](Guide.html) permet de consulter ce guide hors ligne avec ses illustrations.")
@@ -55,7 +74,7 @@ function Add-GuideBlock([Xml.XmlElement]$Node) {
         }
         '^nav$' {
             $links = foreach ($link in $Node.SelectNodes('a')) {
-                '[' + $link.InnerText + '](' + ($link.GetAttribute('href') -replace '^(Guide(?:-en-US)?)\.html$', '$1.md') + ')'
+                '[' + $link.InnerText + '](' + ($link.GetAttribute('href') -replace '^(Guide(?:-[a-z]{2}-[A-Z]{2})?)\.html$', '$1.md') + ')'
             }
             $blocks.Add($links -join ' · ')
         }

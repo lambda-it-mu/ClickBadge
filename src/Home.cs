@@ -77,7 +77,7 @@ partial class Dashboard {
         var app=Stack(new[]{0},new[]{48,0});
         app.Controls.Add(Symbol("\uE722",18,()=>Blue),0,0);
         brand=Caption("ClickBadge",12.5f,()=>Ink,true);app.Controls.Add(brand,1,0);rail.Controls.Add(app,0,0);
-        captureSection=Caption("Session",9,()=>Gray,true);captureSection.Margin=new Padding(20,0,0,0);
+        captureSection=Caption(I18n.T("Session"),9,()=>Gray,true);captureSection.Margin=new Padding(20,0,0,0);
         rail.Controls.Add(captureSection,0,1);
         home=Nav(I18n.T("Nouvelle capture"),"\uE722",2,(s,e)=>{ShowPage(false);});
         home.Current=true;
@@ -106,7 +106,7 @@ partial class Dashboard {
             using(var dialog=new RuleManager.LinkWindow(new ProfileStore(),""))dialog.ShowDialog(this);
         });
         share=Nav(I18n.T("Partager un profil OCR…"),"\uE72D",8,(s,e)=>ShareWindow.Open(this,new ProfileStore()));
-        version=Caption("Version 1.41.0",9,()=>Gray);version.Margin=new Padding(21,0,0,0);
+        version=Caption(I18n.T("Version ")+"1.42.0",9,()=>Gray);version.Margin=new Padding(21,0,0,0);
         preferences=Nav(I18n.T("Paramètres"),"\uE713",10,(s,e)=>ShowPage(true));
         rail.Controls.Add(version,0,11);
         shell.Controls.Add(rail,0,0);
@@ -184,7 +184,7 @@ partial class Dashboard {
         host.Resize+=(s,e)=>windows.SetBounds(0,(host.Height-windows.Height)/2,Math.Max(1,host.Width-windows.Margin.Right),windows.Height);
         sourceCard.Controls.Add(host,2,0);
         refresh=Command(I18n.T("Actualiser"),"\uE72C",(s,e)=>{if(ZoneMode)SelectArea();else Reload();});sourceCard.Controls.Add(refresh,3,0);
-        sourceCard.Controls.Add(Symbol("\uE7F4",12,()=>Ink),0,1);sourceCard.Controls.Add(Caption("Mode",10,()=>Ink),1,1);
+        sourceCard.Controls.Add(Symbol("\uE7F4",12,()=>Ink),0,1);sourceCard.Controls.Add(Caption(I18n.T("Mode"),10,()=>Ink),1,1);
         mode.Items.AddRange(new[]{I18n.T("Fenêtre entière"),I18n.T("Onglet actif uniquement"),I18n.T("Zone de l’écran")});
         tips.SetToolTip(mode,I18n.T("Onglet actif uniquement pour les navigateurs Web, l’Explorateur de fichiers de Windows 11, Notepad++ et Windows Terminal. Zone de l’écran enregistre tout ce qui est visible dans le rectangle choisi."));
         mode.SelectedIndex=0;
@@ -222,7 +222,7 @@ partial class Dashboard {
         body.Controls.Add(settings,0,5);
         var actions=Stack(new[]{0},new[]{0,120,120});
         go=Command(I18n.T("Démarrer"),"\uE768",(s,e)=>Start());go.Margin=new Padding(0,5,0,5);
-        pause=Command("Pause","\uE769",(s,e)=>Toggle());
+        pause=Command(I18n.T("Pause"),"\uE769",(s,e)=>Toggle());
         stop=Command(I18n.T("Arrêter"),"\uE71A",(s,e)=>End(I18n.T("Session terminée. Les images déjà écrites sont conservées.")));
         actions.Controls.Add(go,0,0);actions.Controls.Add(pause,1,0);actions.Controls.Add(stop,2,0);
         body.Controls.Add(actions,0,7);

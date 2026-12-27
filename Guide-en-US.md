@@ -1,12 +1,12 @@
 # <img src="ClickBadge.svg" width="48" height="48" align="middle" alt=""> ClickBadge — User guide
 
-WINDOWS 64-BIT / VERSION 1.41.0
+WINDOWS 64-BIT / VERSION 1.42.0
 
 Capture a procedure, mark the clicks and remove sensitive information before sharing the screenshots.
 
 Extract the archive and open Essai-en-US.html to practice. Open [Guide-en-US.html](Guide-en-US.html) for the illustrated offline guide.
 
-[Français](Guide.md) · [First capture](#first) · [Capture modes](#sources) · [Language and settings](#settings) · [Keyboard shortcuts](#keys) · [Sort and crop](#edit) · [Markers and colors](#markers) · [Share and undo style imports](#styles) · [Manual masking and replacement](#mask) · [Local OCR](#ocr) · [OCR profiles and rules](#profiles) · [Sites and individual screenshots](#links) · [Protected profile exchange](#share) · [Save and verify](#files) · [Command line and troubleshooting](#cli)
+[Français](Guide.md) · [Español (España)](Guide-es-ES.md) · [Deutsch (Deutschland)](Guide-de-DE.md) · [Português (Portugal)](Guide-pt-PT.md) · [First capture](#first) · [Capture modes](#sources) · [Language and settings](#settings) · [Keyboard shortcuts](#keys) · [Sort and crop](#edit) · [Markers and colors](#markers) · [Share and undo style imports](#styles) · [Manual masking and replacement](#mask) · [Local OCR](#ocr) · [OCR profiles and rules](#profiles) · [Sites and individual screenshots](#links) · [Protected profile exchange](#share) · [Save and verify](#files) · [Command line and troubleshooting](#cli)
 
 <a name="first"></a>
 
@@ -56,13 +56,13 @@ Right-click to open a context menu. Leave it visible briefly, then left-click to
 
 ### Choose the display language
 
-Open **Settings → App language** before starting or after stopping. Choose **Use Windows display language**, **Français** or **English (United States)**. The main window reopens in Settings and saves the choice for your Windows account. Check the preview again before recording.
+Open **Settings → App language** before starting or after stopping. Choose **Use Windows display language**, **Français**, **English (United States)**, **Español (España)**, **Deutsch (Deutschland)** or **Português (Portugal)**. The main window reopens in Settings and saves the choice for your Windows account. Check the preview again before recording.
 
 [![Choose the display language](en-US-Parametres.png)](en-US-Parametres.png)
 
 _Choose the display language. Open the image for a larger view._
 
-New accounts follow Windows. French variants use French. All other languages fall back to US English. Existing settings without a language choice keep French. Windows mode checks the display language at startup. System dialogs may use the Windows language. To switch back from French, open **Paramètres → Langue de l’application**.
+New accounts follow Windows. Regional variants of French, English, Spanish, German and Portuguese use fr-FR, en-US, es-ES, de-DE and pt-PT respectively. Other languages fall back to US English. Existing settings without a language choice keep French. Windows mode checks the display language at startup. System dialogs may use the Windows language. To switch back from French, open **Paramètres → Langue de l’application**.
 
 > Changing the interface language leaves OCR language selection, profiles, searches, replacement text, file names and session formats unchanged. Switch guides using the link at the top of the page.
 
@@ -285,7 +285,7 @@ Review each value and count. Repeated matches share a suggestion within a profil
 
 _Prepare replacements. Open the image for a larger view._
 
-> OCR can miss or misread information. English interface selection does not add US phone detection. Windows OCR uses an installed French language first, then English, then another available language. Use additional searches or manual rectangles when needed.
+> OCR can miss or misread information. Automatic phone number detection targets French formats regardless of display language. Windows OCR uses an installed French language first, then English, then another available language. Use additional searches or manual rectangles when needed.
 
 <a name="profiles"></a>
 
@@ -485,4 +485,4 @@ _View the license. Open the image for a larger view._
 
 ---
 
-ClickBadge 1.41.0 · © 2026 lambda-it-mu · Windows 11 x64 · Local processing
+ClickBadge 1.42.0 · © 2026 lambda-it-mu · Windows 11 x64 · Local processing
