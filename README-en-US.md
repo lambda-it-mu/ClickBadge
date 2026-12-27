@@ -23,6 +23,12 @@ Windows mode maps French, English, Spanish, German and Portuguese variants to fr
 
 [Language.cs](src/Language.cs) resolves the preference. French source strings passed to `I18n.T` are keys in the embedded [English](src/English.cs), [Spanish](src/Spanish.cs), [German](src/German.cs) and [Portuguese](src/Portuguese.cs) dictionaries. Stored identifiers, filenames, keyboard shortcuts and OCR recognition are independent of the display language.
 
+## OCR language
+
+**Settings → OCR language** · Choose an OCR language installed in Windows. For example, you can keep the interface in English and read screenshots in French. The setting is saved for your account and takes effect on the next scan without a restart. (`ocr-language.txt`)
+
+**Automatic** prefers French, then English, then the first other available language. If your choice becomes unavailable, ClickBadge keeps your preference and warns you about the fallback. The detection window and `-check` show the language in use. Without an OCR engine, draw masks manually.
+
 ## Default shortcuts
 
 | Keys | Action |
@@ -38,11 +44,11 @@ Use **Settings → Shortcuts…** to assign Ctrl, Alt or Alt Gr with a letter. C
 
 Settings and profiles are stored in `%LOCALAPPDATA%\ClickBadge`. If only `%LOCALAPPDATA%\CaptureGuide` exists, ClickBadge uses that folder. Session folders contain `Originaux`, `Annotes` and `Etapes.csv`. Preserve these names when moving a session.
 
-Local OCR requires a Windows OCR language. ClickBadge prefers French, then English, then another available recognition language. You can draw masks manually without OCR. Check the suggested replacements, especially when text moves or is hard to read. A screenshot-specific profile overrides automatic selection by website, application or default profile.
+Check the suggested replacements, especially when text moves or is hard to read. A screenshot-specific profile overrides automatic selection by website, application or default profile.
 
 Protect the originals and backups. They may retain unmasked data. Local profiles use Windows account protection. A password-protected export can include sensitive search terms. Send its password separately. Marker style files and import history are separate from OCR profiles.
 
-The [dependency inventory](lambda-it-mu_Dependances_ClickBadge_v1.42.0.json) lists direct references, native imports and local resources. The application, translations, practice pages and guides work offline.
+The [dependency inventory](lambda-it-mu_Dependances_ClickBadge_v1.43.0.json) lists direct references, native imports and local resources. The application, translations, practice pages and guides work offline.
 
 ## Command line
 

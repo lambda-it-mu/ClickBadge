@@ -25,6 +25,12 @@ Der Windows-Modus erkennt regionale Varianten von Französisch, Englisch, Spanis
 
 **Français** (`fr-FR`) · **English (United States)** (`en-US`) · **Español (España)** (`es-ES`) · **Deutsch (Deutschland)** (`de-DE`) · **Português (Portugal)** (`pt-PT`)
 
+## OCR-Sprache
+
+**Einstellungen → OCR-Sprache** · Wählen Sie eine der unter Windows installierten OCR-Sprachen. So können Sie bei deutscher Oberfläche englische Texte erkennen lassen. Die Auswahl wird für Ihr Konto gespeichert und gilt ab der nächsten Analyse ohne Neustart. (`ocr-language.txt`)
+
+**Automatisch** bevorzugt Französisch, dann Englisch und danach die erste andere verfügbare Sprache. Ist Ihre Auswahl nicht mehr verfügbar, behält ClickBadge die Einstellung bei und weist auf die Ersatzsprache hin. Das Erkennungsfenster und `-check` zeigen die verwendete Sprache an. Ohne OCR können Sie Bereiche manuell maskieren.
+
 ## **Tastenkürzel**
 
 - **Alt + Q** drücken, um den Bereich (Fenster oder Tab) aufzunehmen.
@@ -38,7 +44,7 @@ Die Kürzel gelten mit und ohne Klickautomatik. Unter **Einstellungen** → **Ta
 
 Einstellungen und Profile liegen unter `%LOCALAPPDATA%\ClickBadge`. Existiert nur `%LOCALAPPDATA%\CaptureGuide`, wird dieser Ordner verwendet. Behalten Sie beim Verschieben einer Sitzung die Namen `Originaux`, `Annotes` und `Etapes.csv` bei.
 
-Windows-OCR bevorzugt Französisch, danach Englisch und dann eine andere installierte Sprache. Die Anzeigesprache ändert diese Reihenfolge nicht. Manuelle Masken funktionieren ohne OCR. Die Profilwahl je Aufnahme hat Vorrang vor Website, App und Standardprofil.
+Die Profilwahl je Aufnahme hat Vorrang vor Website, App und Standardprofil.
 
 **Prüfen Sie jedes Bild vor der Weitergabe.** OCR kann Daten übersehen. Schützen Sie Originale und Sicherungen. Wörtliche Suchbegriffe können vertrauliche Daten enthalten. Senden Sie das Passwort getrennt vom .cgocrx-Profil. Dateien mit der Endung .cbstyles enthalten Namen und Einstellungen im Klartext.
 
@@ -53,7 +59,7 @@ Verwenden Sie eine Option pro Aufruf. `-check` prüft die lokalen Voraussetzunge
 
 ## Kompilieren und testen
 
-Schließen Sie ClickBadge und führen Sie diese Befehle in PowerShell ab 7.2 im Projektordner aus. Der Compiler verwendet .NET Framework und Windows-Metadaten. Die Übersetzungen sind im Programm enthalten. Anwendung und Anleitung funktionieren offline. Siehe [Abhängigkeiten](lambda-it-mu_Dependances_ClickBadge_v1.42.0.json).
+Schließen Sie ClickBadge und führen Sie diese Befehle in PowerShell ab 7.2 im Projektordner aus. Der Compiler verwendet .NET Framework und Windows-Metadaten. Die Übersetzungen sind im Programm enthalten. Anwendung und Anleitung funktionieren offline. Siehe [Abhängigkeiten](lambda-it-mu_Dependances_ClickBadge_v1.43.0.json).
 
 ```powershell
 .\src\Compiler.cmd

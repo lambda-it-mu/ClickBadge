@@ -41,16 +41,45 @@ sealed class ReadLine {
     }
 }
 
+static class OcrLanguage {
+    internal const string FileName="ocr-language.txt";
+    internal const string Auto="Auto";
+    internal static string Load(){return LocalPreference.Read(FileName,128)??Auto;}
+    internal static bool Automatic(string tag){return String.IsNullOrEmpty(tag)||tag==Auto;}
+    internal static bool Same(string a,string b){return String.Equals(a,b,StringComparison.OrdinalIgnoreCase);}
+    internal static Windows.Globalization.Language[] Installed(){
+        try{return OcrEngine.AvailableRecognizerLanguages.ToArray();}
+        catch(System.Runtime.InteropServices.COMException){}
+        catch(UnauthorizedAccessException){}
+        catch(NotSupportedException){}
+        catch(TypeLoadException){}
+        return new Windows.Globalization.Language[0];
+    }
+    // A regional preference must match the complete Windows language tag.
+    internal static int Priority(string tag,string preferred){
+        if(Same(tag,preferred))return 0;
+        var primary=tag.Split('-')[0];
+        return Same(primary,"fr")?1:Same(primary,"en")?2:3;
+    }
+    internal static bool Save(string tag){
+        if(tag!=Auto&&!Installed().Any(l=>Same(l.LanguageTag,tag)))return false;
+        return LocalPreference.Write(FileName,tag);
+    }
+}
+
 sealed class LocalReader {
     readonly OcrEngine engine;
     public string Language {get{return engine.RecognizerLanguage.LanguageTag;}}
+    internal readonly bool Fallback;
     public LocalReader(){
-        var available=OcrEngine.AvailableRecognizerLanguages;
-        var chosen=available.FirstOrDefault(l=>l.LanguageTag.StartsWith("fr",StringComparison.OrdinalIgnoreCase))
-            ??available.FirstOrDefault(l=>l.LanguageTag.StartsWith("en",StringComparison.OrdinalIgnoreCase))
-            ??available.FirstOrDefault();
-        if(chosen!=null)engine=OcrEngine.TryCreateFromLanguage(chosen);
+        string preferred=OcrLanguage.Load();
+        foreach(var chosen in OcrLanguage.Installed().OrderBy(l=>OcrLanguage.Priority(l.LanguageTag,preferred))){
+            try{engine=OcrEngine.TryCreateFromLanguage(chosen);}
+            catch(System.Runtime.InteropServices.COMException){continue;}
+            if(engine!=null)break;
+        }
         if(engine==null)throw new InvalidOperationException(I18n.T("Aucune langue OCR Windows disponible. Installez la reconnaissance optique de caractères dans les options linguistiques Windows ou utilisez les zones manuelles."));
+        Fallback=!OcrLanguage.Automatic(preferred)&&!OcrLanguage.Same(preferred,Language);
     }
     static SoftwareBitmap Prepare(Bitmap image,int w,int h){
         var bitmap=new SoftwareBitmap(BitmapPixelFormat.Bgra8,w,h,BitmapAlphaMode.Ignore);

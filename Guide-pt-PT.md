@@ -1,6 +1,6 @@
 # <img src="ClickBadge.svg" width="48" height="48" align="middle" alt=""> ClickBadge — Guia do utilizador
 
-WINDOWS 64-BIT / VERSÃO 1.42.0
+WINDOWS 64-BIT / VERSÃO 1.43.0
 
 Documente um procedimento, assinale os cliques e oculte os dados sensíveis antes de partilhar as capturas.
 
@@ -61,6 +61,12 @@ Antes ou depois da gravação abra **Definições** → **Idioma da aplicação*
 [![Idioma da aplicação](pt-PT-Parametres.png)](pt-PT-Parametres.png)
 
 _Idioma da aplicação · Ampliar imagem_
+
+### Idioma do OCR
+
+**Definições → Idioma do OCR** · Escolha um idioma de OCR instalado no Windows. Pode manter a interface em português e ler capturas em inglês. A escolha fica guardada na sua conta e aplica-se à próxima análise sem reiniciar a aplicação.
+
+**Automático** dá prioridade ao francês, depois ao inglês e por fim ao primeiro idioma disponível. Se o idioma escolhido deixar de estar disponível, o ClickBadge mantém a preferência e avisa que está a usar outro idioma. A janela de deteção e `-check` indicam o idioma utilizado. Sem motor de OCR, use máscaras manuais.
 
 Na primeira utilização aplica-se o idioma do Windows. As variantes de francês, inglês, espanhol, alemão e português usam fr-FR, en-US, es-ES, de-DE e pt-PT. Para os restantes idiomas usa-se en-US. Se já houver definições sem escolha de idioma, mantém-se o francês. O OCR, os dados e os nomes dos ficheiros não mudam. As caixas de diálogo do Windows podem seguir o idioma do sistema.
 
@@ -265,7 +271,7 @@ _Pré-visualização · Ampliar imagem_
 
 ## Reconhecimento local de texto
 
-> O detetor automático de números de telefone procura formatos franceses, independentemente do idioma da interface. O OCR do Windows dá prioridade ao francês, depois ao inglês e por fim a outro idioma instalado. Verifique outros formatos com pesquisas adicionais ou máscaras manuais.
+> O detetor automático de números de telefone procura formatos franceses, independentemente do idioma da interface. Verifique outros formatos com pesquisas adicionais ou máscaras manuais.
 
 ### Deteção OCR
 
@@ -470,7 +476,7 @@ Na pasta extraída abra cmd.exe e execute os comandos em linhas separadas. Use u
 | 2 | Falta um requisito obrigatório |
 | 3 | Comando inválido ou erro de diagnóstico |
 
-O diagnóstico verifica 11 requisitos locais, incluindo o OCR em francês, independentemente do idioma da interface. Se um atalho estiver ocupado, pare a sessão ou altere o atalho. Se faltarem imagens no guia, volte a extrair todo o ZIP.
+O diagnóstico verifica 11 requisitos locais, incluindo o idioma do OCR selecionado. Se um atalho estiver ocupado, pare a sessão ou altere o atalho. Se faltarem imagens no guia, volte a extrair todo o ZIP.
 
 Se a pré-visualização estiver preta, restaure a janela e verifique o controlador gráfico e as permissões. Respeite as restrições de captura. Se faltar o OCR, instale o reconhecimento ótico nas opções de idioma do Windows ou use áreas manuais.
 
@@ -484,4 +490,4 @@ _Licença GPL v3 · Ampliar imagem_
 
 ---
 
-ClickBadge 1.42.0 · © 2026 lambda-it-mu · Windows 11 x64
+ClickBadge 1.43.0 · © 2026 lambda-it-mu · Windows 11 x64

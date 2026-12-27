@@ -1,5 +1,11 @@
 # ClickBadge — Historique des versions
 
+## 1.43.0
+
+- Dans les paramètres, choisissez la langue de reconnaissance OCR parmi celles installées dans Windows, indépendamment de la langue de l’interface.
+- Le mode automatique privilégie le français, puis l’anglais, puis une autre langue disponible. Si la langue choisie devient indisponible, ClickBadge signale le repli et conserve la préférence.
+- La fenêtre de détection et `-check` indiquent la langue utilisée.
+
 ## 1.42.0
 
 - L’interface, l’aide et le diagnostic sont disponibles en espagnol d’Espagne, en allemand d’Allemagne et en portugais du Portugal.

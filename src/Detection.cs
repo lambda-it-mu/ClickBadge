@@ -43,12 +43,13 @@ sealed class OcrReport {
     public int Empty {get{return pages.Count(p=>p!=null&&p.Count==0);}}
     public int Scanned {get{return pages.Count(p=>p!=null);}}
     public string Language {get;private set;}
+    public bool LanguageFallback {get;private set;}
     public OcrReport(int count){
         pages=new List<ReadLine>[count];sizes=new Size[count];Groups=new List<OcrGroup>();
     }
     internal void SetPage(int index,Size size,List<ReadLine> lines){sizes[index]=size;pages[index]=lines;}
     public async Task Scan(CaptureSession session,CancellationToken cancel,Action<int,int> progress){
-        var reader=new LocalReader();Language=reader.Language;
+        var reader=new LocalReader();Language=reader.Language;LanguageFallback=reader.Fallback;
         int n=0,total=session.Rows.Count(r=>r.Present);
         for(int i=0;i<pages.Length;i++){
             cancel.ThrowIfCancellationRequested();

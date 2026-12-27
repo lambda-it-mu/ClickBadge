@@ -1463,6 +1463,40 @@ class SortTests {
             Application.Run(ui);
         }
     }
+    static void OcrLanguageTests(){
+        string[] sample={"de-DE","en-US","en-GB","fr-CA","fr-FR"};
+        Check(sample.OrderBy(t=>OcrLanguage.Priority(t,"Auto")).First()=="fr-CA","priorité au français en automatique");
+        Check(sample.OrderBy(t=>OcrLanguage.Priority(t,"EN-gb")).First()=="en-GB","variante exacte sans distinction de casse");
+        Check(sample.Take(3).OrderBy(t=>OcrLanguage.Priority(t,"pt-PT")).First()=="en-US","repli anglais");
+        Check(sample.Take(1).OrderBy(t=>OcrLanguage.Priority(t,"Auto")).First()=="de-DE","autre moteur installé");
+        Check(OcrLanguage.Load()==OcrLanguage.Auto&&!Directory.Exists(LocalPreference.Folder),"aucune préférence créée à la lecture");
+        var installed=OcrLanguage.Installed();
+        Check(!OcrLanguage.Save("invalid/tag"),"langue absente refusée");
+        if(installed.Length==0)return;
+        var fallback=new LocalReader().Language;
+        Check(LocalPreference.Write(OcrLanguage.FileName,"zz-ZZ"),"simulation d’une langue désinstallée");
+        var reader=new LocalReader();
+        Check(reader.Language==fallback&&reader.Fallback&&OcrLanguage.Load()=="zz-ZZ","repli signalé sans écraser la préférence");
+        var diagnostic=new StringWriter();
+        CommandLine.Execute(new[]{"-check"},diagnostic);
+        Check(diagnostic.ToString().Contains("[AVERTISSEMENT] Langue de reconnaissance OCR • "+fallback),"diagnostic du repli");
+        Check(OcrLanguage.Save(OcrLanguage.Auto),"rétablissement automatique");
+        var folder=OcrTests.Sample();
+        var original=Fingerprint(folder);
+        foreach(var lang in installed){
+            string tag=lang.LanguageTag;
+            Check(OcrLanguage.Save(tag),"sélection "+tag);
+            var session=new CaptureSession(folder);
+            var report=new OcrReport(session.Rows.Count);
+            Task.Run(()=>report.Scan(session,System.Threading.CancellationToken.None,(n,total)=>{})).GetAwaiter().GetResult();
+            Check(report.Language==tag&&!report.LanguageFallback&&report.Scanned==3&&report.Empty<3,"lecture réelle avec "+tag);
+            diagnostic=new StringWriter();
+            CommandLine.Execute(new[]{"-check"},diagnostic);
+            Check(diagnostic.ToString().Contains("[OK] Langue de reconnaissance OCR • "+tag),"diagnostic "+tag);
+        }
+        Check(Fingerprint(folder)==original,"images et session inchangées");
+        Check(OcrLanguage.Save(OcrLanguage.Auto)&&new LocalReader().Language==fallback,"retour à la priorité automatique");
+    }
     static void LanguageTests(){
         Check(I18n.Resolve("Windows","fr-CA")=="fr-FR"&&I18n.Resolve("Windows","fr")=="fr-FR","famille française");
         Check(I18n.Resolve("Windows","en-GB")=="en-US"&&I18n.Resolve("Windows","ja-JP")=="en-US","anglais américain et langue de repli");
@@ -1499,6 +1533,18 @@ class SortTests {
                             Check(Field<ComboBox>(ui,"mode").SelectedIndex==2&&Field<CheckBox>(ui,"follow").Checked,"mode et options restaurés");
                             var list=Field<ComboBox>(ui,"languageChoice");
                             Check(list.Visible&&list.Items.Count==6&&list.SelectedIndex==Array.IndexOf(I18n.Choices,I18n.Choice),"sélecteur de langue visible");
+                            var recognition=Field<ComboBox>(ui,"ocrChoice");
+                            var engines=OcrLanguage.Installed().OrderBy(l=>l.NativeName).ToArray();
+                            Check(recognition.Visible&&recognition.Items.Count==engines.Length+1&&recognition.Enabled==(engines.Length>0),
+                                "liste des moteurs Windows et choix automatique");
+                            if(engines.Length>0){
+                                Check(recognition.SelectedIndex==(state==null?0:1),"choix OCR conservé au changement d’interface");
+                                recognition.SelectedIndex=language=="Windows"?0:1;
+                                typeof(ComboBox).GetMethod("OnSelectionChangeCommitted",BindingFlags.Instance|BindingFlags.NonPublic)
+                                    .Invoke(recognition,new object[]{EventArgs.Empty});
+                                Check(OcrLanguage.Load()==(language=="Windows"?OcrLanguage.Auto:engines[0].LanguageTag)&&ui.Reopen==null&&
+                                    LocalPreference.Read(I18n.FileName,32)==I18n.Choice,"choix OCR immédiat sans réouverture");
+                            }
                             list.SelectedIndex=Array.IndexOf(I18n.Choices,language);
                             typeof(ComboBox).GetMethod("OnSelectionChangeCommitted",BindingFlags.Instance|BindingFlags.NonPublic)
                                 .Invoke(list,new object[]{EventArgs.Empty});
@@ -1527,6 +1573,7 @@ class SortTests {
         }
         Application.EnableVisualStyles();
         Application.SetCompatibleTextRenderingDefault(false);
+        if(args.Length==1&&args[0]=="ocrlanguage"){OcrLanguageTests();return;}
         if(args.Length==1&&args[0]=="language"){LanguageTests();return;}
         if(args.Length==2&&args[0]=="history"){
             var library=new MarkerLibrary();

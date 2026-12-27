@@ -1,6 +1,6 @@
 # <img src="ClickBadge.svg" width="48" height="48" align="middle" alt=""> ClickBadge — Benutzerhandbuch
 
-WINDOWS 64-BIT / VERSION 1.42.0
+WINDOWS 64-BIT / VERSION 1.43.0
 
 Dokumentieren Sie Abläufe, markieren Sie Klicks und verbergen Sie vertrauliche Daten vor der Weitergabe.
 
@@ -61,6 +61,12 @@ _Bildschirmbereich · Bild vergrößern_
 [![App-Sprache](de-DE-Parametres.png)](de-DE-Parametres.png)
 
 _App-Sprache · Bild vergrößern_
+
+### OCR-Sprache
+
+**Einstellungen → OCR-Sprache** · Wählen Sie eine der unter Windows installierten OCR-Sprachen. So können Sie bei deutscher Oberfläche englische Texte erkennen lassen. Die Auswahl wird für Ihr Konto gespeichert und gilt ab der nächsten Analyse ohne Neustart.
+
+**Automatisch** bevorzugt Französisch, dann Englisch und danach die erste andere verfügbare Sprache. Ist Ihre Auswahl nicht mehr verfügbar, behält ClickBadge die Einstellung bei und weist auf die Ersatzsprache hin. Das Erkennungsfenster und `-check` zeigen die verwendete Sprache an. Ohne OCR können Sie Bereiche manuell maskieren.
 
 Bei der ersten Verwendung gilt die Windows-Sprache. Varianten von Französisch, Englisch, Spanisch, Deutsch und Portugiesisch verwenden fr-FR, en-US, es-ES, de-DE und pt-PT. Sonst gilt en-US. Bei vorhandenen Einstellungen ohne Sprachwahl bleibt Französisch aktiv. OCR, Daten und Dateinamen ändern sich nicht. Systemdialoge können der Windows-Sprache folgen.
 
@@ -265,7 +271,7 @@ _Vorschau · Bild vergrößern_
 
 ## Lokale Texterkennung
 
-> Die automatische Erkennung von Telefonnummern ist unabhängig von der Anzeigesprache auf französische Formate ausgelegt. Windows-OCR bevorzugt Französisch, dann Englisch und danach eine andere installierte Sprache. Prüfen Sie weitere Formate mit der Zusatzsuche oder maskieren Sie sie manuell.
+> Die automatische Erkennung von Telefonnummern ist unabhängig von der Anzeigesprache auf französische Formate ausgelegt. Prüfen Sie weitere Formate mit der Zusatzsuche oder maskieren Sie sie manuell.
 
 ### OCR-Erkennung
 
@@ -470,7 +476,7 @@ Diese Option ersetzt die Sitzung nach einer vollständigen Sicherung in einem be
 | 2 | Voraussetzung fehlt |
 | 3 | Ungültiger Befehl oder Diagnosefehler |
 
-Die Diagnose prüft 11 lokale Voraussetzungen, darunter die französische OCR unabhängig von der Anzeigesprache. Beenden Sie bei belegten Kürzeln die Sitzung oder ändern Sie die Belegung. Fehlen Bilder in der Anleitung, entpacken Sie die ZIP-Datei vollständig.
+Die Diagnose prüft 11 lokale Voraussetzungen, darunter die ausgewählte OCR-Sprache. Beenden Sie bei belegten Kürzeln die Sitzung oder ändern Sie die Belegung. Fehlen Bilder in der Anleitung, entpacken Sie die ZIP-Datei vollständig.
 
 Bei schwarzer Vorschau das Fenster wiederherstellen und Grafiktreiber sowie Berechtigungen prüfen. Beachten Sie Aufnahmesperren. Fehlt OCR, installieren Sie die Zeichenerkennung in den Windows-Sprachoptionen oder markieren Sie Bereiche manuell.
 
@@ -484,4 +490,4 @@ _GPLv3-Lizenz · Bild vergrößern_
 
 ---
 
-ClickBadge 1.42.0 · © 2026 lambda-it-mu · Windows 11 x64
+ClickBadge 1.43.0 · © 2026 lambda-it-mu · Windows 11 x64

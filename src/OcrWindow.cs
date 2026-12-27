@@ -161,7 +161,8 @@ sealed partial class OcrWindow : FluentForm {
         }
         ShowOriginals();
         int hits=report.Groups.Sum(g=>g.Hits.Count);
-        status.Text=I18n.T("OCR Windows   •   ")+report.Language+"   /   "+report.Scanned+(report.Scanned>1?I18n.T(" captures lues"):I18n.T(" capture lue"))+
+        if(report.LanguageFallback)status.ForeColor=Fluent.Danger;
+        status.Text=(report.LanguageFallback?I18n.T("Langue OCR indisponible. Repli sur "):I18n.T("OCR Windows   •   "))+report.Language+"   /   "+report.Scanned+(report.Scanned>1?I18n.T(" captures lues"):I18n.T(" capture lue"))+
             "   /   "+report.Groups.Count+(report.Groups.Count>1?I18n.T(" valeurs"):I18n.T(" valeur"))+"   /   "+hits+(hits>1?I18n.T(" occurrences"):I18n.T(" occurrence"));
         UpdateActions();
     }

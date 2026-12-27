@@ -25,6 +25,12 @@ El modo Windows reconoce las variantes regionales de francés, inglés, español
 
 **Français** (`fr-FR`) · **English (United States)** (`en-US`) · **Español (España)** (`es-ES`) · **Deutsch (Deutschland)** (`de-DE`) · **Português (Portugal)** (`pt-PT`)
 
+## Idioma del OCR
+
+**Configuración → Idioma del OCR** · Elija un idioma de OCR instalado en Windows. Puede mantener la interfaz en español y leer capturas en inglés. La opción se guarda en su cuenta y se aplica al siguiente análisis sin reiniciar la aplicación. (`ocr-language.txt`)
+
+**Automático** da prioridad al francés, después al inglés y luego al primer idioma disponible. Si el idioma elegido deja de estar disponible, ClickBadge conserva la preferencia y avisa del cambio temporal. La ventana de detección y `-check` indican el idioma utilizado. Si no hay motor de OCR, use máscaras manuales.
+
 ## **Atajos de teclado**
 
 - **Alt + Q** para capturar la zona (ventana o pestaña).
@@ -38,7 +44,7 @@ Los atajos funcionan con o sin captura automática. En **Configuración** → **
 
 Los ajustes y perfiles se guardan en `%LOCALAPPDATA%\ClickBadge`. Si solo existe `%LOCALAPPDATA%\CaptureGuide` se usa esa carpeta. Conserve los nombres `Originaux`, `Annotes` y `Etapes.csv` al mover una sesión.
 
-El OCR local de Windows da prioridad al francés, después al inglés y luego a otro idioma instalado. La interfaz no cambia este orden. Puede dibujar máscaras sin OCR. La selección manual por captura tiene prioridad sobre el sitio exacto, la aplicación y el perfil predeterminado.
+La selección manual por captura tiene prioridad sobre el sitio exacto, la aplicación y el perfil predeterminado.
 
 **Revise cada imagen antes de compartir.** El OCR puede omitir datos. Proteja originales y copias de seguridad. Las búsquedas literales pueden contener información sensible. Para compartir un perfil .cgocrx, envíe la contraseña por separado. Los archivos .cbstyles contienen nombres y ajustes sin cifrar.
 
@@ -53,7 +59,7 @@ Use una opción por ejecución. `-check` comprueba los requisitos locales, `-ver
 
 ## Compilación y pruebas
 
-Cierre ClickBadge y ejecute estas órdenes en PowerShell 7.2 o posterior desde la raíz del proyecto. El compilador usa .NET Framework y los metadatos de Windows. Las traducciones se integran en el ejecutable. El programa y las guías funcionan sin conexión. Consulte el [inventario de dependencias](lambda-it-mu_Dependances_ClickBadge_v1.42.0.json).
+Cierre ClickBadge y ejecute estas órdenes en PowerShell 7.2 o posterior desde la raíz del proyecto. El compilador usa .NET Framework y los metadatos de Windows. Las traducciones se integran en el ejecutable. El programa y las guías funcionan sin conexión. Consulte el [inventario de dependencias](lambda-it-mu_Dependances_ClickBadge_v1.43.0.json).
 
 ```powershell
 .\src\Compiler.cmd

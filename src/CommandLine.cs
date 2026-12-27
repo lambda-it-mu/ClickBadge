@@ -103,13 +103,14 @@ static class CommandLine {
             I18n.T("Installez ou réparez .NET Framework 4.8 ou supérieur."));
         report.Probe(I18n.T("Windows Graphics Capture et Direct3D 11"),true,Frames.Supported,
             I18n.T("Vérifiez les pilotes graphiques et les autorisations de capture Windows."));
-        string language=null;
+        LocalReader reader=null;
         report.Probe(I18n.T("Moteur OCR Windows"),false,()=>{
-            try{language=new LocalReader().Language;return !String.IsNullOrEmpty(language);}
+            try{reader=new LocalReader();return true;}
             catch(InvalidOperationException){return false;}
         },I18n.T("Installez une langue OCR Windows ou utilisez les zones manuelles."));
-        report.Probe(I18n.T("Langue OCR française"),false,()=>language!=null && language.StartsWith("fr",StringComparison.OrdinalIgnoreCase),
-            I18n.T("Ajoutez la reconnaissance optique dans les options linguistiques du français."));
+        report.Probe(I18n.T("Langue de reconnaissance OCR")+(reader==null?"":" • "+reader.Language),
+            false,()=>reader!=null&&!reader.Fallback,
+            I18n.T("Choisissez une langue OCR disponible dans les paramètres ou installez-la dans Windows."));
         report.Probe(I18n.T("Protection des données du compte (DPAPI)"),false,ProtectionWorks,
             I18n.T("Vérifiez le profil du compte Windows avant d’utiliser les profils OCR."));
         report.Probe(I18n.T("Dossier des préférences"),false,()=>CanStore(Preferences(),false),

@@ -1,6 +1,6 @@
 # <img src="ClickBadge.svg" width="48" height="48" align="middle" alt=""> ClickBadge — Guide utilisateur
 
-WINDOWS 64 BITS / VERSION 1.42.0
+WINDOWS 64 BITS / VERSION 1.43.0
 
 Créez une série de captures pour illustrer une procédure. Chaque clic détecté donne une image originale et une copie avec un cercle numéroté.
 
@@ -54,7 +54,7 @@ Utilisez un seul commutateur à la fois. Sans argument, ClickBadge ouvre sa fen�
 
 En cas de plusieurs anomalies, le code le plus élevé prévaut. ClickBadge vérifie Windows 11 x64, l’architecture 64 bits, .NET Framework 4.8 ou supérieur et la capture de fenêtres avec Direct3D 11. Si le système empêche le démarrage de ClickBadge, le diagnostic ne peut pas s’exécuter.
 
-Les autres contrôles portent sur le moteur OCR et le français, la protection des données du compte Windows, les droits sur les dossiers de préférences et de captures par défaut, le guide HTML correspondant à la langue affichée et les raccourcis. Les raccourcis sont brièvement réservés puis libérés. En cas de conflit, terminez toute session en cours avant de réessayer.
+Les autres contrôles portent sur le moteur OCR et la langue de reconnaissance choisie, la protection des données du compte Windows, les droits sur les dossiers de préférences et de captures par défaut, le guide HTML correspondant à la langue affichée et les raccourcis. Les raccourcis sont brièvement réservés puis libérés. En cas de conflit, terminez toute session en cours avant de réessayer.
 
 Les droits sur les dossiers sont vérifiés sans créer de fichier. Utilisez ensuite l’aperçu pour vérifier que la fenêtre choisie autorise la capture.
 
@@ -73,6 +73,12 @@ La fenêtre principale se rouvre sur les paramètres dans la langue choisie. Le 
 Sur un compte sans préférences, ClickBadge suit la langue d’affichage de Windows. Les variantes régionales du français, de l’anglais, de l’espagnol, de l’allemand et du portugais utilisent respectivement les éditions fr-FR, en-US, es-ES, de-DE et pt-PT. Pour les autres langues, ClickBadge utilise l’anglais américain. Les comptes disposant déjà de réglages sans préférence linguistique conservent le français. Le mode Windows réévalue la langue au démarrage.
 
 > La langue de l’interface ne change ni le moteur OCR ni les données enregistrées. Les noms des profils, des règles, des dossiers et des fichiers de session restent identiques. Les boîtes de dialogue système peuvent suivre la langue de Windows. Pour changer la langue du guide, utilisez les liens en haut de cette page.
+
+### Langue de reconnaissance OCR
+
+**Paramètres → Langue de reconnaissance OCR** · Choisissez une langue parmi les moteurs OCR installés dans Windows. Vous pouvez, par exemple, conserver l’interface française et lire des captures en anglais britannique (en-GB). Le choix est enregistré pour votre compte et s’applique à la prochaine analyse, sans redémarrage.
+
+Le mode **Automatique** privilégie le français, puis l’anglais, puis la première autre langue disponible. Si la langue choisie devient indisponible, ClickBadge conserve votre préférence et signale le repli. La fenêtre de détection et `-check` indiquent la langue utilisée. Sans moteur OCR, utilisez les zones manuelles.
 
 ### Choisir le thème
 
@@ -373,7 +379,7 @@ Pour enregistrer, choisissez **Créer une copie triée** ou **Appliquer le tri**
 
 > **Avant diffusion** Une lecture incomplète peut laisser des caractères visibles ou regrouper des valeurs différentes. Vérifiez chaque PNG, notamment les petits caractères, les codes, les champs en plusieurs lignes et les images sans résultat. Les noms et les références libres nécessitent une recherche complémentaire ou une sélection manuelle. Protégez la session initiale ou sa sauvegarde, qui conserve les données avant traitement.
 
-**Si l’OCR est indisponible** Vérifiez que la reconnaissance optique de caractères est installée dans les options linguistiques Windows. ClickBadge privilégie le français, puis l’anglais, puis la première langue OCR disponible. Le détecteur automatique de numéros de téléphone cible les formats français, quelle que soit la langue de l’interface. Vous pouvez toujours utiliser les zones manuelles.
+**Si l’OCR est indisponible** Vérifiez que la reconnaissance optique de caractères est installée dans les options linguistiques Windows. Le détecteur automatique de numéros de téléphone cible les formats français, quelle que soit la langue de l’interface. Vous pouvez toujours utiliser les zones manuelles.
 
 <a name="profils"></a>
 
@@ -899,4 +905,4 @@ _Le texte de la licence est intégré à ClickBadge._
 
 ---
 
-ClickBadge 1.42.0 · © 2026 lambda-it-mu · Windows 11 x64 avec .NET Framework 4.8 · Aucune installation ni extension requise. L’outil ne transmet pas les fichiers, n’enregistre pas les touches saisies et ne produit pas de vidéo. Le mode fenêtre utilise Windows Graphics Capture. Les captures sont enregistrées en clair.
+ClickBadge 1.43.0 · © 2026 lambda-it-mu · Windows 11 x64 avec .NET Framework 4.8 · Aucune installation ni extension requise. L’outil ne transmet pas les fichiers, n’enregistre pas les touches saisies et ne produit pas de vidéo. Le mode fenêtre utilise Windows Graphics Capture. Les captures sont enregistrées en clair.

@@ -18,6 +18,12 @@ Le fichier local `language.txt` mémorise le choix du compte Windows avec la val
 
 [Language.cs](src/Language.cs) résout la langue au démarrage. Les textes français passés à `I18n.T` servent de clés aux dictionnaires intégrés [anglais](src/English.cs), [espagnol](src/Spanish.cs), [allemand](src/German.cs) et [portugais](src/Portuguese.cs). Conservez les espaces et les paramètres de format dans chaque traduction. Les valeurs enregistrées restent indépendantes des libellés affichés.
 
+## Langue de reconnaissance OCR
+
+**Paramètres → Langue de reconnaissance OCR** · Choisissez une langue parmi les moteurs OCR installés dans Windows. Vous pouvez, par exemple, conserver l’interface française et lire des captures en anglais britannique (en-GB). Le choix est enregistré pour votre compte et s’applique à la prochaine analyse, sans redémarrage. (`ocr-language.txt`)
+
+Le mode **Automatique** privilégie le français, puis l’anglais, puis la première autre langue disponible. Si la langue choisie devient indisponible, ClickBadge conserve votre préférence et signale le repli. La fenêtre de détection et `-check` indiquent la langue utilisée. Sans moteur OCR, utilisez les zones manuelles.
+
 ## Consulter le guide
 
 - **Sur GitHub**, ouvrez le [guide utilisateur](Guide.md). Le sommaire donne accès aux rubriques et chaque illustration peut être agrandie.
@@ -81,7 +87,7 @@ exit /b %code%
 
 **Prérequis obligatoires** — Windows 11 x64, architecture 64 bits du système et du processus, .NET Framework 4.8 ou supérieur, Windows Graphics Capture avec Direct3D 11.
 
-**Fonctions complémentaires** — Moteur OCR Windows et langue française, protection des données du compte (DPAPI), droits sur les dossiers des préférences et des captures par défaut, lecture du guide HTML de la langue choisie et disponibilité des raccourcis configurés. Le contrôle des raccourcis les réserve brièvement puis les libère. Une session en cours peut les occuper.
+**Fonctions complémentaires** — Moteur OCR Windows et langue de reconnaissance choisie, protection des données du compte (DPAPI), droits sur les dossiers des préférences et des captures par défaut, lecture du guide HTML de la langue choisie et disponibilité des raccourcis configurés. Le contrôle des raccourcis les réserve brièvement puis les libère. Une session en cours peut les occuper.
 
 Le diagnostic ne prend aucune capture et ne modifie aucun réglage. Il vérifie les droits sur les dossiers sans écrire de fichier. Si un dossier manque, il vérifie le droit de le créer dans le dossier parent. Le contrôle ne garantit ni l’espace disponible ni la capture d’une fenêtre protégée. Si Windows ou .NET empêche le démarrage du binaire, ClickBadge ne peut pas produire son diagnostic ni ses codes de retour.
 
@@ -269,7 +275,7 @@ Le fichier local `%LOCALAPPDATA%\ClickBadge\theme.txt` ne contient que le choix 
 
 ## Dépendances et fonctionnement hors ligne
 
-L’[inventaire des dépendances directes](lambda-it-mu_Dependances_ClickBadge_v1.42.0.json) est produit à partir des métadonnées de l’exécutable, des références du compilateur et des ressources HTML. Il ne recense pas les dépendances internes de Windows. Les numéros des références WinRT et .NET sont ceux des contrats du binaire. Les mises à jour des composants sont gérées sur le poste.
+L’[inventaire des dépendances directes](lambda-it-mu_Dependances_ClickBadge_v1.43.0.json) est produit à partir des métadonnées de l’exécutable, des références du compilateur et des ressources HTML. Il ne recense pas les dépendances internes de Windows. Les numéros des références WinRT et .NET sont ceux des contrats du binaire. Les mises à jour des composants sont gérées sur le poste.
 
 | Composant | Usage |
 | --- | --- |
@@ -278,7 +284,7 @@ L’[inventaire des dépendances directes](lambda-it-mu_Dependances_ClickBadge_v
 | Windows Graphics Capture, Direct3D 11, DWM et User32 | Fenêtre cible, images, clics, raccourcis, identification du moniteur et échelle des fenêtres |
 | Kernel32 | Sortie console, redirection et contrôle des droits sur les dossiers |
 | UI Automation et WindowsBase | Onglet actif, zone Web, liste de fichiers de l’Explorateur, éditeur Notepad++, contrôle de Windows Terminal et lecture du site quand une association Web existe |
-| Windows.Media.Ocr et une langue OCR déjà installée | Détection facultative. Priorité au français puis à l’anglais. Les fonctions manuelles restent utilisables sans langue OCR. |
+| Windows.Media.Ocr et une langue OCR déjà installée | Détection facultative. En mode automatique, priorité au français puis à l’anglais. Les fonctions manuelles restent utilisables sans langue OCR. |
 | Windows.Security.Cryptography et DPAPI | Échanges protégés, profils, préférences et métadonnées locales |
 | Navigateur local et police Segoe UI | Consultation facultative du guide et de la page d’exercice |
 | Compilateur C# du Framework x64, WPF et WinMetadata | Compilation locale sans restauration NuGet |
@@ -319,7 +325,7 @@ try {
 }
 ```
 
-Dans des dossiers vierges distincts, `& $tests en-US` et `& $tests en-US ocr` exécutent les contrôles en anglais américain. Remplacez `en-US` par `es-ES`, `de-DE` ou `pt-PT` pour les autres traductions. `& $tests language` vérifie la sélection de langue, sa mémorisation et le changement de langue depuis les paramètres. `.\tests\Verifier-Langues.ps1` contrôle les traductions et les paramètres de format.
+Dans des dossiers vierges distincts, `& $tests en-US` et `& $tests en-US ocr` exécutent les contrôles en anglais américain. Remplacez `en-US` par `es-ES`, `de-DE` ou `pt-PT` pour les autres traductions. `& $tests language` vérifie la sélection de langue, sa mémorisation et le changement de langue depuis les paramètres. `& $tests ocrlanguage` vérifie les moteurs OCR installés, le choix régional et le repli. `.\tests\Verifier-Langues.ps1` contrôle les traductions et les paramètres de format.
 
 Les options `zoneui` et `triui` testent respectivement la capture de deux fenêtres de démonstration superposées et l’éditeur de tri. Utilisez un répertoire vierge pour chaque série.
 

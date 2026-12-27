@@ -179,7 +179,7 @@ partial class Dashboard {
         return card;
     }
     TableLayoutPanel BuildSettings(){
-        var page=Stack(new[]{42,42,26,128,26,26,60,26,70,26,38,0},new[]{0});
+        var page=Stack(new[]{42,76,24,128,22,24,60,24,70,24,38,0},new[]{0});
         page.Padding=new Padding(16,3,16,7);
         var heading=Stack(new[]{0},I18n.Language==I18n.Germany?new[]{0,182,150}:
             I18n.Language==I18n.Spain||I18n.Language==I18n.Portugal?new[]{0,202,120}:new[]{0,202,172});
@@ -323,6 +323,7 @@ partial class Dashboard {
         licensePage.Visible=false;
         SetResetPrompt(false);
         draft=null;listening=-1;shortcutPage.Visible=false;
+        if(settings)RefreshOcrLanguages();
         settingsPage.Visible=settings;capturePage.Visible=!settings;
         home.Current=!settings;preferences.Current=settings;
         home.Invalidate();preferences.Invalidate();

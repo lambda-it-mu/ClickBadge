@@ -1,6 +1,6 @@
 # <img src="ClickBadge.svg" width="48" height="48" align="middle" alt=""> ClickBadge — User guide
 
-WINDOWS 64-BIT / VERSION 1.42.0
+WINDOWS 64-BIT / VERSION 1.43.0
 
 Capture a procedure, mark the clicks and remove sensitive information before sharing the screenshots.
 
@@ -61,6 +61,12 @@ Open **Settings → App language** before starting or after stopping. Choose **U
 [![Choose the display language](en-US-Parametres.png)](en-US-Parametres.png)
 
 _Choose the display language. Open the image for a larger view._
+
+### OCR language
+
+**Settings → OCR language** · Choose an OCR language installed in Windows. For example, you can keep the interface in English and read screenshots in French. The setting is saved for your account and takes effect on the next scan without a restart.
+
+**Automatic** prefers French, then English, then the first other available language. If your choice becomes unavailable, ClickBadge keeps your preference and warns you about the fallback. The detection window and `-check` show the language in use. Without an OCR engine, draw masks manually.
 
 New accounts follow Windows. Regional variants of French, English, Spanish, German and Portuguese use fr-FR, en-US, es-ES, de-DE and pt-PT respectively. Other languages fall back to US English. Existing settings without a language choice keep French. Windows mode checks the display language at startup. System dialogs may use the Windows language. To switch back from French, open **Paramètres → Langue de l’application**.
 
@@ -285,7 +291,7 @@ Review each value and count. Repeated matches share a suggestion within a profil
 
 _Prepare replacements. Open the image for a larger view._
 
-> OCR can miss or misread information. Automatic phone number detection targets French formats regardless of display language. Windows OCR uses an installed French language first, then English, then another available language. Use additional searches or manual rectangles when needed.
+> OCR can miss or misread information. Automatic phone number detection targets French formats regardless of display language. Use additional searches or manual rectangles when needed.
 
 <a name="profiles"></a>
 
@@ -459,7 +465,7 @@ In the extracted folder, open Command Prompt. Run `start "" /b /wait ".\ClickBad
 
 | Switch | Use |
 | --- | --- |
-| -check | Check 11 local requirements without taking a screenshot or changing preferences. The OCR language check concerns the preferred French engine, regardless of UI language. |
+| -check | Check 11 local requirements without taking a screenshot or changing preferences. The OCR language check reports the engine in use and warns if the selected language is unavailable. |
 | -help | Show command-line help in your selected language. |
 | -version | Print the version number. |
 
@@ -485,4 +491,4 @@ _View the license. Open the image for a larger view._
 
 ---
 
-ClickBadge 1.42.0 · © 2026 lambda-it-mu · Windows 11 x64 · Local processing
+ClickBadge 1.43.0 · © 2026 lambda-it-mu · Windows 11 x64 · Local processing
