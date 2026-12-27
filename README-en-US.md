@@ -1,0 +1,68 @@
+# <img src="ClickBadge.svg" width="48" height="48" align="middle" alt=""> ClickBadge
+
+[Français](README.md) · [Illustrated user guide](Guide-en-US.md) · [Windows x64 releases](https://github.com/lambda-it-mu/ClickBadge/releases/latest) · [Release history](CHANGELOG.md)
+
+ClickBadge records steps on Windows 11 x64. Capture a window, an active tab or a fixed screen area. Sort the screenshots, crop them, mark clicks and remove sensitive information before sharing a procedure.
+
+## Get started
+
+1. Extract the complete ZIP to a writable local folder. Keep the executable, HTML files and images together. ClickBadge uses .NET Framework 4.8 or later and Windows graphics capture.
+2. Open the [practice page](Essai-en-US.html) in a browser. Run `ClickBadge.exe`, select the browser window, choose **Entire window** and check the preview.
+3. Start recording. Use the shortcuts or the automatic left- and right-click option. Pause before entering sensitive information and resume only once it is out of view.
+4. Stop the session and choose **Edit screenshots…**. Check the original and annotated PNGs and the chronological CSV. Review each screenshot in a separate sorted copy before sharing.
+
+[![ClickBadge main window](en-US-Interface.png)](Guide-en-US.md)
+
+See the [offline user guide](Guide-en-US.html) for capture modes, cropping, marker styles, OCR rules, profile exchange and troubleshooting. A screen area records everything visible inside its rectangle, including other windows and notifications. Protected applications and remote sessions may prevent capture.
+
+## Display language
+
+Open **Settings → App language** or **Paramètres → Langue de l’application**. Choose **Use Windows display language**, **Français** or **English (United States)**. Stop recording first. The main window reopens automatically. Check the preview again before recording.
+
+The Windows option selects French for any French display language and US English otherwise. ClickBadge follows Windows on a fresh setup. A populated settings folder without a language preference starts in French. The preference is saved per Windows account in `language.txt`. Windows dialogs may use the system language.
+
+[Language.cs](src/Language.cs) resolves the preference. French source strings passed to `I18n.T` are keys in the embedded [English dictionary](src/English.cs). Stored identifiers, filenames, keyboard shortcuts and OCR recognition are independent of the display language.
+
+## Default shortcuts
+
+| Keys | Action |
+| --- | --- |
+| Alt + Q | Capture the selected window, tab or area. |
+| Alt + Z | Capture it with a marker at the pointer. |
+| Alt + D | Pause or resume capture. |
+| Alt + F | Stop recording. |
+
+Use **Settings → Shortcuts…** to assign Ctrl, Alt or Alt Gr with a letter. Check for conflicts with the target application.
+
+## Local data and OCR
+
+Settings and profiles are stored in `%LOCALAPPDATA%\ClickBadge`. If only `%LOCALAPPDATA%\CaptureGuide` exists, ClickBadge uses that folder. Session folders contain `Originaux`, `Annotes` and `Etapes.csv`. Preserve these names when moving a session.
+
+Local OCR requires a Windows OCR language. ClickBadge prefers French, then English, then another available recognition language. You can draw masks manually without OCR. Check the suggested replacements, especially when text moves or is hard to read. A screenshot-specific profile overrides automatic selection by website, application or default profile.
+
+Protect the originals and backups. They may retain unmasked data. Local profiles use Windows account protection. A password-protected export can include sensitive search terms. Send its password separately. Marker style files and import history are separate from OCR profiles.
+
+The [dependency inventory](lambda-it-mu_Dependances_ClickBadge_v1.41.0.json) lists direct references, native imports and local resources. The application, translations, practice pages and guides work offline.
+
+## Command line
+
+From cmd.exe, run `start "" /b /wait ".\ClickBadge.exe" -check`, then `echo %ERRORLEVEL%`. Use one switch at a time. `-check` reports local requirements, `-version` prints the version and `-help` shows usage. Exit codes are 0 for success, 1 for a warning, 2 for a missing requirement and 3 for invalid arguments or a diagnostic error.
+
+## Build and verify
+
+Close the local executable. Run these commands in PowerShell 7.2 or later from the project root on Windows 11 x64. The compiler uses the local .NET Framework tools and Windows metadata.
+
+```powershell
+.\src\Compiler.cmd
+if ($LASTEXITCODE) { throw 'Application build failed' }
+.\src\Compiler.cmd test
+if ($LASTEXITCODE) { throw 'Test build failed' }
+.\tests\Verifier-Dependances.ps1
+.\tests\Verifier-Langues.ps1
+```
+
+Run `tests\SortTests.exe` from a new temporary working directory for each suite. Use no arguments for the French editing suite or `ocr` for OCR. Prefix either command with `en-US` to exercise English. The `language` suite exercises the language selector on an interactive desktop. Run `.\tools\Generer-Guide.ps1 -English` to generate the English Markdown guide from the English HTML file. Omit `-English` for French.
+
+## License and reporting
+
+Copyright © 2026 lambda-it-mu. [GNU GPL version 3](LICENSE). Forks are welcome. The official repository accepts [bug reports](https://github.com/lambda-it-mu/ClickBadge/issues/new/choose) and does not accept external patches. Use fictional data in public issues. Report vulnerabilities through [private security reporting](https://github.com/lambda-it-mu/ClickBadge/security/advisories/new).

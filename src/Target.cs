@@ -33,7 +33,7 @@ partial class Target {
     internal static Target Demo(IntPtr hwnd){
         uint id; GetWindowThreadProcessId(hwnd,out id);
         using(var process=Process.GetProcessById((int)id))
-            return new Target{Handle=hwnd,pid=id,title="Démonstration   •   Fenêtre de test",ProcessKey=SourceLink.App(process.ProcessName)};
+            return new Target{Handle=hwnd,pid=id,title=I18n.T("Démonstration   •   Fenêtre de test"),ProcessKey=SourceLink.App(process.ProcessName)};
     }
     public static IEnumerable<Target> List(){
         var list=new List<Target>();
@@ -66,7 +66,7 @@ partial class Target {
         var pane=FindWindowEx(Handle,IntPtr.Zero,"ShellTabWindowClass",null);
         uint process;
         if(pane==IntPtr.Zero||!IsWindowVisible(pane)||GetWindowThreadProcessId(pane,out process)==0||process!=pid)
-            throw new Exception("Onglet de l’Explorateur indisponible. Refaites l’aperçu.");
+            throw new Exception(I18n.T("Onglet de l’Explorateur indisponible. Refaites l’aperçu."));
         return pane;
     }
     internal bool NotepadPlus {get{return ProcessKey=="app:notepad++.exe";}}
@@ -77,13 +77,13 @@ partial class Target {
     }
     public void Check(bool allowMinimized=false){
         uint now; GetWindowThreadProcessId(Handle,out now);
-        if(now!=pid || !IsWindowVisible(Handle))throw new Exception("Fenêtre fermée ou indisponible. Actualisez la liste.");
-        if(!allowMinimized&&Minimized)throw new Exception("Restaurez la fenêtre avant la capture.");
+        if(now!=pid || !IsWindowVisible(Handle))throw new Exception(I18n.T("Fenêtre fermée ou indisponible. Actualisez la liste."));
+        if(!allowMinimized&&Minimized)throw new Exception(I18n.T("Restaurez la fenêtre avant la capture."));
     }
     internal Rectangle WindowBounds(){
         Rect r;
         if(DwmGetWindowAttribute(Handle,9,out r,16)==0||GetWindowRect(Handle,out r))return r.Bounds;
-        throw new Exception("Fenêtre indisponible. Actualisez la liste.");
+        throw new Exception(I18n.T("Fenêtre indisponible. Actualisez la liste."));
     }
     public Rectangle Bounds(Size size) {
         Rect r;
@@ -169,7 +169,7 @@ class TabScope {
     IntPtr explorerPane;
     static AutomationElement Child(AutomationElement parent,AutomationProperty property,object value){
         var matches=parent.FindAll(TreeScope.Children,new PropertyCondition(property,value));
-        if(matches.Count!=1)throw new Exception("Zone de l’Explorateur non identifiable. Ouvrez un dossier standard ou choisissez Fenêtre entière.");
+        if(matches.Count!=1)throw new Exception(I18n.T("Zone de l’Explorateur non identifiable. Ouvrez un dossier standard ou choisissez Fenêtre entière."));
         return matches[0];
     }
     Rectangle InspectExplorer(AutomationElement root,bool initial){
@@ -181,19 +181,19 @@ class TabScope {
         var items=list.FindAll(TreeScope.Children,new PropertyCondition(AutomationElement.ControlTypeProperty,ControlType.TabItem));
         var selected=items.Cast<AutomationElement>().Where(Selected).ToArray();
         if(selected.Length!=1||selected[0].Current.IsOffscreen)
-            throw new Exception("Affichez l’onglet à capturer dans l’Explorateur et refaites l’aperçu.");
+            throw new Exception(I18n.T("Affichez l’onglet à capturer dans l’Explorateur et refaites l’aperçu."));
         if(initial){
             tab=selected[0];id=tab.GetRuntimeId();
             explorerPane=target.FrontPane();
         }
         Verify();
-        if(!id.SequenceEqual(selected[0].GetRuntimeId()))throw new Exception("L’onglet de l’Explorateur a changé.");
+        if(!id.SequenceEqual(selected[0].GetRuntimeId()))throw new Exception(I18n.T("L’onglet de l’Explorateur a changé."));
         var pane=AutomationElement.FromHandle(explorerPane);
         var view=Child(pane,cls,"DUIViewWndClassName");
         var files=Child(view,cls,"DUIListView");
         var bounds=VisibleRect(files);
         if(bounds.IsEmpty||!VisibleRect(pane).Contains(bounds)||files.Current.AutomationId!="listview")
-            throw new Exception("Liste de fichiers indisponible. Refaites l’aperçu.");
+            throw new Exception(I18n.T("Liste de fichiers indisponible. Refaites l’aperçu."));
         Verify();
         return bounds;
     }
@@ -207,7 +207,7 @@ class TabScope {
         while(q.Count>0){
             var parent=q.Dequeue();
             for(var e=walker.GetFirstChild(parent);e!=null;e=walker.GetNextSibling(e)){
-                if(++count>1300)throw new Exception("Trop de contrôles. Isolez l’onglet dans une fenêtre.");
+                if(++count>1300)throw new Exception(I18n.T("Trop de contrôles. Isolez l’onglet dans une fenêtre."));
                 var c=e.Current;
                 var type=c.ControlType;
                 if(ContentClass(target.Terminal,c.ClassName)){
@@ -227,17 +227,17 @@ class TabScope {
             }
         }
         if(tabs.Count!=1||views.Count!=1)
-            throw new Exception("Affichez la barre d’onglets avec une seule zone de contenu visible, ou choisissez Fenêtre entière.");
+            throw new Exception(I18n.T("Affichez la barre d’onglets avec une seule zone de contenu visible, ou choisissez Fenêtre entière."));
         if(initial){
             tab=tabs[0];id=tab.GetRuntimeId();
             content=views[0];contentId=content.GetRuntimeId();
             if(target.NotepadPlus)fileTab=TabName(tab);
         }
         if(!id.SequenceEqual(tabs[0].GetRuntimeId())||!contentId.SequenceEqual(views[0].GetRuntimeId()))
-            throw new Exception("L’onglet ou la zone de contenu a changé. Refaites l’aperçu.");
+            throw new Exception(I18n.T("L’onglet ou la zone de contenu a changé. Refaites l’aperçu."));
         Verify();
         var result=VisibleRect(views[0]);
-        if(result.IsEmpty)throw new Exception("Zone de contenu indisponible.");
+        if(result.IsEmpty)throw new Exception(I18n.T("Zone de contenu indisponible."));
         return result;
     }
     static bool Selected(AutomationElement e) {
@@ -250,7 +250,7 @@ class TabScope {
                 ||content!=null&&(content.Current.IsOffscreen||!contentId.SequenceEqual(content.GetRuntimeId()))
                 ||target.Explorer&&target.FrontPane()!=explorerPane
                 ||target.NotepadPlus&&fileTab!=TabName(tab))
-            throw new Exception("Onglet différent. Revenez sur l’onglet initial et reprenez la session.");
+            throw new Exception(I18n.T("Onglet différent. Revenez sur l’onglet initial et reprenez la session."));
     }
     public Rectangle Inspect(IntPtr hwnd,bool initial){
         if(!initial) Verify();
@@ -267,7 +267,7 @@ class TabScope {
         while(q.Count>0){
             var parent=q.Dequeue();
             for(var e=walker.GetFirstChild(parent);e!=null;e=walker.GetNextSibling(e)){
-                if(++count>1300) throw new Exception("Structure du navigateur trop complexe. Isolez l’onglet dans une fenêtre.");
+                if(++count>1300) throw new Exception(I18n.T("Structure du navigateur trop complexe. Isolez l’onglet dans une fenêtre."));
                 var type=e.Current.ControlType;
                 if(type==ControlType.Pane && (e.Current.ClassName=="Chrome_WidgetWin_1" || e.Current.ClassName=="View") && !e.Current.IsOffscreen && parent.Current.ClassName=="MultiContentsView"){
                     var box=e.Current.BoundingRectangle;
@@ -286,9 +286,9 @@ class TabScope {
         }
         if(docs.Count==0 && panes.Count==1)docs=panes;
         if(tabs.Count!=1 || docs.Count!=1 || panes.Count>1)
-            throw new Exception("Onglet ou page non identifiable. Fermez les panneaux latéraux ou détachez l’onglet en fenêtre.");
+            throw new Exception(I18n.T("Onglet ou page non identifiable. Fermez les panneaux latéraux ou détachez l’onglet en fenêtre."));
         if(initial){tab=tabs[0]; id=tab.GetRuntimeId();}
-        if(!id.SequenceEqual(tabs[0].GetRuntimeId()))throw new Exception("L’onglet actif a changé.");
+        if(!id.SequenceEqual(tabs[0].GetRuntimeId()))throw new Exception(I18n.T("L’onglet actif a changé."));
         Verify();
         return docs[0];
     }

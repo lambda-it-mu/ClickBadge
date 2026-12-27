@@ -36,7 +36,7 @@ sealed class ColorField : TableLayoutPanel {
         ColumnCount=2;RowCount=1;
         ColumnStyles.Add(new ColumnStyle(SizeType.Absolute,42));ColumnStyles.Add(new ColumnStyle(SizeType.Percent,100));
         RowStyles.Add(new RowStyle(SizeType.Percent,100));
-        hex.AccessibleName=name+" en hexadécimal #RRGGBB";sample.AccessibleName="Choisir la couleur • "+name;
+        hex.AccessibleName=name+I18n.T(" en hexadécimal #RRGGBB");sample.AccessibleName=I18n.T("Choisir la couleur • ")+name;
         sample.Paint+=(s,e)=>{
             using(var brush=new SolidBrush(value))e.Graphics.FillRectangle(brush,Rectangle.Inflate(sample.ClientRectangle,-3,-3));
         };

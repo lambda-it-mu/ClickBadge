@@ -23,13 +23,13 @@ sealed class MarkerTransfer {
     }
     internal MarkerTransfer Resolve(MarkerAction action){
         if(!Conflict||(action!=MarkerAction.Keep&&action!=MarkerAction.Replace&&action!=MarkerAction.Copy))
-            throw new InvalidOperationException("Ce choix nécessite deux styles différents de même nom.");
+            throw new InvalidOperationException(I18n.T("Ce choix nécessite deux styles différents de même nom."));
         return new MarkerTransfer(Name,Style,LocalName,LocalStyle,CopyName,action,HasCopy);
     }
 }
 
 sealed partial class MarkerLibrary {
-    internal const string ExchangeFilter="Styles de repères ClickBadge (*.cbstyles)|*.cbstyles";
+    internal static string ExchangeFilter { get { return I18n.T("Styles de repères ClickBadge (*.cbstyles)|*.cbstyles"); } }
     const string ExchangeHeader="ClickBadge-Styles/1";
     internal MarkerTransfer[] ExportList(){
         return items.Select(p=>new MarkerTransfer(p.Key,p.Value)).ToArray();
@@ -38,16 +38,16 @@ sealed partial class MarkerLibrary {
         path=Path.GetFullPath(path);
         if(!String.Equals(Path.GetExtension(path),".cbstyles",StringComparison.OrdinalIgnoreCase)||
             path.IndexOf(':',2)>=0||path.StartsWith(@"\\?\",StringComparison.Ordinal)||path.StartsWith(@"\\.\",StringComparison.Ordinal))
-            throw new InvalidDataException("Choisissez un fichier .cbstyles.");
+            throw new InvalidDataException(I18n.T("Choisissez un fichier .cbstyles."));
         return path;
     }
     internal static void Export(string path,MarkerTransfer[] selection){
         path=ExchangePath(path);
-        if(selection.Length==0)throw new InvalidOperationException("Cochez au moins un style.");
+        if(selection.Length==0)throw new InvalidOperationException(I18n.T("Cochez au moins un style."));
         string data=ExchangeHeader+"\t"+selection.Length.ToString(CultureInfo.InvariantCulture)+"\n"+
             String.Concat(selection.Select(p=>p.Name+"\t"+p.Style.Encode()+"\n"));
         byte[] bytes=Utf8.GetBytes(data);
-        if(bytes.Length>MaxBytes+128)throw new InvalidDataException("Sélection trop volumineuse.");
+        if(bytes.Length>MaxBytes+128)throw new InvalidDataException(I18n.T("Sélection trop volumineuse."));
         string temporary=Path.Combine(Path.GetDirectoryName(path),Guid.NewGuid().ToString("N")+".tmp");
         bool created=false;
         try{
@@ -113,19 +113,19 @@ sealed partial class MarkerLibrary {
         return result.ToArray();
     }
     internal void Import(MarkerTransfer[] selection){
-        if(selection.Length==0)throw new InvalidOperationException("Cochez au moins un style.");
+        if(selection.Length==0)throw new InvalidOperationException(I18n.T("Cochez au moins un style."));
         var next=new SortedDictionary<string,MarkerStyle>(items,items.Comparer);
         var targets=new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         foreach(var entry in selection){
             string name=ValidName(entry.Target);
-            if(!targets.Add(name)||entry.Skipped)throw new InvalidOperationException("Ce style est déjà présent.");
+            if(!targets.Add(name)||entry.Skipped)throw new InvalidOperationException(I18n.T("Ce style est déjà présent."));
             if(entry.Action==MarkerAction.Replace){
                 MarkerStyle local;
                 if(!entry.Conflict||!items.TryGetValue(name,out local)||entry.LocalStyle.Encode()!=local.Encode())
-                    throw new InvalidOperationException("Le style à remplacer a changé. Rouvrez l’import.");
+                    throw new InvalidOperationException(I18n.T("Le style à remplacer a changé. Rouvrez l’import."));
                 next[name]=entry.Style;
             }else{
-                if(next.ContainsKey(name))throw new InvalidOperationException("Ce style existe déjà. Rouvrez l’import.");
+                if(next.ContainsKey(name))throw new InvalidOperationException(I18n.T("Ce style existe déjà. Rouvrez l’import."));
                 next.Add(name,entry.Style);
             }
         }
@@ -140,14 +140,14 @@ sealed partial class MarkerWindow {
         if(library==null||naming)return;
         MarkerTransfer[] rows;
         if(import){
-            using(var file=new OpenFileDialog{Title="Ouvrir des styles de repères",Filter=MarkerLibrary.ExchangeFilter,
+            using(var file=new OpenFileDialog{Title=I18n.T("Ouvrir des styles de repères"),Filter=MarkerLibrary.ExchangeFilter,
                 RestoreDirectory=true,CheckFileExists=true,Multiselect=false}){
                 if(file.ShowDialog(this)!=DialogResult.OK)return;
                 try{rows=library.PreviewImport(file.FileName);}
                 catch(Exception ex){
                     if(!StorageError(ex)&&!(ex is NotSupportedException))throw;
-                    MessageBox.Show(this,"Fichier .cbstyles inaccessible, incomplet ou incompatible. Aucun style importé.",
-                        "Import de styles",MessageBoxButtons.OK,MessageBoxIcon.Warning);
+                    MessageBox.Show(this,I18n.T("Fichier .cbstyles inaccessible, incomplet ou incompatible. Aucun style importé."),
+                        I18n.T("Import de styles"),MessageBoxButtons.OK,MessageBoxIcon.Warning);
                     return;
                 }
             }
@@ -155,20 +155,22 @@ sealed partial class MarkerWindow {
         using(var dialog=new MarkerExchangeWindow(library,rows,import,SelectedName)){
             if(dialog.ShowDialog(this)!=DialogResult.OK)return;
             if(import)ListStyles(SelectedName);
-            hint.Text=import?dialog.Count+(dialog.Count>1?" styles importés.":" style importé.")+" Choisissez un style dans la liste.":
-                dialog.Count+(dialog.Count>1?" styles exportés.":" style exporté.")+" Le fichier est prêt à partager.";
+            hint.Text=import?dialog.Count+(dialog.Count>1?I18n.T(" styles importés."):I18n.T(" style importé."))+I18n.T(" Choisissez un style dans la liste."):
+                dialog.Count+(dialog.Count>1?I18n.T(" styles exportés."):I18n.T(" style exporté."))+I18n.T(" Le fichier est prêt à partager.");
         }
     }
 }
 
 sealed class MarkerExchangeWindow : FluentForm {
-    internal const string Keep="Conserver",Replace="Remplacer",Copy="Créer une copie";
+    internal static string Keep { get { return I18n.T("Conserver"); } }
+    internal static string Replace { get { return I18n.T("Remplacer"); } }
+    internal static string Copy { get { return I18n.T("Créer une copie"); } }
     readonly MarkerLibrary library;
     readonly MarkerTransfer[] choices;
     readonly ContextMenuStrip conflictMenu;
     readonly Button allConflicts;
-    readonly PictureBox localPreview=new PictureBox{Dock=DockStyle.Fill,SizeMode=PictureBoxSizeMode.Zoom,AccessibleName="Style existant"};
-    readonly Label localLabel=Caption("Existant"),incomingLabel=Caption("Reçu");
+    readonly PictureBox localPreview=new PictureBox{Dock=DockStyle.Fill,SizeMode=PictureBoxSizeMode.Zoom,AccessibleName=I18n.T("Style existant")};
+    readonly Label localLabel=Caption(I18n.T("Existant")),incomingLabel=Caption(I18n.T("Reçu"));
     readonly TableLayoutPanel comparison=new TableLayoutPanel{Dock=DockStyle.Fill,RowCount=2,ColumnCount=2};
     MarkerTransfer[] rows;
     readonly ComboBox history;
@@ -191,7 +193,7 @@ sealed class MarkerExchangeWindow : FluentForm {
         :base(WindowRole.PartageStyles){
         library=book;rows=entries;choices=entries.ToArray();import=importing;undo=undoing;
         SuspendLayout();
-        string title=undo?"Historique des imports ("+book.UndoCount+")":import?"Importer des styles":"Exporter des styles";
+        string title=undo?I18n.T("Historique des imports (")+book.UndoCount+")":import?I18n.T("Importer des styles"):I18n.T("Exporter des styles");
         Text="ClickBadge   •   "+title;
         Font=new Font("Segoe UI",10);StartPosition=FormStartPosition.CenterParent;
         AutoScaleDimensions=new SizeF(96,96);AutoScaleMode=AutoScaleMode.Dpi;AutoScroll=true;
@@ -203,22 +205,22 @@ sealed class MarkerExchangeWindow : FluentForm {
         var heading=Caption(title);heading.Font=new Font("Segoe UI",16,FontStyle.Bold);
         page.Controls.Add(heading,0,0);
         int conflicts=import?rows.Count(r=>r.Conflict):0;
-        string instructions=conflicts>1?"Choisissez une action pour tous les conflits, puis ajustez chaque ligne dans la colonne Action.":
-            conflicts==1?"Comparez les deux styles, puis choisissez une action pour le conflit.":
-            "Vérifiez les styles à importer. Les styles identiques de même nom sont ignorés.";
+        string instructions=conflicts>1?I18n.T("Choisissez une action pour tous les conflits, puis ajustez chaque ligne dans la colonne Action."):
+            conflicts==1?I18n.T("Comparez les deux styles, puis choisissez une action pour le conflit."):
+            I18n.T("Vérifiez les styles à importer. Les styles identiques de même nom sont ignorés.");
         if(undo){
             var range=new TableLayoutPanel{Dock=DockStyle.Fill,Margin=Padding.Empty,ColumnCount=2,RowCount=1};
             range.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
             range.ColumnStyles.Add(new ColumnStyle(SizeType.Percent,100));
             range.RowStyles.Add(new RowStyle(SizeType.Percent,100));
-            var label=Caption("Imports à annuler");label.AutoSize=true;
+            var label=Caption(I18n.T("Imports à annuler"));label.AutoSize=true;
             history=new FluentComboBox{DropDownStyle=ComboBoxStyle.DropDownList,AccessibleName=label.Text,
                 Anchor=AnchorStyles.Left|AnchorStyles.Right,MaxDropDownItems=10};
             for(int i=0;i<book.UndoCount;i++)history.Items.Add(book.HistoryLabel(i));
             history.SelectedIndex=0;
             range.Controls.Add(label,0,0);range.Controls.Add(history,1,0);page.Controls.Add(range,0,1);
         }else page.Controls.Add(Caption(import?instructions:
-            "Cochez les styles enregistrés à partager. Le fichier contient leurs noms et leurs réglages en clair. Vérifiez les noms avant de le transmettre."),0,1);
+            I18n.T("Cochez les styles enregistrés à partager. Le fichier contient leurs noms et leurs réglages en clair. Vérifiez les noms avant de le transmettre.")),0,1);
         grid.Dock=DockStyle.Fill;grid.AllowUserToAddRows=grid.AllowUserToDeleteRows=grid.AllowUserToResizeRows=false;
         grid.EnableHeadersVisualStyles=false;
         grid.AllowUserToOrderColumns=grid.RowHeadersVisible=grid.MultiSelect=false;
@@ -226,16 +228,16 @@ sealed class MarkerExchangeWindow : FluentForm {
         grid.DefaultCellStyle.Padding=new Padding(4,0,4,0);
         grid.ColumnHeadersHeightSizeMode=DataGridViewColumnHeadersHeightSizeMode.AutoSize;
         grid.ColumnHeadersDefaultCellStyle.Padding=new Padding(3,5,3,5);
-        grid.AccessibleName="Styles de repères";
-        grid.Columns.Add(new DataGridViewCheckBoxColumn{HeaderText="Choix",FillWeight=12});
-        grid.Columns.Add(new DataGridViewTextBoxColumn{HeaderText=import?"Nom reçu":"Style enregistré",ReadOnly=true,FillWeight=import?30:42});
-        grid.Columns.Add(new DataGridViewTextBoxColumn{HeaderText=import?"Nom local":"Cercle et badge",ReadOnly=true,FillWeight=import?32:26});
-        grid.Columns.Add(new DataGridViewTextBoxColumn{HeaderText=import?"Action":"Taille",FillWeight=import?28:20});
+        grid.AccessibleName=I18n.T("Styles de repères");
+        grid.Columns.Add(new DataGridViewCheckBoxColumn{HeaderText=I18n.T("Choix"),FillWeight=12});
+        grid.Columns.Add(new DataGridViewTextBoxColumn{HeaderText=import?I18n.T("Nom reçu"):I18n.T("Style enregistré"),ReadOnly=true,FillWeight=import?30:42});
+        grid.Columns.Add(new DataGridViewTextBoxColumn{HeaderText=import?I18n.T("Nom local"):I18n.T("Cercle et badge"),ReadOnly=true,FillWeight=import?32:26});
+        grid.Columns.Add(new DataGridViewTextBoxColumn{HeaderText=import?"Action":I18n.T("Taille"),FillWeight=import?28:20});
         if(undo){
             grid.ReadOnly=true;
             grid.Columns[0].Visible=false;
-            grid.Columns[1].HeaderText="Style concerné";
-            grid.Columns[2].HeaderText="Taille";
+            grid.Columns[1].HeaderText=I18n.T("Style concerné");
+            grid.Columns[2].HeaderText=I18n.T("Taille");
             grid.Columns[3].HeaderText="Action";
         }
         foreach(DataGridViewColumn column in grid.Columns)column.SortMode=DataGridViewColumnSortMode.NotSortable;
@@ -243,7 +245,7 @@ sealed class MarkerExchangeWindow : FluentForm {
         if(!undo)foreach(var entry in rows){
             var style=entry.Style;
             bool chosen=!entry.Skipped&&(import||entry.Name==selected||rows.Length==1);
-            string state=entry.Skipped?"Déjà présent":"Nouveau";
+            string state=entry.Skipped?I18n.T("Déjà présent"):I18n.T("Nouveau");
             int index=grid.Rows.Add(chosen,entry.Name,import?entry.Target:OpaqueColor.Hex(style.Ring)+"  "+OpaqueColor.Hex(style.Fill),
                 import?state:style.Percent+" %");
             if(chosen&&first<0)first=index;
@@ -255,7 +257,7 @@ sealed class MarkerExchangeWindow : FluentForm {
                 cell.Items.AddRange(Keep,Replace,Copy);
                 row.Cells[3]=cell;
                 SetAction(index,entry.Action);
-                if(entry.HasCopy)cell.ToolTipText="Une copie identique existe déjà.";
+                if(entry.HasCopy)cell.ToolTipText=I18n.T("Une copie identique existe déjà.");
             }else{
                 row.Cells[3].ReadOnly=true;
                 if(entry.Skipped){row.ReadOnly=true;row.DefaultCellStyle.ForeColor=Fluent.Disabled;}
@@ -272,22 +274,22 @@ sealed class MarkerExchangeWindow : FluentForm {
             conflictMenu.Items.Add(Keep,null,(s,e)=>ApplyToConflicts(MarkerAction.Keep));
             conflictMenu.Items.Add(Replace,null,(s,e)=>ApplyToConflicts(MarkerAction.Replace));
             conflictMenu.Items.Add(Copy,null,(s,e)=>ApplyToConflicts(MarkerAction.Copy));
-            allConflicts=ActionFor("Tous les conflits ("+conflicts+") ▾",Fluent.Ink,
+            allConflicts=ActionFor(I18n.T("Tous les conflits (")+conflicts+") ▾",Fluent.Ink,
                 (s,e)=>conflictMenu.Show(allConflicts,0,allConflicts.Height));
-            allConflicts.AccessibleName="Appliquer à tous les conflits";
-            allConflicts.AccessibleDescription="Les choix restent modifiables dans la colonne Action jusqu’à la confirmation.";
+            allConflicts.AccessibleName=I18n.T("Appliquer à tous les conflits");
+            allConflicts.AccessibleDescription=I18n.T("Les choix restent modifiables dans la colonne Action jusqu’à la confirmation.");
             tools.Controls.Add(allConflicts,1,0);
             Disposed+=(s,e)=>conflictMenu.Dispose();
         }
         if(undo){
-            localLabel.Text="Actuel";incomingLabel.Text="Après restauration";
-            localPreview.AccessibleName="Style actuel";
+            localLabel.Text=I18n.T("Actuel");incomingLabel.Text=I18n.T("Après restauration");
+            localPreview.AccessibleName=I18n.T("Style actuel");
         }else{
-            tools.Controls.Add(ActionFor("Tout cocher",Fluent.Ink,(s,e)=>SelectStyles(true)),2,0);
-            tools.Controls.Add(ActionFor("Tout décocher",Fluent.Ink,(s,e)=>SelectStyles(false)),3,0);
+            tools.Controls.Add(ActionFor(I18n.T("Tout cocher"),Fluent.Ink,(s,e)=>SelectStyles(true)),2,0);
+            tools.Controls.Add(ActionFor(I18n.T("Tout décocher"),Fluent.Ink,(s,e)=>SelectStyles(false)),3,0);
         }
         page.Controls.Add(tools,0,3);
-        preview.AccessibleName="Aperçu du style actif";
+        preview.AccessibleName=I18n.T("Aperçu du style actif");
         comparison.ColumnStyles.Add(new ColumnStyle(SizeType.Percent,50));
         comparison.ColumnStyles.Add(new ColumnStyle(SizeType.Percent,50));
         comparison.RowStyles.Add(new RowStyle(SizeType.AutoSize));
@@ -298,8 +300,8 @@ sealed class MarkerExchangeWindow : FluentForm {
         comparison.Margin=Padding.Empty;
         page.Controls.Add(comparison,0,4);page.Controls.Add(details,0,5);
         var actions=new FlowLayoutPanel{Dock=DockStyle.Fill,WrapContents=false,FlowDirection=FlowDirection.RightToLeft,Margin=Padding.Empty};
-        accept=ActionFor(undo?"Annuler cet import":import?"Importer":"Exporter…",undo?Fluent.Danger:Fluent.Success,(s,e)=>Confirm());
-        var cancel=ActionFor(undo?"Retour":"Annuler",Fluent.Ink,(s,e)=>DialogResult=DialogResult.Cancel);
+        accept=ActionFor(undo?I18n.T("Annuler cet import"):import?I18n.T("Importer"):I18n.T("Exporter…"),undo?Fluent.Danger:Fluent.Success,(s,e)=>Confirm());
+        var cancel=ActionFor(undo?I18n.T("Retour"):I18n.T("Annuler"),Fluent.Ink,(s,e)=>DialogResult=DialogResult.Cancel);
         actions.Controls.AddRange(new Control[]{accept,cancel});page.Controls.Add(actions,0,6);
         Controls.Add(page);AcceptButton=undo?cancel:accept;CancelButton=cancel;
         grid.CurrentCellDirtyStateChanged+=(s,e)=>{if(grid.IsCurrentCellDirty)grid.CommitEdit(DataGridViewDataErrorContexts.Commit);};
@@ -342,7 +344,7 @@ sealed class MarkerExchangeWindow : FluentForm {
             foreach(var entry in rows){
                 string size=entry.Style.Percent+" %";
                 if(entry.Conflict)size=entry.LocalStyle.Percent+" % → "+size;
-                int id=grid.Rows.Add(false,entry.Name,size,entry.Conflict?"Restaurer":"Supprimer");
+                int id=grid.Rows.Add(false,entry.Name,size,entry.Conflict?I18n.T("Restaurer"):I18n.T("Supprimer"));
                 var row=grid.Rows[id];
                 row.Height=grid.Font.Height+14;
                 row.Cells[1].ToolTipText=entry.Name;
@@ -352,10 +354,10 @@ sealed class MarkerExchangeWindow : FluentForm {
             if(rows.Length>0)grid.CurrentCell=grid.Rows[0].Cells[1];
         }finally{grid.ResumeLayout();updating=false;}
         int restore=rows.Count(r=>r.Conflict),remove=rows.Length-restore;
-        summary.Text=rows.Length==0?"Aucun changement de style. Seul l’historique sera modifié.":
-            restore+(restore==1?" style à restaurer":" styles à restaurer")+"   •   "+
-            remove+(remove==1?" style à supprimer":" styles à supprimer");
-        accept.Text=count==1?"Annuler cet import":"Annuler "+count+" imports";
+        summary.Text=rows.Length==0?I18n.T("Aucun changement de style. Seul l’historique sera modifié."):
+            restore+(restore==1?I18n.T(" style à restaurer"):I18n.T(" styles à restaurer"))+"   •   "+
+            remove+(remove==1?I18n.T(" style à supprimer"):I18n.T(" styles à supprimer"));
+        accept.Text=count==1?I18n.T("Annuler cet import"):I18n.T("Annuler ")+count+" imports";
         if(rows.Length==0){
             Render(preview,null);Render(localPreview,null);
             localLabel.Visible=incomingLabel.Visible=localPreview.Visible=false;
@@ -392,8 +394,8 @@ sealed class MarkerExchangeWindow : FluentForm {
         comparison.ColumnStyles[1].Width=compare?50:100;
         comparison.ResumeLayout(true);
         Render(preview,style);Render(localPreview,compare?entry.LocalStyle:null);
-        details.Text=(compare?(undo?"Restauré   •   ":"Reçu   •   "):"")+"Cercle "+OpaqueColor.Hex(style.Ring)+"   •   "+style.Thickness+" px   •   Fond "+OpaqueColor.Hex(style.Fill)+
-            "   •   Numéro "+OpaqueColor.Hex(style.Ink)+(style.Automatic?" (auto)":"")+"   •   "+style.Percent+" %";
+        details.Text=(compare?(undo?I18n.T("Restauré   •   "):I18n.T("Reçu   •   ")):"")+I18n.T("Cercle ")+OpaqueColor.Hex(style.Ring)+"   •   "+style.Thickness+I18n.T(" px   •   Fond ")+OpaqueColor.Hex(style.Fill)+
+            I18n.T("   •   Numéro ")+OpaqueColor.Hex(style.Ink)+(style.Automatic?" (auto)":"")+"   •   "+style.Percent+" %";
     }
     void ApplyToConflicts(MarkerAction action){
         if(!grid.EndEdit())return;
@@ -422,10 +424,10 @@ sealed class MarkerExchangeWindow : FluentForm {
         var selected=Selection();
         Count=selected.Length;
         int replaced=selected.Count(x=>x.Action==MarkerAction.Replace);
-        summary.Text=import&&rows.All(r=>r.Skipped&&!r.Conflict)?"Tous ces styles sont déjà présents.":
-            Count+(Count==1?" style coché sur ":" styles cochés sur ")+rows.Length;
+        summary.Text=import&&rows.All(r=>r.Skipped&&!r.Conflict)?I18n.T("Tous ces styles sont déjà présents."):
+            Count+(Count==1?I18n.T(" style coché sur "):I18n.T(" styles cochés sur "))+rows.Length;
         if(import){
-            accept.Text=replaced>0?"Importer et remplacer ("+replaced+")":"Importer";
+            accept.Text=replaced>0?I18n.T("Importer et remplacer (")+replaced+")":I18n.T("Importer");
             accept.BackColor=replaced>0?Fluent.Danger:Fluent.Success;
         }
         accept.Enabled=Count!=0;
@@ -438,7 +440,7 @@ sealed class MarkerExchangeWindow : FluentForm {
         try{
             if(undo)library.UndoImport(count);
             else if(import)library.Import(selected);
-            else using(var dialog=new SaveFileDialog{Title="Créer un fichier de styles",Filter=MarkerLibrary.ExchangeFilter,
+            else using(var dialog=new SaveFileDialog{Title=I18n.T("Créer un fichier de styles"),Filter=MarkerLibrary.ExchangeFilter,
                 DefaultExt="cbstyles",AddExtension=true,RestoreDirectory=true,FileName="Styles-ClickBadge.cbstyles",OverwritePrompt=false}){
                 if(dialog.ShowDialog(this)!=DialogResult.OK)return;
                 MarkerLibrary.Export(dialog.FileName,selected);
@@ -446,9 +448,9 @@ sealed class MarkerExchangeWindow : FluentForm {
             Count=count;DialogResult=DialogResult.OK;
         }catch(Exception ex){
             if(!MarkerWindow.StorageError(ex)&&!(ex is InvalidOperationException)&&!(ex is NotSupportedException))throw;
-            string message=ex is InvalidOperationException?ex.Message:undo?"Annulation impossible. La bibliothèque reste inchangée.":import?"Import impossible. La bibliothèque reste inchangée.":
-                "Export impossible. Choisissez un nom de fichier .cbstyles disponible dans un dossier accessible en écriture.";
-            MessageBox.Show(this,message,"Styles de repères",MessageBoxButtons.OK,MessageBoxIcon.Warning);
+            string message=ex is InvalidOperationException?ex.Message:undo?I18n.T("Annulation impossible. La bibliothèque reste inchangée."):import?I18n.T("Import impossible. La bibliothèque reste inchangée."):
+                I18n.T("Export impossible. Choisissez un nom de fichier .cbstyles disponible dans un dossier accessible en écriture.");
+            MessageBox.Show(this,message,I18n.T("Styles de repères"),MessageBoxButtons.OK,MessageBoxIcon.Warning);
         }
     }
 }

@@ -44,7 +44,7 @@ sealed class Source : IDisposable {
             associations=store.Links();
             readSite=BrowserSite.Supported(Target.ProcessKey)&&associations.Any(x=>x.Web);
             if(readSite||associations.Any(x=>x.Key==Target.ProcessKey))ApplicationToken=SourceLink.Token(Target.ProcessKey);
-        }catch(Exception){MatchHint="Associations OCR illisibles.";}
+        }catch(Exception){MatchHint=I18n.T("Associations OCR illisibles.");}
     }
     async Task<string> ReadSite(){
         if(!readSite)return "";
@@ -112,7 +112,7 @@ sealed class Source : IDisposable {
             if(doc!=Area||before!=windowBounds)useBuffer=false;
             if(before!=Target.WindowBounds())throw new FrameChangedException();
         }
-        if(!preview && !Target.Active) throw new Exception("La fenêtre a perdu le premier plan. Reprenez la session.");
+        if(!preview && !Target.Active) throw new Exception(I18n.T("La fenêtre a perdu le premier plan. Reprenez la session."));
         Bitmap full;
         if(useBuffer && stream!=null && Buffered){
             Buffered=false;
@@ -121,7 +121,7 @@ sealed class Source : IDisposable {
             using(var fresh=new Frames(Target.Handle)){
                 var timer=Stopwatch.StartNew();
                 while(!fresh.Refresh()){
-                    if(timer.ElapsedMilliseconds>2500) throw new Exception("Aucune image. Vérifiez la fenêtre et les restrictions de capture.");
+                    if(timer.ElapsedMilliseconds>2500) throw new Exception(I18n.T("Aucune image. Vérifiez la fenêtre et les restrictions de capture."));
                     await Task.Delay(20);
                 }
                 full=await fresh.Read();
@@ -138,7 +138,7 @@ sealed class Source : IDisposable {
             }
             string site=await siteTask;
             Target.Check();
-            if(!preview && !Target.Active) throw new Exception("Premier plan perdu pendant la capture.");
+            if(!preview && !Target.Active) throw new Exception(I18n.T("Premier plan perdu pendant la capture."));
             if(Tab!=null&&before!=Target.WindowBounds())throw new FrameChangedException();
             windowBounds=Target.WindowBounds();
             Area=area;
@@ -149,8 +149,8 @@ sealed class Source : IDisposable {
                 var match=associations.FirstOrDefault(x=>x.Key==site);
                 shot.SiteToken=site==null?null:match==null?"":SourceLink.Token(site);
                 var link=match??associations.FirstOrDefault(x=>x.Key==Target.ProcessKey);
-                MatchHint=(site==null?"Site non identifié. ":"")+(link==null?"Aucune association OCR reconnue.":
-                    (link.Web?"OCR par site   •   ":"OCR par application   •   ")+link.Name);
+                MatchHint=(site==null?I18n.T("Site non identifié. "):"")+(link==null?I18n.T("Aucune association OCR reconnue."):
+                    (link.Web?I18n.T("OCR par site   •   "):I18n.T("OCR par application   •   "))+link.Name);
             }
             if(point.HasValue)shot.Click=new Point(point.Value.X-area.Left,point.Value.Y-area.Top);
             return shot;

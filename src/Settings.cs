@@ -152,7 +152,7 @@ partial class Dashboard {
     FluentButton resetWindows,cancelReset;
     TableLayoutPanel placementCard;
     readonly ComboBox conflictDefault=new FluentComboBox{
-        DropDownStyle=ComboBoxStyle.DropDownList,AccessibleName="Action par défaut en cas de conflit entre styles de repères",
+        DropDownStyle=ComboBoxStyle.DropDownList,AccessibleName=I18n.T("Action par défaut en cas de conflit entre styles de repères"),
         Anchor=AnchorStyles.Left|AnchorStyles.Right,Font=new Font("Segoe UI",10)
     };
     TableLayoutPanel BuildConflictSettings(){
@@ -160,8 +160,8 @@ partial class Dashboard {
         card.Padding=new Padding(6,6,10,6);
         var icon=Symbol("\uE8B5",15,()=>Blue);
         card.Controls.Add(icon,0,0);card.SetRowSpan(icon,2);
-        card.Controls.Add(Caption("Action par défaut en cas de conflit",10,()=>Ink,true),1,0);
-        card.Controls.Add(Caption("Choix modifiable avant de confirmer l’import.",9.3f,()=>Gray),1,1);
+        card.Controls.Add(Caption(I18n.T("Action par défaut en cas de conflit"),10,()=>Ink,true),1,0);
+        card.Controls.Add(Caption(I18n.T("Choix modifiable avant de confirmer l’import."),9.3f,()=>Gray),1,1);
         var actions=new[]{MarkerAction.Copy,MarkerAction.Keep,MarkerAction.Replace};
         conflictDefault.Items.AddRange(new[]{MarkerExchangeWindow.Copy,MarkerExchangeWindow.Keep,MarkerExchangeWindow.Replace});
         conflictDefault.SelectedIndex=Array.IndexOf(actions,MarkerConflictPreference.Load());
@@ -172,27 +172,28 @@ partial class Dashboard {
             restoring=true;
             try{conflictDefault.SelectedIndex=Array.IndexOf(actions,MarkerConflictPreference.Load());}
             finally{restoring=false;}
-            MessageBox.Show(this,"Choix non enregistré. Vérifiez les droits sur le dossier des préférences.",
-                "Import de styles de repères",MessageBoxButtons.OK,MessageBoxIcon.Warning);
+            MessageBox.Show(this,I18n.T("Choix non enregistré. Vérifiez les droits sur le dossier des préférences."),
+                I18n.T("Import de styles de repères"),MessageBoxButtons.OK,MessageBoxIcon.Warning);
         };
         card.Controls.Add(conflictDefault,2,0);card.SetRowSpan(conflictDefault,2);
         return card;
     }
     TableLayoutPanel BuildSettings(){
-        var page=Stack(new[]{46,30,150,32,30,60,30,70,30,38,0},new[]{0});
+        var page=Stack(new[]{42,42,26,128,26,26,60,26,70,26,38,0},new[]{0});
         page.Padding=new Padding(16,3,16,7);
         var heading=Stack(new[]{0},new[]{0,202,172});
-        heading.Controls.Add(Caption("Paramètres",17,()=>Ink,true),0,0);
-        openShortcuts=Command("Raccourcis clavier…","\uE765",(s,e)=>EditShortcuts());
-        var colors=Command("Annotations et masquage…",null,(s,e)=>{
+        heading.Controls.Add(Caption(I18n.T("Paramètres"),17,()=>Ink,true),0,0);
+        openShortcuts=Command(I18n.T("Raccourcis clavier…"),"\uE765",(s,e)=>EditShortcuts());
+        var colors=Command(I18n.T("Annotations et masquage…"),null,(s,e)=>{
             using(var dialog=new MarkerWindow(MarkerStyle.Preferred,true))dialog.ShowDialog(this);
         });
         heading.Controls.Add(colors,1,0);
         heading.Controls.Add(openShortcuts,2,0);page.Controls.Add(heading,0,0);
-        page.Controls.Add(Caption("Apparence",12,()=>Ink,true),0,1);
+        page.Controls.Add(BuildLanguageSettings(),0,1);
+        page.Controls.Add(Caption(I18n.T("Apparence"),12,()=>Ink,true),0,2);
         var tiles=Stack(new[]{0},new[]{0,0,0});
         tiles.Padding=new Padding(0,4,0,0);
-        string[] labels={"Windows","Clair","Sombre"};
+        string[] labels={"Windows",I18n.T("Clair"),I18n.T("Sombre")};
         for(int i=0;i<themes.Length;i++){
             var tile=themes[i]=new ThemeTile((AppTheme)i,labels[i]);
             tile.Checked=tile.Choice==Fluent.Choice;
@@ -204,11 +205,11 @@ partial class Dashboard {
             };
             tiles.Controls.Add(tile,i,0);
         }
-        page.Controls.Add(tiles,0,2);
-        themeState=Caption("",9.5f,()=>Gray);page.Controls.Add(themeState,0,3);
-        page.Controls.Add(Caption("Import de styles de repères",12,()=>Ink,true),0,4);
-        page.Controls.Add(BuildConflictSettings(),0,5);
-        page.Controls.Add(Caption("Fenêtres",12,()=>Ink,true),0,6);
+        page.Controls.Add(tiles,0,3);
+        themeState=Caption("",9.5f,()=>Gray);page.Controls.Add(themeState,0,4);
+        page.Controls.Add(Caption(I18n.T("Import de styles de repères"),12,()=>Ink,true),0,5);
+        page.Controls.Add(BuildConflictSettings(),0,6);
+        page.Controls.Add(Caption(I18n.T("Fenêtres"),12,()=>Ink,true),0,7);
         placementCard=Stack(new[]{0},new[]{42,0,126,1},true);
         placementCard.Padding=new Padding(6,6,10,6);
         placementCard.Controls.Add(Symbol("\uE737",15,()=>Blue),0,0);
@@ -218,22 +219,22 @@ partial class Dashboard {
         placementHint.AutoEllipsis=false;
         text.Controls.Add(placementTitle,0,0);text.Controls.Add(placementHint,0,1);
         placementCard.Controls.Add(text,1,0);
-        cancelReset=Command("Annuler",null,(s,e)=>CancelWindowReset());
-        resetWindows=Command("Réinitialiser…",null,(s,e)=>RequestWindowReset());
+        cancelReset=Command(I18n.T("Annuler"),null,(s,e)=>CancelWindowReset());
+        resetWindows=Command(I18n.T("Réinitialiser…"),null,(s,e)=>RequestWindowReset());
         foreach(var button in new[]{cancelReset,resetWindows})button.Margin=new Padding(5,11,0,11);
         // Keep Cancel under the original click so a double-click cannot confirm.
         placementCard.Controls.Add(resetWindows,2,0);
         placementCard.Controls.Add(cancelReset,3,0);
-        page.Controls.Add(placementCard,0,7);
+        page.Controls.Add(placementCard,0,8);
         SetResetPrompt(false);
-        page.Controls.Add(Caption("À propos",12,()=>Ink,true),0,8);
+        page.Controls.Add(Caption(I18n.T("À propos"),12,()=>Ink,true),0,9);
         var about=Stack(new[]{0},new[]{43,0,148},true);
         about.Padding=new Padding(6,0,8,0);
         about.Controls.Add(Symbol("\uE722",14,()=>Blue),0,0);
         about.Controls.Add(Caption("ClickBadge   •   "+version.Text,10,()=>Ink,true),1,0);
-        openLicense=Command("Licence GPL v3",null,(s,e)=>ShowLicense());
+        openLicense=Command(I18n.T("Licence GPL v3"),null,(s,e)=>ShowLicense());
         openLicense.Margin=new Padding(4,3,0,3);
-        about.Controls.Add(openLicense,2,0);page.Controls.Add(about,0,9);
+        about.Controls.Add(openLicense,2,0);page.Controls.Add(about,0,10);
         ShowThemeState();
         return page;
     }
@@ -245,13 +246,13 @@ partial class Dashboard {
         confirmReset=confirm;
         SizeResetButtons(LayoutScale>0?LayoutScale:1);
         cancelReset.Visible=confirm;
-        resetWindows.Text=confirm?"Confirmer":"Réinitialiser…";
-        resetWindows.AccessibleName=confirm?"Confirmer la réinitialisation":"Réinitialiser la taille et la position de toutes les fenêtres";
+        resetWindows.Text=confirm?I18n.T("Confirmer"):I18n.T("Réinitialiser…");
+        resetWindows.AccessibleName=confirm?I18n.T("Confirmer la réinitialisation"):I18n.T("Réinitialiser la taille et la position de toutes les fenêtres");
         resetWindows.BackColor=confirm?Fluent.Danger:Fluent.Input;
-        placementTitle.Text=confirm?"Réinitialiser les 19 fenêtres ?":"Taille et position";
+        placementTitle.Text=confirm?I18n.T("Réinitialiser les 19 fenêtres ?"):I18n.T("Taille et position");
         placementHint.ForeColor=Gray;
-        placementHint.Text=confirm?"Le thème, les profils et les captures seront conservés.":
-            "Rétablir les dimensions et la position d’origine de toutes les fenêtres.";
+        placementHint.Text=confirm?I18n.T("Le thème, les profils et les captures seront conservés."):
+            I18n.T("Rétablir les dimensions et la position d’origine de toutes les fenêtres.");
     }
     void CancelWindowReset(){
         SetResetPrompt(false);
@@ -281,8 +282,8 @@ partial class Dashboard {
         }finally{resettingPlacement=false;}
         SetResetPrompt(false);
         placementHint.ForeColor=failures==0?Jade:Fluent.Danger;
-        placementHint.Text=failures==0?"Accueil recentré. Les autres fenêtres seront réinitialisées à leur prochaine ouverture.":
-            "Réinitialisation incomplète ("+failures+"). Vérifiez les fichiers ouverts et les droits d’accès.";
+        placementHint.Text=failures==0?I18n.T("Accueil recentré. Les autres fenêtres seront réinitialisées à leur prochaine ouverture."):
+            I18n.T("Réinitialisation incomplète (")+failures+I18n.T("). Vérifiez les fichiers ouverts et les droits d’accès.");
         resetWindows.Focus();
     }
     TableLayoutPanel licensePage;
@@ -292,12 +293,12 @@ partial class Dashboard {
         var page=Stack(new[]{46,32,58,0},new[]{0});
         page.Padding=new Padding(16,3,16,12);
         var heading=Stack(new[]{0},new[]{0,110});
-        heading.Controls.Add(Caption("Licence GNU GPL v3",16,()=>Ink,true),0,0);
-        backFromLicense=Command("Retour",null,(s,e)=>CloseLicense());
+        heading.Controls.Add(Caption(I18n.T("Licence GNU GPL v3"),16,()=>Ink,true),0,0);
+        backFromLicense=Command(I18n.T("Retour"),null,(s,e)=>CloseLicense());
         heading.Controls.Add(backFromLicense,1,0);
         page.Controls.Add(heading,0,0);
         page.Controls.Add(Caption("ClickBadge   •   © 2026 lambda-it-mu",11,()=>Ink,true),0,1);
-        page.Controls.Add(Caption("Logiciel libre, sans garantie dans les limites prévues par la loi. Vous pouvez le modifier et le redistribuer sous les conditions de la GNU GPL version 3 uniquement.",9.5f,()=>Gray),0,2);
+        page.Controls.Add(Caption(I18n.T("Logiciel libre, sans garantie dans les limites prévues par la loi. Vous pouvez le modifier et le redistribuer sous les conditions de la GNU GPL version 3 uniquement."),9.5f,()=>Gray),0,2);
         licenseText=new TextBox{ReadOnly=true,Multiline=true,ScrollBars=ScrollBars.Vertical,
             Dock=DockStyle.Fill,Font=new Font("Segoe UI",10),AccessibleName="GNU General Public License, version 3",
             MaxLength=0,Margin=new Padding(0,5,0,0)};
@@ -338,9 +339,9 @@ partial class Dashboard {
     }
     void ShowThemeState(){
         themeState.ForeColor=unsavedTheme?Fluent.Danger:Gray;
-        themeState.Text=unsavedTheme?"Enregistrement impossible. Ce thème ne s’appliquera qu’à cette ouverture.":
-            Fluent.Choice==AppTheme.Windows?"ClickBadge suit Windows. Le thème actuel est "+(Fluent.Dark?"sombre.":"clair."):
-            "Ce choix est enregistré pour votre compte. Le thème de Windows reste inchangé.";
+        themeState.Text=unsavedTheme?I18n.T("Enregistrement impossible. Ce thème ne s’appliquera qu’à cette ouverture."):
+            Fluent.Choice==AppTheme.Windows?I18n.T("ClickBadge suit Windows. Le thème actuel est ")+(Fluent.Dark?I18n.T("sombre."):I18n.T("clair.")):
+            I18n.T("Ce choix est enregistré pour votre compte. Le thème de Windows reste inchangé.");
     }
     void RefreshSystemTheme(){
         if(Visible&&Enabled&&!IsDisposed&&Fluent.Choice==AppTheme.Windows)ApplyTheme(AppTheme.Windows);

@@ -85,7 +85,7 @@ sealed class MarkerPlan {
         if(HasCustom&&numbers.Count(Custom)!=overrides.Count)throw Invalid();
     }
     static IOException Invalid(){
-        return new IOException("Style des repères illisible. Vérifiez le fichier Reperes.txt de la session.");
+        return new IOException(I18n.T("Style des repères illisible. Vérifiez le fichier Reperes.txt de la session."));
     }
     internal static MarkerPlan Read(string folder,int count){
         string path=Path.Combine(folder,MarkerStyle.FileName);
@@ -128,7 +128,7 @@ sealed class MarkerPlan {
 
 sealed partial class MarkerWindow : FluentForm {
     readonly ColorField ring,fill,number,mask;
-    readonly CheckBox automatic=new CheckBox{Text="Contraste automatique",AutoSize=true,Anchor=AnchorStyles.Left};
+    readonly CheckBox automatic=new CheckBox{Text=I18n.T("Contraste automatique"),AutoSize=true,Anchor=AnchorStyles.Left};
     readonly NumericUpDown width=Spin(1,10,1),size=Spin(75,200,5);
     readonly PictureBox preview=new PictureBox{Dock=DockStyle.Fill,SizeMode=PictureBoxSizeMode.Zoom};
     readonly Label hint=LabelFor(""),tone=LabelFor("");
@@ -151,7 +151,7 @@ sealed partial class MarkerWindow : FluentForm {
     }
     internal MarkerWindow(MarkerStyle initial,bool settings,MarkerStyle session=null,int selected=1,bool different=false):base(WindowRole.Annotations){
         mixed=different;
-        SuspendLayout();Text="ClickBadge   •   "+(settings?"Annotations et masquage":"Personnaliser les repères");
+        SuspendLayout();Text="ClickBadge   •   "+(settings?I18n.T("Annotations et masquage"):I18n.T("Personnaliser les repères"));
         Font=new Font("Segoe UI",10);StartPosition=FormStartPosition.CenterParent;
         AutoScaleDimensions=new SizeF(96,96);AutoScaleMode=AutoScaleMode.Dpi;AutoScroll=true;
         BackColor=Fluent.Canvas;ClientSize=new Size(604,546);
@@ -161,41 +161,41 @@ sealed partial class MarkerWindow : FluentForm {
         foreach(int h in new[]{40,44,0,42,42,42,37,37,44,32,49})
             page.RowStyles.Add(new RowStyle(SizeType.Absolute,h));
         page.RowStyles[2].SizeType=SizeType.Percent;page.RowStyles[2].Height=100;
-        var title=LabelFor(settings?"Annotations et masquage":"Personnaliser les repères");title.Font=new Font("Segoe UI",16,FontStyle.Bold);
+        var title=LabelFor(settings?I18n.T("Annotations et masquage"):I18n.T("Personnaliser les repères"));title.Font=new Font("Segoe UI",16,FontStyle.Bold);
         page.Controls.Add(title,0,0);page.SetColumnSpan(title,3);
         page.Controls.Add(preview,0,2);page.SetColumnSpan(preview,3);
-        ring=new ColorField("Cercle",initial.Ring);fill=new ColorField("Fond du numéro",initial.Fill);
-        number=new ColorField("Numéro",initial.Number);
-        mask=new ColorField("Masque",OpaqueColor.DefaultMask);
+        ring=new ColorField(I18n.T("Cercle"),initial.Ring);fill=new ColorField(I18n.T("Fond du numéro"),initial.Fill);
+        number=new ColorField(I18n.T("Numéro"),initial.Number);
+        mask=new ColorField(I18n.T("Masque"),OpaqueColor.DefaultMask);
         var fields=new Control[]{ring,fill,number,width,size,mask};
-        string[] labels={"Cercle","Fond du numéro","Numéro","Épaisseur (px)","Taille du badge (%)","Masque par défaut"};
+        string[] labels={I18n.T("Cercle"),I18n.T("Fond du numéro"),I18n.T("Numéro"),I18n.T("Épaisseur (px)"),I18n.T("Taille du badge (%)"),I18n.T("Masque par défaut")};
         for(int i=0;i<(settings?6:5);i++){
             page.Controls.Add(LabelFor(labels[i]),0,i+3);page.Controls.Add(fields[i],1,i+3);fields[i].AccessibleName=labels[i];
         }
         page.Controls.Add(automatic,2,5);
         page.Controls.Add(tone,2,4);
-        page.Controls.Add(LabelFor("Couleurs au format #RRGGBB"),2,3);
+        page.Controls.Add(LabelFor(I18n.T("Couleurs au format #RRGGBB")),2,3);
         page.Controls.Add(hint,0,9);page.SetColumnSpan(hint,3);
         var actions=new FlowLayoutPanel{Dock=DockStyle.Fill,WrapContents=false,FlowDirection=FlowDirection.RightToLeft,Margin=Padding.Empty};
-        apply=ActionFor(settings?"Enregistrer":"Appliquer",Fluent.Accent,(s,e)=>{
+        apply=ActionFor(settings?I18n.T("Enregistrer"):I18n.T("Appliquer"),Fluent.Accent,(s,e)=>{
             if(settings&&(!Result.Save()||!OpaqueColor.SaveMask(mask.Value))){
-                MessageBox.Show(this,"Enregistrement incomplet. Vérifiez le dossier de préférences.");return;
+                MessageBox.Show(this,I18n.T("Enregistrement incomplet. Vérifiez le dossier de préférences."));return;
             }
             DialogResult=DialogResult.OK;
         });
-        var cancel=ActionFor("Annuler",Fluent.Ink,(s,e)=>DialogResult=DialogResult.Cancel);
-        reset=ActionFor("Rétablir les valeurs par défaut",Fluent.Ink,(s,e)=>{
+        var cancel=ActionFor(I18n.T("Annuler"),Fluent.Ink,(s,e)=>DialogResult=DialogResult.Cancel);
+        reset=ActionFor(I18n.T("Rétablir les valeurs par défaut"),Fluent.Ink,(s,e)=>{
             LoadStyle(settings||WholeSession?MarkerStyle.Standard:session);
             if(settings)mask.Value=Color.Black;
         });
         if(!settings){
-            scope=new FluentComboBox{DropDownStyle=ComboBoxStyle.DropDownList,AccessibleName="Appliquer à",
+            scope=new FluentComboBox{DropDownStyle=ComboBoxStyle.DropDownList,AccessibleName=I18n.T("Appliquer à"),
                 Anchor=AnchorStyles.Left|AnchorStyles.Right};
-            scope.Items.Add(selected==1?"Cette capture":"Sélection ("+selected+" captures)");
-            scope.Items.Add("Toute la session");
-            page.Controls.Add(LabelFor("Appliquer à"),0,8);page.Controls.Add(scope,1,8);page.SetColumnSpan(scope,2);
+            scope.Items.Add(selected==1?I18n.T("Cette capture"):I18n.T("Sélection (")+selected+I18n.T(" captures)"));
+            scope.Items.Add(I18n.T("Toute la session"));
+            page.Controls.Add(LabelFor(I18n.T("Appliquer à")),0,8);page.Controls.Add(scope,1,8);page.SetColumnSpan(scope,2);
             scope.SelectedIndexChanged+=(s,e)=>{
-                reset.Text=WholeSession?"Rétablir les valeurs par défaut":"Reprendre le style de la session";
+                reset.Text=WholeSession?I18n.T("Rétablir les valeurs par défaut"):I18n.T("Reprendre le style de la session");
                 UpdateSample();
             };
             scope.SelectedIndex=0;
@@ -219,15 +219,15 @@ sealed partial class MarkerWindow : FluentForm {
     void UpdateSample(){
         number.Enabled=!automatic.Checked;
         apply.Enabled=ValidFields;
-        hint.Text=!ValidFields?"Utilisez six chiffres hexadécimaux après #.":mask.Parent!=null?
-            "Ces réglages s’appliquent aux prochaines captures et aux prochains masques.":
-            WholeSession?"Ce choix remplace aussi les styles individuels de la session.":
-            mixed?"Styles différents. La sélection recevra le style affiché.":
-            "Seules les captures sélectionnées et conservées seront modifiées.";
+        hint.Text=!ValidFields?I18n.T("Utilisez six chiffres hexadécimaux après #."):mask.Parent!=null?
+            I18n.T("Ces réglages s’appliquent aux prochaines captures et aux prochains masques."):
+            WholeSession?I18n.T("Ce choix remplace aussi les styles individuels de la session."):
+            mixed?I18n.T("Styles différents. La sélection recevra le style affiché."):
+            I18n.T("Seules les captures sélectionnées et conservées seront modifiées.");
         if(!ValidFields){RefreshLibrary();return;}
         Result=new MarkerStyle(ring.Value,fill.Value,number.Value,automatic.Checked,(int)width.Value,(int)size.Value);
         RefreshLibrary();
-        tone.Text=automatic.Checked?"Numéro automatique • "+(Result.Ink==Color.White?"blanc":"noir"):"";
+        tone.Text=automatic.Checked?I18n.T("Numéro automatique • ")+(Result.Ink==Color.White?I18n.T("blanc"):I18n.T("noir")):"";
         var old=preview.Image;
         preview.Image=Sample(Result,mask.Parent==null?(Color?)null:mask.Value);
         if(old!=null)old.Dispose();

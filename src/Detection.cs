@@ -131,7 +131,7 @@ sealed class OcrReport {
             string[] blocks={"192.0.2.","198.51.100.","203.0.113."};
             return n<=762?blocks[(n-1)/254]+((n-1)%254+1):"ip-"+n+".invalid";
         }
-        return "Exemple "+n.ToString("D2");
+        return I18n.T("Exemple ")+n.ToString("D2");
     }
     static List<KeyValuePair<string,Regex>> Patterns(string extra,OcrProfile profile,bool matchCase,bool wholeWord){
         var patterns=new List<KeyValuePair<string,Regex>>();
@@ -229,7 +229,7 @@ sealed class OcrReport {
         return Groups.Any(g=>g.Enabled&&g.Substitute.Length>0&&originals.Contains(Spaces.Replace(g.Substitute,"")));
     }
     public MaskPlan[] Build(MaskPlan[] prior){
-        if(Groups.Any(g=>g.Enabled&&g.PendingChoice))throw new InvalidOperationException("Conflit OCR à résoudre.");
+        if(Groups.Any(g=>g.Enabled&&g.PendingChoice))throw new InvalidOperationException(I18n.T("Conflit OCR à résoudre."));
         var plans=(MaskPlan[])prior.Clone();
         Color tint=OpaqueColor.DefaultMask;
         var byPage=Groups.Where(g=>g.Enabled).SelectMany(g=>g.Hits.Select(h=>new {Hit=h,Value=g.Substitute})).ToLookup(v=>v.Hit.Index);

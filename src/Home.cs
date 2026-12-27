@@ -79,16 +79,16 @@ partial class Dashboard {
         brand=Caption("ClickBadge",12.5f,()=>Ink,true);app.Controls.Add(brand,1,0);rail.Controls.Add(app,0,0);
         captureSection=Caption("Session",9,()=>Gray,true);captureSection.Margin=new Padding(20,0,0,0);
         rail.Controls.Add(captureSection,0,1);
-        home=Nav("Nouvelle capture","\uE722",2,(s,e)=>{ShowPage(false);});
+        home=Nav(I18n.T("Nouvelle capture"),"\uE722",2,(s,e)=>{ShowPage(false);});
         home.Current=true;
-        sort=Nav("Modifier les captures…","\uE70F",3,(s,e)=>SortCaptures());
-        Nav("Ouvrir le dossier","\uE8B7",4,(s,e)=>Open());
+        sort=Nav(I18n.T("Modifier les captures…"),"\uE70F",3,(s,e)=>SortCaptures());
+        Nav(I18n.T("Ouvrir le dossier"),"\uE8B7",4,(s,e)=>Open());
         hotkeys=Stack(new[]{23,21,23,23,23,23,0},new[]{84,0});
         hotkeys.Margin=new Padding(16,6,6,0);
-        var title=Caption("Raccourcis",10,()=>Ink,true);
+        var title=Caption(I18n.T("Raccourcis"),10,()=>Ink,true);
         hotkeys.Controls.Add(title,0,0);hotkeys.SetColumnSpan(title,2);
-        keys=Caption("Sur la cible au premier plan",9,()=>Gray);hotkeys.Controls.Add(keys,0,1);hotkeys.SetColumnSpan(keys,2);
-        string[] labels={"Manuelle","Avec repère","Pause / reprise","Arrêt"};
+        keys=Caption(I18n.T("Sur la cible au premier plan"),9,()=>Gray);hotkeys.Controls.Add(keys,0,1);hotkeys.SetColumnSpan(keys,2);
+        string[] labels={I18n.T("Manuelle"),I18n.T("Avec repère"),I18n.T("Pause / reprise"),I18n.T("Arrêt")};
         for(int i=0;i<4;i++){
             var key=shortcutLabels[i]=Caption("",9,()=>Ink,true);
             refreshCaptions+=()=>key.BackColor=Fluent.Active;
@@ -98,16 +98,16 @@ partial class Dashboard {
         }
         RefreshShortcutRail();
         rail.Controls.Add(hotkeys,0,9);
-        section=Caption("Reconnaissance de texte",9,()=>Gray,true);section.Margin=new Padding(20,0,0,0);rail.Controls.Add(section,0,5);
-        rules=Nav("Profils et règles OCR…","\uE8A5",6,(s,e)=>{
+        section=Caption(I18n.T("Reconnaissance de texte"),9,()=>Gray,true);section.Margin=new Padding(20,0,0,0);rail.Controls.Add(section,0,5);
+        rules=Nav(I18n.T("Profils et règles OCR…"),"\uE8A5",6,(s,e)=>{
             using(var manager=new RuleManager(new ProfileStore()))manager.ShowDialog(this);
         });
-        links=Nav("Associations…","\uE71B",7,(s,e)=>{
+        links=Nav(I18n.T("Associations…"),"\uE71B",7,(s,e)=>{
             using(var dialog=new RuleManager.LinkWindow(new ProfileStore(),""))dialog.ShowDialog(this);
         });
-        share=Nav("Partager un profil OCR…","\uE72D",8,(s,e)=>ShareWindow.Open(this,new ProfileStore()));
-        version=Caption("Version 1.40.0",9,()=>Gray);version.Margin=new Padding(21,0,0,0);
-        preferences=Nav("Paramètres","\uE713",10,(s,e)=>ShowPage(true));
+        share=Nav(I18n.T("Partager un profil OCR…"),"\uE72D",8,(s,e)=>ShareWindow.Open(this,new ProfileStore()));
+        version=Caption("Version 1.41.0",9,()=>Gray);version.Margin=new Padding(21,0,0,0);
+        preferences=Nav(I18n.T("Paramètres"),"\uE713",10,(s,e)=>ShowPage(true));
         rail.Controls.Add(version,0,11);
         shell.Controls.Add(rail,0,0);
     }
@@ -149,7 +149,7 @@ partial class Dashboard {
             capturePage.RowStyles[4].Height=wide?0:24*scale;
             capturePage.RowStyles[5].Height=wide?0:117*scale;
             recording.Margin=new Padding(wide?(int)(10*scale):0,0,0,0);
-            settingsPage.RowStyles[2].Height=Math.Max(104,Math.Min(206,150+(height-550)*0.70f))*scale;
+            settingsPage.RowStyles[3].Height=Math.Max(90,Math.Min(190,128+(height-550)*0.70f))*scale;
         }finally{
             capturePage.ResumeLayout(true);shell.ResumeLayout(true);
             arranging=false;
@@ -164,51 +164,51 @@ partial class Dashboard {
         var body=capturePage=Stack(new[]{47,86,0,39,24,117,39,43},new[]{0,1});
         body.Padding=new Padding(16,3,16,7);
         var header=Stack(new[]{0},new[]{0,98,133});
-        header.Controls.Add(Caption("Nouvelle capture",16,()=>Ink,true),0,0);
-        counter=Caption("0 image",10,()=>Gray);counter.TextAlign=ContentAlignment.MiddleRight;
-        badge=Caption("Configuration",10,()=>Gray,true);badge.TextAlign=ContentAlignment.MiddleRight;
+        header.Controls.Add(Caption(I18n.T("Nouvelle capture"),16,()=>Ink,true),0,0);
+        counter=Caption(I18n.T("0 image"),10,()=>Gray);counter.TextAlign=ContentAlignment.MiddleRight;
+        badge=Caption(I18n.T("Configuration"),10,()=>Gray,true);badge.TextAlign=ContentAlignment.MiddleRight;
         header.Controls.Add(counter,1,0);header.Controls.Add(badge,2,0);body.Controls.Add(header,0,0);
         var sourceCard=Stack(new[]{0,0},new[]{27,67,0,137},true);
         sourceCard.Padding=new Padding(9,4,10,4);
         sourceCard.Controls.Add(Symbol("\uE737",12,()=>Ink),0,0);
-        sourceLabel=Caption("Fenêtre",10,()=>Ink);sourceCard.Controls.Add(sourceLabel,1,0);
-        windows.AccessibleName="Fenêtre à capturer";mode.AccessibleName="Mode de capture";
+        sourceLabel=Caption(I18n.T("Fenêtre"),10,()=>Ink);sourceCard.Controls.Add(sourceLabel,1,0);
+        windows.AccessibleName=I18n.T("Fenêtre à capturer");mode.AccessibleName=I18n.T("Mode de capture");
         foreach(var list in new[]{windows,mode}){
             list.Anchor=AnchorStyles.Left|AnchorStyles.Right;
             list.DropDownStyle=ComboBoxStyle.DropDownList;list.Margin=new Padding(0,2,9,2);
         }
         windows.DropDownWidth=760;
         var host=new Panel{Dock=DockStyle.Fill,Margin=Padding.Empty};
-        zoneLabel=Caption("Tracez une zone avec la souris",9.5f,()=>Ink);zoneLabel.Visible=false;
+        zoneLabel=Caption(I18n.T("Tracez une zone avec la souris"),9.5f,()=>Ink);zoneLabel.Visible=false;
         host.Controls.Add(zoneLabel);host.Controls.Add(windows);
         host.Resize+=(s,e)=>windows.SetBounds(0,(host.Height-windows.Height)/2,Math.Max(1,host.Width-windows.Margin.Right),windows.Height);
         sourceCard.Controls.Add(host,2,0);
-        refresh=Command("Actualiser","\uE72C",(s,e)=>{if(ZoneMode)SelectArea();else Reload();});sourceCard.Controls.Add(refresh,3,0);
+        refresh=Command(I18n.T("Actualiser"),"\uE72C",(s,e)=>{if(ZoneMode)SelectArea();else Reload();});sourceCard.Controls.Add(refresh,3,0);
         sourceCard.Controls.Add(Symbol("\uE7F4",12,()=>Ink),0,1);sourceCard.Controls.Add(Caption("Mode",10,()=>Ink),1,1);
-        mode.Items.AddRange(new[]{"Fenêtre entière","Onglet actif uniquement","Zone de l’écran"});
-        tips.SetToolTip(mode,"Onglet actif uniquement pour les navigateurs Web, l’Explorateur de fichiers de Windows 11, Notepad++ et Windows Terminal. Zone de l’écran enregistre tout ce qui est visible dans le rectangle choisi.");
+        mode.Items.AddRange(new[]{I18n.T("Fenêtre entière"),I18n.T("Onglet actif uniquement"),I18n.T("Zone de l’écran")});
+        tips.SetToolTip(mode,I18n.T("Onglet actif uniquement pour les navigateurs Web, l’Explorateur de fichiers de Windows 11, Notepad++ et Windows Terminal. Zone de l’écran enregistre tout ce qui est visible dans le rectangle choisi."));
         mode.SelectedIndex=0;
         sourceCard.Controls.Add(mode,2,1);
-        check=Command("Vérifier l’aperçu",null,async(s,e)=>await Inspect());sourceCard.Controls.Add(check,3,1);
+        check=Command(I18n.T("Vérifier l’aperçu"),null,async(s,e)=>await Inspect());sourceCard.Controls.Add(check,3,1);
         body.Controls.Add(sourceCard,0,1);
         preview.BackColor=Fluent.Preview;preview.Dock=DockStyle.Fill;preview.Margin=new Padding(0,8,0,0);
-        preview.SizeMode=PictureBoxSizeMode.Zoom;preview.AccessibleName="Aperçu local";
+        preview.SizeMode=PictureBoxSizeMode.Zoom;preview.AccessibleName=I18n.T("Aperçu local");
         preview.Paint+=(s,e)=>{
             if(preview.Image!=null)return;
             var bounds=preview.ClientRectangle;
             int center=bounds.Height/2;
             Fluent.Icon(e.Graphics,"\uE7F4",new Rectangle(0,0,bounds.Width,center),Gray,21*Fluent.Scale(preview,e.Graphics)*96/e.Graphics.DpiX);
-            TextRenderer.DrawText(e.Graphics,"Aperçu de la capture",preview.Font,new Rectangle(0,center,bounds.Width,center),
+            TextRenderer.DrawText(e.Graphics,I18n.T("Aperçu de la capture"),preview.Font,new Rectangle(0,center,bounds.Width,center),
                 Gray,TextFormatFlags.HorizontalCenter|TextFormatFlags.Top);
         };
         body.Controls.Add(preview,0,2);
         note=Caption("",9.3f,()=>Gray);body.Controls.Add(note,0,3);
-        recordingTitle=Caption("Enregistrement",11,()=>Ink,true);body.Controls.Add(recordingTitle,0,4);
+        recordingTitle=Caption(I18n.T("Enregistrement"),11,()=>Ink,true);body.Controls.Add(recordingTitle,0,4);
         var settings=recording=Stack(new[]{35,35,39},new[]{0},true);
         settings.Padding=new Padding(10,4,10,4);
         ((SettingToggle)automatic).Glyph="\uE962";((SettingToggle)follow).Glyph="\uE916";
-        automatic.Text="Capturer les clics gauche et droit";automatic.Checked=true;
-        follow.Text="Ajouter le résultat après 1 seconde";
+        automatic.Text=I18n.T("Capturer les clics gauche et droit");automatic.Checked=true;
+        follow.Text=I18n.T("Ajouter le résultat après 1 seconde");
         automatic.CheckedChanged+=(s,e)=>{follow.Enabled=automatic.Checked;if(!automatic.Checked)follow.Checked=false;};
         settings.Controls.Add(automatic,0,0);settings.Controls.Add(follow,0,1);
         var directory=Stack(new[]{0},new[]{35,0,96,79});
@@ -217,13 +217,13 @@ partial class Dashboard {
         tips.SetToolTip(folder,folder.Text);
         folder.TextChanged+=(s,e)=>tips.SetToolTip(folder,folder.Text);
         directory.Controls.Add(folder,1,0);
-        choose=Command("Dossier…",null,(s,e)=>Pick());directory.Controls.Add(choose,2,0);
-        directory.Controls.Add(Command("Ouvrir",null,(s,e)=>Open()),3,0);settings.Controls.Add(directory,0,2);
+        choose=Command(I18n.T("Dossier…"),null,(s,e)=>Pick());directory.Controls.Add(choose,2,0);
+        directory.Controls.Add(Command(I18n.T("Ouvrir"),null,(s,e)=>Open()),3,0);settings.Controls.Add(directory,0,2);
         body.Controls.Add(settings,0,5);
         var actions=Stack(new[]{0},new[]{0,120,120});
-        go=Command("Démarrer","\uE768",(s,e)=>Start());go.Margin=new Padding(0,5,0,5);
+        go=Command(I18n.T("Démarrer"),"\uE768",(s,e)=>Start());go.Margin=new Padding(0,5,0,5);
         pause=Command("Pause","\uE769",(s,e)=>Toggle());
-        stop=Command("Arrêter","\uE71A",(s,e)=>End("Session terminée. Les images déjà écrites sont conservées."));
+        stop=Command(I18n.T("Arrêter"),"\uE71A",(s,e)=>End(I18n.T("Session terminée. Les images déjà écrites sont conservées.")));
         actions.Controls.Add(go,0,0);actions.Controls.Add(pause,1,0);actions.Controls.Add(stop,2,0);
         body.Controls.Add(actions,0,7);
         status=Caption("",9.5f,()=>Ink);body.Controls.Add(status,0,6);

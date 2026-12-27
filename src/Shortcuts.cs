@@ -52,7 +52,7 @@ static class Shortcuts {
     internal static string Unavailable(IntPtr window,Keys[] values){
         const int probe=100;
         foreach(var chord in values){
-            if(!Register(window,probe,chord))return Label(chord)+" est indisponible dans Windows.";
+            if(!Register(window,probe,chord))return Label(chord)+I18n.T(" est indisponible dans Windows.");
             UnregisterHotKey(window,probe);
         }
         return null;
@@ -60,22 +60,22 @@ static class Shortcuts {
 }
 
 partial class Dashboard {
-    readonly string[] shortcutNames={"Capture manuelle","Capture avec repère","Pause / reprise","Arrêt"};
+    readonly string[] shortcutNames={I18n.T("Capture manuelle"),I18n.T("Capture avec repère"),I18n.T("Pause / reprise"),I18n.T("Arrêt")};
     readonly Label[] shortcutLabels=new Label[4],shortcutActions=new Label[4];
     // Help must remain available while the capture target has focus.
     readonly ToolTip shortcutTips=new ToolTip{ShowAlways=true,InitialDelay=450,ReshowDelay=100,AutoPopDelay=10000};
-    static readonly string[] shortcutHelp={
-        " pour capturer la zone (fenêtre ou onglet).",
-        " pour capturer la zone (fenêtre ou onglet) en marquant l’emplacement de la souris.",
-        " pour suspendre les captures pendant une saisie confidentielle.\r\nAppuyez de nouveau pour reprendre les captures.",
-        " pour terminer la session."
+    readonly string[] shortcutHelp={
+        I18n.T(" pour capturer la zone (fenêtre ou onglet)."),
+        I18n.T(" pour capturer la zone (fenêtre ou onglet) en marquant l’emplacement de la souris."),
+        I18n.T(" pour suspendre les captures pendant une saisie confidentielle.\r\nAppuyez de nouveau pour reprendre les captures."),
+        I18n.T(" pour terminer la session.")
     };
     void RefreshShortcutRail(){
         for(int i=0;i<shortcuts.Length;i++){
             string label=Shortcuts.Label(shortcuts[i]);
             shortcutLabels[i].Text=label;
             string help=label+shortcutHelp[i];
-            if(ZoneMode&&i<2)help=help.Replace("la zone (fenêtre ou onglet)","la zone de l’écran");
+            if(ZoneMode&&i<2)help=help.Replace(I18n.T("la zone (fenêtre ou onglet)"),I18n.T("la zone de l’écran"));
             foreach(var part in new[]{shortcutLabels[i],shortcutActions[i]}){
                 shortcutTips.SetToolTip(part,help);
                 part.AccessibleDescription=help;
@@ -91,8 +91,8 @@ partial class Dashboard {
     TableLayoutPanel BuildShortcuts(){
         var page=Stack(new[]{46,44,52,52,52,52,52,0,44},new[]{0});
         page.Padding=new Padding(16,3,16,12);
-        page.Controls.Add(Caption("Raccourcis clavier",17,()=>Ink,true),0,0);
-        page.Controls.Add(Caption("Choisissez une commande, puis appuyez sur Ctrl, Alt ou Alt Gr avec une lettre de A à Z.",10,()=>Gray),0,1);
+        page.Controls.Add(Caption(I18n.T("Raccourcis clavier"),17,()=>Ink,true),0,0);
+        page.Controls.Add(Caption(I18n.T("Choisissez une commande, puis appuyez sur Ctrl, Alt ou Alt Gr avec une lettre de A à Z."),10,()=>Gray),0,1);
         string[] icons={"\uE722","\uE77C","\uE769","\uE71A"};
         for(int i=0;i<4;i++){
             int index=i;
@@ -113,17 +113,17 @@ partial class Dashboard {
         var warning=Stack(new[]{0},new[]{40,0},true);
         warning.Padding=new Padding(4,2,10,2);
         warning.Controls.Add(Symbol("\uE946",14,()=>Blue),0,0);
-        warning.Controls.Add(Caption("Ces touches ont priorité sur la fenêtre cible ou, en mode Zone de l’écran, dans toutes les applications. Alt Gr équivaut à Ctrl + Alt.",9.3f,()=>Ink),1,0);
+        warning.Controls.Add(Caption(I18n.T("Ces touches ont priorité sur la fenêtre cible ou, en mode Zone de l’écran, dans toutes les applications. Alt Gr équivaut à Ctrl + Alt."),9.3f,()=>Ink),1,0);
         page.Controls.Add(warning,0,7);
         var actions=Stack(new[]{0},new[]{252,0,100,124});
-        resetShortcuts=Command("Rétablir les raccourcis par défaut",null,(s,e)=>{
+        resetShortcuts=Command(I18n.T("Rétablir les raccourcis par défaut"),null,(s,e)=>{
             draft=Shortcuts.Defaults();listening=-1;UpdateEditor();
         });
         resetShortcuts.Margin=new Padding(0,5,0,5);
         actions.Controls.Add(resetShortcuts,0,0);
-        backShortcuts=Command("Retour",null,(s,e)=>ShowPage(true));
+        backShortcuts=Command(I18n.T("Retour"),null,(s,e)=>ShowPage(true));
         actions.Controls.Add(backShortcuts,2,0);
-        saveShortcuts=Command("Enregistrer",null,(s,e)=>SaveShortcuts());
+        saveShortcuts=Command(I18n.T("Enregistrer"),null,(s,e)=>SaveShortcuts());
         actions.Controls.Add(saveShortcuts,3,0);
         page.Controls.Add(actions,0,8);
         return page;
@@ -142,20 +142,20 @@ partial class Dashboard {
             var button=editShortcut[i];
             bool repeated=draft.Count(k=>k==draft[i])>1;
             duplicate|=repeated;
-            button.Text=i==listening?"En attente…":Shortcuts.Label(draft[i]);
-            button.AccessibleName=shortcutNames[i]+", "+button.Text+", modifier";
+            button.Text=i==listening?I18n.T("En attente…"):Shortcuts.Label(draft[i]);
+            button.AccessibleName=shortcutNames[i]+", "+button.Text+I18n.T(", modifier");
             button.Glyph=i==listening?null:"\uE70F";
             button.BackColor=i==listening?Jade:repeated?Fluent.Danger:Fluent.Input;
             button.Invalidate();
         }
-        if(error==null&&listening<0&&duplicate)error="Raccourci en double. Modifiez l’une des commandes en rouge.";
+        if(error==null&&listening<0&&duplicate)error=I18n.T("Raccourci en double. Modifiez l’une des commandes en rouge.");
         bool changed=!draft.SequenceEqual(shortcuts);
-        backShortcuts.AccessibleName=backShortcuts.Text=changed||listening>=0?"Annuler":"Retour";
+        backShortcuts.AccessibleName=backShortcuts.Text=changed||listening>=0?I18n.T("Annuler"):I18n.T("Retour");
         saveShortcuts.Enabled=!duplicate&&listening<0&&changed;
         saveShortcuts.BackColor=Jade;
         shortcutMessage.ForeColor=error==null?Blue:Fluent.Danger;
-        shortcutMessage.Text=error??(listening>=0?"Appuyez sur le raccourci souhaité ou sur Échap pour annuler la saisie.":
-            changed?"Enregistrez pour appliquer ces raccourcis aux prochaines sessions.":"Ces raccourcis sont enregistrés pour votre compte Windows.");
+        shortcutMessage.Text=error??(listening>=0?I18n.T("Appuyez sur le raccourci souhaité ou sur Échap pour annuler la saisie."):
+            changed?I18n.T("Enregistrez pour appliquer ces raccourcis aux prochaines sessions."):I18n.T("Ces raccourcis sont enregistrés pour votre compte Windows."));
     }
     bool ShortcutInput(Keys key){
         if(key==Keys.Escape){
@@ -167,7 +167,7 @@ partial class Dashboard {
         var code=key&Keys.KeyCode;
         if(code==Keys.ControlKey||code==Keys.Menu||code==Keys.ShiftKey)return true;
         if(!Shortcuts.Allowed(key)||(GetAsyncKeyState((int)Keys.LWin)&0x8000)!=0||(GetAsyncKeyState((int)Keys.RWin)&0x8000)!=0){
-            UpdateEditor("Utilisez Ctrl, Alt ou Alt Gr avec une lettre de A à Z, sans Maj.");
+            UpdateEditor(I18n.T("Utilisez Ctrl, Alt ou Alt Gr avec une lettre de A à Z, sans Maj."));
             return true;
         }
         draft[listening]=key;listening=-1;
@@ -177,8 +177,8 @@ partial class Dashboard {
     void SaveShortcuts(){
         if(!saveShortcuts.Enabled||album!=null||draft==null)return;
         string error=Shortcuts.Unavailable(Handle,draft);
-        if(error!=null){UpdateEditor(error+" Choisissez un autre raccourci.");return;}
-        if(!Shortcuts.Save(draft)){UpdateEditor("Enregistrement impossible. Vérifiez vos droits d’accès.");return;}
+        if(error!=null){UpdateEditor(error+I18n.T(" Choisissez un autre raccourci."));return;}
+        if(!Shortcuts.Save(draft)){UpdateEditor(I18n.T("Enregistrement impossible. Vérifiez vos droits d’accès."));return;}
         shortcuts=(Keys[])draft.Clone();
         RefreshShortcutRail();
         UpdateEditor();
@@ -205,8 +205,8 @@ partial class Dashboard {
         }
         hotkeyConflict=failed!=null;
         keys.ForeColor=hotkeyConflict?Fluent.Danger:Gray;
-        keys.Text=hotkeyConflict?failed+" indisponible":active&&source!=null&&source.IsRegion?"Toutes les applications":"Sur la cible au premier plan";
-        if(hotkeyConflict)status.Text=keys.Text+". Utilisez les boutons Pause et Arrêter.";
+        keys.Text=hotkeyConflict?failed+I18n.T(" indisponible"):active&&source!=null&&source.IsRegion?I18n.T("Toutes les applications"):I18n.T("Sur la cible au premier plan");
+        if(hotkeyConflict)status.Text=keys.Text+I18n.T(". Utilisez les boutons Pause et Arrêter.");
     }
     protected override void OnHandleDestroyed(EventArgs e){
         SyncShortcuts(false);

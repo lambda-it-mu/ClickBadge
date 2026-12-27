@@ -10,10 +10,11 @@ using System.Runtime.InteropServices;
 [assembly: AssemblyCopyright("Copyright (C) 2026 lambda-it-mu")]
 [assembly: AssemblyDescription("ClickBadge - GNU GPL v3 (GPL-3.0-only)")]
 [assembly: AssemblyProduct("ClickBadge")]
-[assembly: AssemblyInformationalVersion("1.40.0")]
-[assembly: AssemblyVersion("1.40.0.0")]
+[assembly: AssemblyInformationalVersion("1.41.0")]
+[assembly: AssemblyVersion("1.41.0.0")]
 class Program {
     [STAThread] static int Main(string[] args) {
+        I18n.Initialize(args.Length==0);
         if(args.Length!=0 && !(args.Length==1 && args[0]=="--test"))
             return CommandLine.Run(args);
         RunDesktop(args);
@@ -70,6 +71,14 @@ class Program {
             };
             Application.Run(f);return;
         }
-        Application.Run(new Dashboard());
+        Dashboard.State state=null;
+        do{
+            using(var dashboard=new Dashboard()){
+                if(state!=null)dashboard.Restore(state);
+                Application.Run(dashboard);
+                state=dashboard.Reopen;
+            }
+            if(state!=null)I18n.Select(state.Language);
+        }while(state!=null);
     }
 }

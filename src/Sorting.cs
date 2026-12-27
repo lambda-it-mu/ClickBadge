@@ -13,7 +13,7 @@ static class LocalSession {
     internal static string DirectoryPath(string input){
         string path=Path.GetFullPath(input);
         if(path.StartsWith(@"\\",StringComparison.Ordinal)||new DriveInfo(Path.GetPathRoot(path)).DriveType==DriveType.Network)
-            throw new IOException("Choisissez une session sur un disque local.");
+            throw new IOException(I18n.T("Choisissez une session sur un disque local."));
         var chain=new Stack<DirectoryInfo>();
         for(var dir=new DirectoryInfo(path);dir!=null;dir=dir.Parent)chain.Push(dir);
         foreach(var dir in chain){
@@ -22,7 +22,7 @@ static class LocalSession {
             catch(DirectoryNotFoundException){break;}
             catch(FileNotFoundException){break;}
             if((attributes&FileAttributes.ReparsePoint)!=0||(attributes&FileAttributes.Directory)==0)
-                throw new IOException("Choisissez un dossier local sans lien ni jonction.");
+                throw new IOException(I18n.T("Choisissez un dossier local sans lien ni jonction."));
         }
         return path;
     }
@@ -39,18 +39,18 @@ sealed class CaptureRow {
     readonly MarkerStyle originalStyle;
     public CaptureRow(string folder,string line,MarkerPlan markers){
         string[] f=line.Split(';');
-        if(f.Length!=7)throw new FormatException("Ligne incomplète dans Etapes.csv.");
+        if(f.Length!=7)throw new FormatException(I18n.T("Ligne incomplète dans Etapes.csv."));
         Number=Positive(f[0]);originalStyle=markers.For(Number);Time=f[1];Kind=f[2];
         DateTimeOffset.ParseExact(Time,"yyyy-MM-dd HH:mm:ss.fff zzz",CultureInfo.InvariantCulture);
         if(!new[]{"gauche","droit","repere","manuel","resultat"}.Contains(Kind))
-            throw new FormatException("Action inconnue à l’étape "+Number+".");
+            throw new FormatException(I18n.T("Action inconnue à l’étape ")+Number+".");
         Width=Positive(f[5]);Height=Positive(f[6]);
         if(Kind=="manuel"||Kind=="resultat"){
-            if(f[3]!=""||f[4]!="")throw new FormatException("Coordonnées inattendues.");
+            if(f[3]!=""||f[4]!="")throw new FormatException(I18n.T("Coordonnées inattendues."));
         }else{
             int x=int.Parse(f[3],NumberStyles.None,CultureInfo.InvariantCulture);
             int y=int.Parse(f[4],NumberStyles.None,CultureInfo.InvariantCulture);
-            if(x>=Width||y>=Height)throw new FormatException("Repère hors de l’image.");
+            if(x>=Width||y>=Height)throw new FormatException(I18n.T("Repère hors de l’image."));
             Click=new Point(x,y);
         }
         Raw=Path.Combine(folder,"Originaux",Name);
@@ -59,16 +59,16 @@ sealed class CaptureRow {
     }
     static int Positive(string value){
         int n=int.Parse(value,NumberStyles.None,CultureInfo.InvariantCulture);
-        if(n<1)throw new FormatException("Valeur incorrecte dans Etapes.csv.");
+        if(n<1)throw new FormatException(I18n.T("Valeur incorrecte dans Etapes.csv."));
         return n;
     }
     public string ActionName {
         get{switch(Kind){
-            case "gauche":return "Clic gauche";
-            case "droit":return "Clic droit";
-            case "repere":return "Repère";
-            case "resultat":return "Résultat";
-            default:return "Manuelle";
+            case "gauche":return I18n.T("Clic gauche");
+            case "droit":return I18n.T("Clic droit");
+            case "repere":return I18n.T("Repère");
+            case "resultat":return I18n.T("Résultat");
+            default:return I18n.T("Manuelle");
         }}
     }
     // Bound the file and PNG canvas before GDI+ decoding. Keep the same stream
@@ -80,21 +80,21 @@ sealed class CaptureRow {
     internal Shot ReadImage(bool original){
         string path=original?Raw:Marked;
         LocalSession.DirectoryPath(Path.GetDirectoryName(path));
-        if((File.GetAttributes(path)&FileAttributes.ReparsePoint)!=0)throw new IOException("Lien image refusé.");
+        if((File.GetAttributes(path)&FileAttributes.ReparsePoint)!=0)throw new IOException(I18n.T("Lien image refusé."));
         var shot=new Shot();
         try{
             var file=new FileStream(path,FileMode.Open,FileAccess.Read,FileShare.Read);
             shot.Stream=file;
             byte[] header=new byte[24];
-            if(file.Read(header,0,24)!=24)throw new IOException("En-tête PNG incomplet.");
+            if(file.Read(header,0,24)!=24)throw new IOException(I18n.T("En-tête PNG incomplet."));
             if(!header.Take(16).SequenceEqual(PngHeader)||file.Length>256L*1024*1024)
-                throw new IOException("Fichier PNG absent, invalide ou trop volumineux.");
+                throw new IOException(I18n.T("Fichier PNG absent, invalide ou trop volumineux."));
             long w=Dimension(header,16),h=Dimension(header,20);
             if(w<1||h<1||w>Width||h>Height||w*h>64000000L||original&&(w!=Width||h!=Height))
-                throw new IOException("Dimensions PNG incohérentes ou supérieures à 64 millions de pixels.");
+                throw new IOException(I18n.T("Dimensions PNG incohérentes ou supérieures à 64 millions de pixels."));
             file.Position=0;
             shot.Image=new Bitmap(file);
-            if(shot.Image.Width!=w||shot.Image.Height!=h)throw new IOException("Dimensions PNG incohérentes.");
+            if(shot.Image.Width!=w||shot.Image.Height!=h)throw new IOException(I18n.T("Dimensions PNG incohérentes."));
             return shot;
         }catch{shot.Dispose();throw;}
     }
@@ -127,7 +127,7 @@ sealed class CaptureRow {
             }
             if(!same)continue;
             if(w==W && h==H)return new Rectangle(0,0,w,h);
-            if(match.HasValue)throw new InvalidDataException("Recadrage ambigu. Plusieurs zones identiques.");
+            if(match.HasValue)throw new InvalidDataException(I18n.T("Recadrage ambigu. Plusieurs zones identiques."));
             match=new Rectangle(dx,dy,w,h);
         }
         return match;
@@ -165,7 +165,7 @@ sealed class CaptureRow {
                     region=Locate(expected,p,marked.Width,marked.Height);
                 }
             }
-            if(!region.HasValue)throw new InvalidDataException("Image retouchée ou recadrage non reconnu. Le tri est bloqué pour préserver vos modifications.");
+            if(!region.HasValue)throw new InvalidDataException(I18n.T("Image retouchée ou recadrage non reconnu. Le tri est bloqué pour préserver vos modifications."));
             Rectangle box=region.Value;
             if(crop!=null){
                 var part=crop.Region(box.Size);
@@ -174,7 +174,7 @@ sealed class CaptureRow {
             }
             Point? relative=null;
             if(Click.HasValue){
-                if(!box.Contains(Click.Value))throw new InvalidDataException("Le cadre exclut le centre du clic. Élargissez-le ou retirez cette capture.");
+                if(!box.Contains(Click.Value))throw new InvalidDataException(I18n.T("Le cadre exclut le centre du clic. Élargissez-le ou retirez cette capture."));
                 relative=new Point(Click.Value.X-box.X,Click.Value.Y-box.Y);
             }
             var image=masks==null?raw.Clone(box,PixelFormat.Format32bppRgb):masks.Render(raw,region.Value,box);
@@ -228,30 +228,30 @@ sealed class CaptureSession {
     public string Backup {get;private set;}
     static void Ordinary(string path){
         if((File.GetAttributes(path)&FileAttributes.ReparsePoint)!=0)
-            throw new IOException("Les liens et jonctions ne sont pas pris en charge.");
+            throw new IOException(I18n.T("Les liens et jonctions ne sont pas pris en charge."));
     }
     public CaptureSession(string location){
         string path=LocalSession.DirectoryPath(location);
         var dir=new DirectoryInfo(path);
         if(dir.Name.Equals("Annotes",StringComparison.OrdinalIgnoreCase)||dir.Name.Equals("Originaux",StringComparison.OrdinalIgnoreCase))dir=dir.Parent;
-        if(dir==null||dir.Parent==null)throw new IOException("Choisissez le dossier de la session.");
+        if(dir==null||dir.Parent==null)throw new IOException(I18n.T("Choisissez le dossier de la session."));
         Folder=dir.FullName.TrimEnd(Path.DirectorySeparatorChar);
         Ordinary(Folder);
         foreach(string name in new[]{"Originaux","Annotes","Etapes.csv"}){
             string item=Path.Combine(Folder,name);
-            if(!File.Exists(item)&&!Directory.Exists(item))throw new IOException("Choisissez une session avec Etapes.csv, Originaux et Annotes.");
+            if(!File.Exists(item)&&!Directory.Exists(item))throw new IOException(I18n.T("Choisissez une session avec Etapes.csv, Originaux et Annotes."));
             Ordinary(item);
         }
         string csv=Path.Combine(Folder,"Etapes.csv");
-        if(new FileInfo(csv).Length>16L*1024*1024)throw new IOException("Etapes.csv dépasse 16 Mio.");
+        if(new FileInfo(csv).Length>16L*1024*1024)throw new IOException(I18n.T("Etapes.csv dépasse 16 Mio."));
         string[] lines=File.ReadAllLines(csv,Encoding.UTF8);
-        if(lines.Length<2||lines[0]!=Header)throw new FormatException("Session vide ou format CSV non reconnu.");
+        if(lines.Length<2||lines[0]!=Header)throw new FormatException(I18n.T("Session vide ou format CSV non reconnu."));
         var stored=MarkerPlan.Read(Folder,lines.Length-1);
         Markers=stored??new MarkerPlan(MarkerStyle.Standard);
         int last=0;
         foreach(string line in lines.Skip(1)){
             var row=new CaptureRow(Folder,line,Markers);
-            if(row.Number<=last)throw new FormatException("Numéro dupliqué ou ordre incohérent dans Etapes.csv.");
+            if(row.Number<=last)throw new FormatException(I18n.T("Numéro dupliqué ou ordre incohérent dans Etapes.csv."));
             Rows.Add(row);last=row.Number;
         }
         Markers.Validate(Rows.Select(r=>r.Number));
@@ -285,7 +285,7 @@ sealed class CaptureSession {
     }
     void Unchanged(){
         LocalSession.DirectoryPath(Folder);
-        if(snapshot!=Fingerprint())throw new IOException("Session modifiée depuis l’ouverture. Rechargez-la avant de trier.");
+        if(snapshot!=Fingerprint())throw new IOException(I18n.T("Session modifiée depuis l’ouverture. Rechargez-la avant de trier."));
         using(File.Open(Path.Combine(Folder,"Etapes.csv"),FileMode.Open,FileAccess.Read,FileShare.None)){}
     }
     public string Apply(bool[] keep,bool badges,bool copy,Action<int,int> progress,CropPlan[] crops=null,MaskPlan[] masks=null,MarkerStyle style=null){
@@ -295,17 +295,17 @@ sealed class CaptureSession {
         MarkerPlan markers,bool preserveOthers=false){
         markers.Validate(Rows.Select(r=>r.Number));
         var outputMarkers=new MarkerPlan(markers.Base);
-        if(masks!=null&&masks.Length!=Rows.Count)throw new ArgumentException("Liste de masquage incohérente.");
-        if(crops!=null&&crops.Length!=Rows.Count)throw new ArgumentException("Liste de recadrage incohérente.");
-        if(keep.Length!=Rows.Count||!keep.Any(k=>k))throw new InvalidOperationException("Conservez au moins une capture.");
-        if(!copy&&HasOtherFiles)throw new IOException("La session contient des fichiers supplémentaires. Créez une copie triée.");
+        if(masks!=null&&masks.Length!=Rows.Count)throw new ArgumentException(I18n.T("Liste de masquage incohérente."));
+        if(crops!=null&&crops.Length!=Rows.Count)throw new ArgumentException(I18n.T("Liste de recadrage incohérente."));
+        if(keep.Length!=Rows.Count||!keep.Any(k=>k))throw new InvalidOperationException(I18n.T("Conservez au moins une capture."));
+        if(!copy&&HasOtherFiles)throw new IOException(I18n.T("La session contient des fichiers supplémentaires. Créez une copie triée."));
         Unchanged();
         var parent=Directory.GetParent(Folder).FullName;
         string token=DateTime.Now.ToString("yyyyMMdd-HHmmss")+"_"+Guid.NewGuid().ToString("N").Substring(0,8);
         string stage=Path.Combine(parent,".tri_"+token);
         string output=copy?Path.Combine(parent,"Session_triee_"+token):Folder;
         string backup=Path.Combine(parent,"Sauvegarde_"+token);
-        if(Directory.Exists(stage)||Directory.Exists(backup))throw new IOException("Destination déjà utilisée.");
+        if(Directory.Exists(stage)||Directory.Exists(backup))throw new IOException(I18n.T("Destination déjà utilisée."));
         int id=0,total=keep.Count(v=>v);
         Directory.CreateDirectory(stage);
         try{
@@ -318,7 +318,7 @@ sealed class CaptureSession {
                     if(markers.Custom(row.Number))outputMarkers.Set(id+1,style);
                     bool? add=preserveOthers&&style.Encode()==Markers.For(row.Number).Encode()?(bool?)null:badges;
                     try{row.Write(stage,++id,add,csv,crops==null?null:crops[i],masks==null?null:masks[i],style);}
-                    catch(Exception ex){throw new IOException("Étape "+row.Number+" • "+ex.Message,ex);}
+                    catch(Exception ex){throw new IOException(I18n.T("Étape ")+row.Number+" • "+ex.Message,ex);}
                     if(progress!=null)progress(id,total);
                 }
             }
@@ -327,10 +327,10 @@ sealed class CaptureSession {
             var retained=Choices.Where((idValue,index)=>keep[index]).ToArray();
             CaptureProfiles.Save(stage,retained);
             var completed=new CaptureSession(stage);
-            if(!outputMarkers.Same(completed.Markers))throw new IOException("Styles des repères incomplets.");
-            if(completed.ChoicesUnreadable||!retained.SequenceEqual(completed.Choices))throw new IOException("Choix de profils illisibles.");
-            if(Source!=null&&completed.Source==null)throw new IOException("Source de la session illisible.");
-            if(completed.Rows.Count!=total || completed.Rows.Any(r=>!r.Present))throw new IOException("La copie est incomplète.");
+            if(!outputMarkers.Same(completed.Markers))throw new IOException(I18n.T("Styles des repères incomplets."));
+            if(completed.ChoicesUnreadable||!retained.SequenceEqual(completed.Choices))throw new IOException(I18n.T("Choix de profils illisibles."));
+            if(Source!=null&&completed.Source==null)throw new IOException(I18n.T("Source de la session illisible."));
+            if(completed.Rows.Count!=total || completed.Rows.Any(r=>!r.Present))throw new IOException(I18n.T("La copie est incomplète."));
             Unchanged();
             if(copy)Directory.Move(stage,output);
             else{
@@ -339,7 +339,7 @@ sealed class CaptureSession {
                 try{Directory.Move(stage,Folder);}
                 catch{
                     try{Directory.Move(backup,Folder);}
-                    catch{throw new IOException("Remise en place impossible. La session initiale reste dans "+backup);}
+                    catch{throw new IOException(I18n.T("Remise en place impossible. La session initiale reste dans ")+backup);}
                     throw;
                 }
                 Backup=backup;

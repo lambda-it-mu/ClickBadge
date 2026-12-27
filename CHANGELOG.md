@@ -1,5 +1,11 @@
 # ClickBadge — Historique des versions
 
+## 1.41.0
+
+- Dans les paramètres, choisissez la langue de Windows, le français ou l’anglais américain. Le choix reste associé au compte Windows et s’applique aussi à l’aide et au diagnostic en ligne de commande.
+- Les guides illustrés et les pages d’exercice sont disponibles hors ligne dans les deux langues.
+- La langue de l’interface est indépendante de la reconnaissance OCR. Les profils, les styles et les sessions restent utilisables dans les deux langues.
+
 ## 1.40.0
 
 - Le logo de ClickBadge apparaît dans l’Explorateur de fichiers, les barres de titre et la barre des tâches Windows. L’icône s’adapte à dix tailles, de 16 à 256 pixels.

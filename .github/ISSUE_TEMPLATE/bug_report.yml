@@ -13,9 +13,17 @@ body:
     attributes:
       label: Version de ClickBadge
       description: Consultez Paramètres → À propos.
-      placeholder: "1.40.0"
+      placeholder: "1.41.0"
     validations:
       required: true
+  - type: dropdown
+    id: language
+    attributes:
+      label: Langue affichée dans ClickBadge
+      options:
+        - Français
+        - English (United States)
+        - Impossible à déterminer
   - type: input
     id: windows
     attributes:

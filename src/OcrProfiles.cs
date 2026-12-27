@@ -57,7 +57,7 @@ sealed class OcrProfile {
     void Add(ProfileRule rule){
         if(!scopes.ContainsKey(rule.Scope))scopes.Add(rule.Scope,Convert.FromBase64String(rule.Scope));
         rules.Add(rule.Address,rule);
-        if(Count>MaxRules||scopes.Count>256)throw new InvalidDataException("Profil trop volumineux.");
+        if(Count>MaxRules||scopes.Count>256)throw new InvalidDataException(I18n.T("Profil trop volumineux."));
     }
     public IEnumerable<ProfileRule> Matches(OcrGroup group){
         foreach(var scope in scopes){
@@ -98,7 +98,7 @@ sealed class OcrProfile {
             var existing=previous==null?new ProfileRule[0]:previous.Matches(group).ToArray();
             foreach(var old in existing)keep.Remove(old.Address);
             if(!group.Enabled)continue;
-            if(group.PendingChoice)throw new InvalidOperationException("Choisissez une valeur pour chaque conflit.");
+            if(group.PendingChoice)throw new InvalidOperationException(I18n.T("Choisissez une valeur pour chaque conflit."));
             var scope=existing.Length>0?existing[0].Scope:Convert.ToBase64String(key);
             var id=existing.Length>0?existing[0].Id:Id(key,group.Key);
             var rule=new ProfileRule(scope,id,group.Kind,ProfileRule.CompareTag(group.Key),
@@ -198,6 +198,10 @@ sealed partial class ProfileStore {
     readonly string folder;
     public ProfileStore():this(Path.Combine(LocalPreference.Folder,"ProfilsOCR")){}
     internal ProfileStore(string directory){folder=Path.GetFullPath(directory);}
+    // The reserved name is part of the original profile format.
+    internal static bool ReservedName(string name){
+        return String.Equals(name,"Sans profil",StringComparison.OrdinalIgnoreCase);
+    }
     internal static bool ValidName(string name){
         return !String.IsNullOrWhiteSpace(name)&&name.Length<=64&&name==name.Trim()&&
             Regex.IsMatch(name,@"\A[\p{L}\p{N}][\p{L}\p{N} _-]*\z")&&
@@ -270,25 +274,25 @@ sealed partial class ProfileStore {
         return Store(OcrProfile.Collect(name,previous,groups),previous);
     }
     public OcrProfile Import(string path,string password,string name){
-        if(!ValidName(name)||String.Equals(name,"Sans profil",StringComparison.OrdinalIgnoreCase))throw new ArgumentException();
+        if(!ValidName(name)||ProfileStore.ReservedName(name))throw new ArgumentException();
         return Store(ProfileExchange.Open(path,password,name),null);
     }
     internal OcrProfile SaveRules(OcrProfile draft,OcrProfile previous){
-        if(!ValidName(draft.Name)||String.Equals(draft.Name,"Sans profil",StringComparison.OrdinalIgnoreCase)||
+        if(!ValidName(draft.Name)||ProfileStore.ReservedName(draft.Name)||
             (previous!=null&&previous.Name!=draft.Name)||(previous==null&&draft.Count==0))throw new ArgumentException();
         return Store(draft,previous);
     }
     public OcrProfile SaveMerge(string name,MergePlan plan){
-        if(!ValidName(name)||String.Equals(name,"Sans profil",StringComparison.OrdinalIgnoreCase))throw new ArgumentException();
+        if(!ValidName(name)||ProfileStore.ReservedName(name))throw new ArgumentException();
         return Store(plan.Build(name),null,plan);
     }
     void CheckCurrent(OcrProfile profile){
         // A case-only rename also invalidates the old selection on Windows.
         if(!Names().Contains(profile.Name,StringComparer.Ordinal)||Load(profile.Name).Revision!=profile.Revision)
-            throw new IOException("Le profil a changé. Rechargez la liste.");
+            throw new IOException(I18n.T("Le profil a changé. Rechargez la liste."));
     }
     internal static bool Available(string name,string[] names,string renaming=null){
-        return ValidName(name)&&!String.Equals(name,"Sans profil",StringComparison.OrdinalIgnoreCase)&&name!=renaming&&
+        return ValidName(name)&&!ProfileStore.ReservedName(name)&&name!=renaming&&
             !names.Any(n=>n!=renaming&&String.Equals(n,name,StringComparison.OrdinalIgnoreCase));
     }
     public void Rename(OcrProfile profile,string name){

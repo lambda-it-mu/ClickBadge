@@ -9,7 +9,7 @@ sealed class MergeItem {
     public readonly bool Conflict;
     public readonly int Duplicates;
     public string Choice;
-    public string Kind {get{return Conflict?"Conflit":Duplicates>0?"Doublon":Local.Length==0?"Ajout":"Locale";}}
+    public string Kind {get{return Conflict?I18n.T("Conflit"):Duplicates>0?I18n.T("Doublon"):Local.Length==0?I18n.T("Ajout"):I18n.T("Locale");}}
     public MergeItem(IEnumerable<ProfileRule> left,IEnumerable<ProfileRule> right){
         var all=left.Concat(right).ToArray();
         Rule=all.First();
@@ -21,7 +21,7 @@ sealed class MergeItem {
         Choice=Conflict?null:values[0]; // Empty string means an explicit opaque mask.
     }
     public static string Describe(string value){
-        return value==null?"À choisir":value==""?"■ Masque opaque":value;
+        return value==null?I18n.T("À choisir"):value==""?I18n.T("■ Masque opaque"):value;
     }
 }
 
@@ -61,7 +61,7 @@ sealed class MergePlan {
             Items.Add(new MergeItem(left[id],right[id]));
     }
     public OcrProfile Build(string name){
-        if(Pending!=0)throw new InvalidOperationException("Choisissez une valeur pour chaque conflit.");
+        if(Pending!=0)throw new InvalidOperationException(I18n.T("Choisissez une valeur pour chaque conflit."));
         if(Items.Any(i=>i.Choice.Length>512||i.Choice.Any(Char.IsControl)))throw new InvalidDataException();
         return OcrProfile.FromRules(name,Items.Select(i=>i.Rule.WithValue(i.Choice)));
     }

@@ -7,21 +7,21 @@ using Microsoft.Win32;
 using Microsoft.Win32.SafeHandles;
 
 static class CommandLine {
-    const string Help =
-        "Utilisation : ClickBadge.exe [-check | -version | -help]\r\n"+
-        "  -check    Vérifier les prérequis locaux sans effectuer de capture.\r\n"+
-        "  -version  Afficher la version.\r\n"+
-        "  -help     Afficher cette aide.\r\n"+
-        "Sans argument, ClickBadge ouvre la fenêtre principale.\r\n"+
-        "Dans cmd.exe : start \"\" /b /wait \".\\ClickBadge.exe\" -check\r\n"+
-        "Codes de retour : 0 succès, 1 avertissement, 2 prérequis obligatoire absent,\r\n"+
-        "                  3 commande incorrecte ou erreur de diagnostic.";
+    static string Help { get { return
+        I18n.T("Utilisation : ClickBadge.exe [-check | -version | -help]\r\n")+
+        I18n.T("  -check    Vérifier les prérequis locaux sans effectuer de capture.\r\n")+
+        I18n.T("  -version  Afficher la version.\r\n")+
+        I18n.T("  -help     Afficher cette aide.\r\n")+
+        I18n.T("Sans argument, ClickBadge ouvre la fenêtre principale.\r\n")+
+        I18n.T("Dans cmd.exe : start \"\" /b /wait \".\\ClickBadge.exe\" -check\r\n")+
+        I18n.T("Codes de retour : 0 succès, 1 avertissement, 2 prérequis obligatoire absent,\r\n")+
+        I18n.T("                  3 commande incorrecte ou erreur de diagnostic."); } }
 
     internal static int Run(string[] args){
         var output=new StringWriter();
         int code;
         try{code=Execute(args,output);}
-        catch(Exception){output.WriteLine("Erreur interne. Relancez ClickBadge depuis un dossier local.");code=3;}
+        catch(Exception){output.WriteLine(I18n.T("Erreur interne. Relancez ClickBadge depuis un dossier local."));code=3;}
         try{return Print(output.ToString())?code:3;}
         catch(Exception){return 3;}
     }
@@ -31,7 +31,7 @@ static class CommandLine {
         string command=args.Length==1?args[0].ToLowerInvariant():"";
         if(command=="-version")return 0;
         if(command=="-check")return Diagnose(output);
-        if(command!="-help")output.WriteLine("Commande incorrecte. Utilisez un seul commutateur.");
+        if(command!="-help")output.WriteLine(I18n.T("Commande incorrecte. Utilisez un seul commutateur."));
         output.WriteLine(Help);
         return command=="-help"?0:3;
     }
@@ -79,14 +79,14 @@ static class CommandLine {
             }
             totals[code]++;
             result=Math.Max(result,code);
-            string label=new[]{"OK","AVERTISSEMENT","BLOQUANT","ERREUR"}[code];
+            string label=new[]{"OK",I18n.T("AVERTISSEMENT"),I18n.T("BLOQUANT"),I18n.T("ERREUR")}[code];
             output.WriteLine("[{0}] {1}",label,name);
-            if(code!=0)output.WriteLine("  "+(code==3?"Contrôle impossible. Relancez le diagnostic. ": "")+remedy);
+            if(code!=0)output.WriteLine("  "+(code==3?I18n.T("Contrôle impossible. Relancez le diagnostic. "): "")+remedy);
         }
         internal int Finish(){
-            output.WriteLine("OK : {0} | Avertissements : {1} | Blocages : {2} | Erreurs : {3}",
+            output.WriteLine(I18n.T("OK : {0} | Avertissements : {1} | Blocages : {2} | Erreurs : {3}"),
                 totals[0],totals[1],totals[2],totals[3]);
-            output.WriteLine("Code de retour : "+result);
+            output.WriteLine(I18n.T("Code de retour : ")+result);
             return result;
         }
     }
@@ -95,34 +95,34 @@ static class CommandLine {
         var report=new Report(output);
         report.Probe("Windows 11 x64",true,()=>Environment.OSVersion.Version.Build>=22000 &&
             String.Equals("Client",Registry.GetValue(@"HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows NT\CurrentVersion","InstallationType",null) as string,StringComparison.OrdinalIgnoreCase),
-            "Utilisez un poste client Windows 11.");
-        report.Probe("Architecture 64 bits",true,()=>Environment.Is64BitOperatingSystem && Environment.Is64BitProcess,
-            "Utilisez la version x64 sur un système 64 bits.");
-        report.Probe(".NET Framework 4.8 ou supérieur",true,()=>Convert.ToInt32(
+            I18n.T("Utilisez un poste client Windows 11."));
+        report.Probe(I18n.T("Architecture 64 bits"),true,()=>Environment.Is64BitOperatingSystem && Environment.Is64BitProcess,
+            I18n.T("Utilisez la version x64 sur un système 64 bits."));
+        report.Probe(I18n.T(".NET Framework 4.8 ou supérieur"),true,()=>Convert.ToInt32(
             Registry.GetValue(@"HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\NET Framework Setup\NDP\v4\Full","Release",null))>=528040,
-            "Installez ou réparez .NET Framework 4.8 ou supérieur.");
-        report.Probe("Windows Graphics Capture et Direct3D 11",true,Frames.Supported,
-            "Vérifiez les pilotes graphiques et les autorisations de capture Windows.");
+            I18n.T("Installez ou réparez .NET Framework 4.8 ou supérieur."));
+        report.Probe(I18n.T("Windows Graphics Capture et Direct3D 11"),true,Frames.Supported,
+            I18n.T("Vérifiez les pilotes graphiques et les autorisations de capture Windows."));
         string language=null;
-        report.Probe("Moteur OCR Windows",false,()=>{
+        report.Probe(I18n.T("Moteur OCR Windows"),false,()=>{
             try{language=new LocalReader().Language;return !String.IsNullOrEmpty(language);}
             catch(InvalidOperationException){return false;}
-        },"Installez une langue OCR Windows ou utilisez les zones manuelles.");
-        report.Probe("Langue OCR française",false,()=>language!=null && language.StartsWith("fr",StringComparison.OrdinalIgnoreCase),
-            "Ajoutez la reconnaissance optique dans les options linguistiques du français.");
-        report.Probe("Protection des données du compte (DPAPI)",false,ProtectionWorks,
-            "Vérifiez le profil du compte Windows avant d’utiliser les profils OCR.");
-        report.Probe("Dossier des préférences",false,()=>CanStore(Preferences(),false),
-            "Vérifiez les droits sur le dossier local des préférences.");
+        },I18n.T("Installez une langue OCR Windows ou utilisez les zones manuelles."));
+        report.Probe(I18n.T("Langue OCR française"),false,()=>language!=null && language.StartsWith("fr",StringComparison.OrdinalIgnoreCase),
+            I18n.T("Ajoutez la reconnaissance optique dans les options linguistiques du français."));
+        report.Probe(I18n.T("Protection des données du compte (DPAPI)"),false,ProtectionWorks,
+            I18n.T("Vérifiez le profil du compte Windows avant d’utiliser les profils OCR."));
+        report.Probe(I18n.T("Dossier des préférences"),false,()=>CanStore(Preferences(),false),
+            I18n.T("Vérifiez les droits sur le dossier local des préférences."));
         string root=AppDomain.CurrentDomain.BaseDirectory;
-        report.Probe("Dossier Captures par défaut",false,()=>CanStore(Path.Combine(root,"Captures"),true),
-            "Choisissez un dossier local accessible en écriture dans ClickBadge.");
-        report.Probe("Guide.html",false,()=>ReadableGuide(root),
-            "Extrayez le guide et ses illustrations à côté de l’exécutable.");
-        report.Probe("Disponibilité des raccourcis configurés",false,()=>{
+        report.Probe(I18n.T("Dossier Captures par défaut"),false,()=>CanStore(Path.Combine(root,"Captures"),true),
+            I18n.T("Choisissez un dossier local accessible en écriture dans ClickBadge."));
+        report.Probe(I18n.T("Guide.html"),false,()=>ReadableGuide(root),
+            I18n.T("Extrayez le guide et ses illustrations à côté de l’exécutable."));
+        report.Probe(I18n.T("Disponibilité des raccourcis configurés"),false,()=>{
             Preferences();
             return Shortcuts.Unavailable(IntPtr.Zero,Shortcuts.Load())==null;
-        },"Arrêtez toute capture en cours ou modifiez les raccourcis dans les paramètres.");
+        },I18n.T("Arrêtez toute capture en cours ou modifiez les raccourcis dans les paramètres."));
         return report.Finish();
     }
 
@@ -159,7 +159,7 @@ static class CommandLine {
     }
 
     internal static bool ReadableGuide(string root){
-        string path=Path.Combine(LocalSession.DirectoryPath(root),"Guide.html");
+        string path=Path.Combine(LocalSession.DirectoryPath(root),I18n.T("Guide.html"));
         if(!File.Exists(path)||(File.GetAttributes(path)&FileAttributes.ReparsePoint)!=0)return false;
         using(var stream=File.OpenRead(path))return stream.Length>0;
     }

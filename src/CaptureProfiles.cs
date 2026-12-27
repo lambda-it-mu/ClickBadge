@@ -59,14 +59,14 @@ static class CaptureProfiles {
             string key=Key(profile);
             if(wanted.Contains(key))known[key]=known.ContainsKey(key)?null:profile;
         }
-        var none=new PageProfile(null,"Manuel");
+        var none=new PageProfile(null,I18n.T("Manuel"));
         for(int i=0;i<ids.Length;i++){
             string id=ids[i];
             if(id=="")continue;
             if(id==None){result[i]=none;continue;}
             OcrProfile profile;
-            result[i]=known.TryGetValue(id,out profile)&&profile!=null?new PageProfile(profile,"Manuel"):
-                new PageProfile(automatic[i].Profile,automatic[i].Reason,"Profil manuel indisponible");
+            result[i]=known.TryGetValue(id,out profile)&&profile!=null?new PageProfile(profile,I18n.T("Manuel")):
+                new PageProfile(automatic[i].Profile,automatic[i].Reason,I18n.T("Profil manuel indisponible"));
         }
         return result;
     }

@@ -20,10 +20,10 @@ sealed partial class MarkerLibrary {
     internal MarkerStyle Get(string name){return items[name];}
     static string ValidName(string input){
         var name=(input??"").Trim().Normalize();
-        if(String.Equals(name,"Réglages à l’ouverture",StringComparison.OrdinalIgnoreCase))throw new ArgumentException("Choisissez un autre nom.");
+        if(String.Equals(name,"Réglages à l’ouverture",StringComparison.OrdinalIgnoreCase))throw new ArgumentException(I18n.T("Choisissez un autre nom."));
         if(name.Length==0||name.Length>NameLength||name.Any(c=>Char.IsControl(c)||c=='\u2028'||c=='\u2029'||
             Char.GetUnicodeCategory(c)==System.Globalization.UnicodeCategory.Format))
-            throw new ArgumentException("Utilisez un nom de 1 à 48 caractères sur une ligne.");
+            throw new ArgumentException(I18n.T("Utilisez un nom de 1 à 48 caractères sur une ligne."));
         return name;
     }
     static string Read(){
@@ -64,11 +64,11 @@ sealed partial class MarkerLibrary {
     internal void Remove(string name){Save(name,null,null);}
     string Save(string previous,string input,MarkerStyle style){
         var next=new SortedDictionary<string,MarkerStyle>(items,items.Comparer);
-        if(previous!=null&&!next.Remove(previous))throw new InvalidOperationException("Style introuvable.");
+        if(previous!=null&&!next.Remove(previous))throw new InvalidOperationException(I18n.T("Style introuvable."));
         string name=null;
         if(style!=null){
             name=ValidName(input);
-            if(next.ContainsKey(name))throw new ArgumentException("Ce nom de style est déjà utilisé.");
+            if(next.ContainsKey(name))throw new ArgumentException(I18n.T("Ce nom de style est déjà utilisé."));
             next.Add(name,style);
         }else if(previous==null||input!=null)throw new ArgumentNullException("style");
         Commit(next,AfterEdit(previous));
@@ -76,14 +76,14 @@ sealed partial class MarkerLibrary {
     }
     void Commit(SortedDictionary<string,MarkerStyle> next,ImportStep[] nextUndo){
         string data=Header+"\n"+String.Concat(next.Select(p=>p.Key+"\t"+p.Value.Encode()+"\n"));
-        if(Utf8.GetByteCount(data)>MaxBytes)throw new InvalidOperationException("La bibliothèque est pleine.");
+        if(Utf8.GetByteCount(data)>MaxBytes)throw new InvalidOperationException(I18n.T("La bibliothèque est pleine."));
         // Check the revision under the same lock as the atomic replacement.
         using(var gate=new Mutex(false,@"Local\ClickBadge.MarkerLibrary")){
             try{
                 if(!gate.WaitOne(1200))throw new IOException();
             }catch(AbandonedMutexException){}
             try{
-                if(Read()!=snapshot)throw new InvalidOperationException("Les styles ont changé. Rouvrez l’éditeur pour les actualiser.");
+                if(Read()!=snapshot)throw new InvalidOperationException(I18n.T("Les styles ont changé. Rouvrez l’éditeur pour les actualiser."));
                 CommitWithUndo(data,nextUndo);
                 snapshot=data;items=next;undo=nextUndo;
             }finally{gate.ReleaseMutex();}
@@ -92,15 +92,15 @@ sealed partial class MarkerLibrary {
 }
 
 sealed partial class MarkerWindow {
-    readonly ComboBox presets=new FluentComboBox{DropDownStyle=ComboBoxStyle.DropDownList,AccessibleName="Styles de repères",
+    readonly ComboBox presets=new FluentComboBox{DropDownStyle=ComboBoxStyle.DropDownList,AccessibleName=I18n.T("Styles de repères"),
         Anchor=AnchorStyles.Left|AnchorStyles.Right};
-    readonly TextBox styleName=new TextBox{AccessibleName="Nom du style",MaxLength=MarkerLibrary.NameLength,
+    readonly TextBox styleName=new TextBox{AccessibleName=I18n.T("Nom du style"),MaxLength=MarkerLibrary.NameLength,
         Anchor=AnchorStyles.Left|AnchorStyles.Right,Visible=false};
     readonly Label libraryLabel=LabelFor("Style");
     readonly ContextMenuStrip styleMenu=new ContextMenuStrip();
-    readonly ToolStripMenuItem updateStyle=new ToolStripMenuItem("Mettre à jour…");
-    readonly ToolStripMenuItem undoImport=new ToolStripMenuItem("Historique des imports…");
-    readonly ToolStripMenuItem exportStyles=new ToolStripMenuItem("Exporter des styles…");
+    readonly ToolStripMenuItem updateStyle=new ToolStripMenuItem(I18n.T("Mettre à jour…"));
+    readonly ToolStripMenuItem undoImport=new ToolStripMenuItem(I18n.T("Historique des imports…"));
+    readonly ToolStripMenuItem exportStyles=new ToolStripMenuItem(I18n.T("Exporter des styles…"));
     ToolStripItem renameStyle,removeStyle;
     Button saveAs,manage;
     TableLayoutPanel libraryRow;
@@ -117,20 +117,20 @@ sealed partial class MarkerWindow {
         libraryRow.ColumnStyles.Add(new ColumnStyle(SizeType.Percent,0));
         libraryRow.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
         libraryRow.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
-        saveAs=ActionFor("Enregistrer sous…",Fluent.Accent,(s,e)=>{
+        saveAs=ActionFor(I18n.T("Enregistrer sous…"),Fluent.Accent,(s,e)=>{
             if(naming)SaveName();else BeginName(false);
         });
-        manage=ActionFor("Gérer ▾",Fluent.Ink,(s,e)=>{
+        manage=ActionFor(I18n.T("Gérer ▾"),Fluent.Ink,(s,e)=>{
             if(naming)EndName();else styleMenu.Show(manage,0,manage.Height);
         });
         updateStyle.Click+=(s,e)=>ChangeSaved(false);
         styleMenu.Items.Add(updateStyle);
-        renameStyle=styleMenu.Items.Add("Renommer…",null,(s,e)=>BeginName(true));
-        removeStyle=styleMenu.Items.Add("Supprimer…",null,(s,e)=>ChangeSaved(true));
+        renameStyle=styleMenu.Items.Add(I18n.T("Renommer…"),null,(s,e)=>BeginName(true));
+        removeStyle=styleMenu.Items.Add(I18n.T("Supprimer…"),null,(s,e)=>ChangeSaved(true));
         styleMenu.Items.Add(new ToolStripSeparator());
         exportStyles.Click+=(s,e)=>ExchangeStyles(false);
         styleMenu.Items.Add(exportStyles);
-        styleMenu.Items.Add("Importer des styles…",null,(s,e)=>ExchangeStyles(true));
+        styleMenu.Items.Add(I18n.T("Importer des styles…"),null,(s,e)=>ExchangeStyles(true));
         undoImport.Click+=(s,e)=>UndoImports();
         styleMenu.Items.Add(undoImport);
         Disposed+=(s,e)=>styleMenu.Dispose();
@@ -161,9 +161,9 @@ sealed partial class MarkerWindow {
         listing=true;
         try{
             presets.Items.Clear();
-            if(library==null)presets.Items.Add("Styles indisponibles");
+            if(library==null)presets.Items.Add(I18n.T("Styles indisponibles"));
             else{
-                presets.Items.Add("Réglages à l’ouverture");
+                presets.Items.Add(I18n.T("Réglages à l’ouverture"));
                 foreach(var name in library.Names)presets.Items.Add(name);
             }
             presets.SelectedIndex=select==null?0:Array.IndexOf(library.Names.ToArray(),select)+1;
@@ -174,11 +174,11 @@ sealed partial class MarkerWindow {
         if(library==null||Result==null)return;
         string name=SelectedName;
         bool changed=Result.Encode()!=(name==null?opening:library.Get(name)).Encode();
-        libraryLabel.Text=naming?"Nom du style":changed?"Style modifié":"Style";
+        libraryLabel.Text=naming?I18n.T("Nom du style"):changed?I18n.T("Style modifié"):"Style";
         renameStyle.Enabled=removeStyle.Enabled=name!=null;
         exportStyles.Enabled=library.Names.Any();
         undoImport.Enabled=library.CanUndo;
-        undoImport.ToolTipText=library.CanUndo?"Choisir les imports à annuler et vérifier les styles concernés.":"Aucun import à annuler dans cette bibliothèque.";
+        undoImport.ToolTipText=library.CanUndo?I18n.T("Choisir les imports à annuler et vérifier les styles concernés."):I18n.T("Aucun import à annuler dans cette bibliothèque.");
         saveAs.Enabled=naming?(renaming||ValidFields)&&!String.IsNullOrWhiteSpace(styleName.Text):ValidFields;
         updateStyle.Enabled=name!=null&&changed&&ValidFields;
     }
@@ -187,16 +187,16 @@ sealed partial class MarkerWindow {
         styleName.Text=rename?SelectedName:"";
         libraryRow.ColumnStyles[1].Width=0;libraryRow.ColumnStyles[2].Width=100;
         presets.Visible=false;styleName.Visible=true;
-        saveAs.Text=rename?"Renommer":"Créer";manage.Text="Annuler";
+        saveAs.Text=rename?I18n.T("Renommer"):I18n.T("Créer");manage.Text=I18n.T("Annuler");
         apply.Parent.Enabled=false;AcceptButton=saveAs;
-        hint.Text=rename?(library.UndoTouches(SelectedName)?"Les imports liés à ce style ne pourront plus être annulés.":"Le changement de nom est enregistré immédiatement."):"Le style sera disponible dans toutes vos sessions dès sa création.";
+        hint.Text=rename?(library.UndoTouches(SelectedName)?I18n.T("Les imports liés à ce style ne pourront plus être annulés."):I18n.T("Le changement de nom est enregistré immédiatement.")):I18n.T("Le style sera disponible dans toutes vos sessions dès sa création.");
         RefreshLibrary();styleName.Focus();styleName.SelectAll();
     }
     void EndName(){
         naming=false;renaming=false;
         libraryRow.ColumnStyles[2].Width=0;libraryRow.ColumnStyles[1].Width=100;
         styleName.Visible=false;presets.Visible=true;
-        saveAs.Text="Enregistrer sous…";manage.Text="Gérer ▾";
+        saveAs.Text=I18n.T("Enregistrer sous…");manage.Text=I18n.T("Gérer ▾");
         apply.Parent.Enabled=true;AcceptButton=apply;
         UpdateSample();presets.Focus();
     }
@@ -209,27 +209,27 @@ sealed partial class MarkerWindow {
         try{
             string saved=renaming?library.Rename(SelectedName,styleName.Text):library.Create(styleName.Text,Result);
             ListStyles(saved);EndName();
-            hint.Text="Style enregistré pour ce compte Windows.";
+            hint.Text=I18n.T("Style enregistré pour ce compte Windows.");
         }catch(Exception ex){ShowStyleError(ex);}
     }
     void ChangeSaved(bool remove){
         string name=SelectedName;
         if(name==null||(!remove&&!apply.Enabled))return;
-        string question=(remove?"Supprimer le style « "+name+" » ?":"Remplacer le style « "+name+" » par les réglages affichés ?")+
-            "\n\nLes sessions enregistrées et les préférences resteront inchangées.";
-        if(library.UndoTouches(name))question+="\nLes imports liés à ce style ne pourront plus être annulés.";
-        if(MessageBox.Show(this,question,"Styles de repères",MessageBoxButtons.YesNo,MessageBoxIcon.Question,
+        string question=(remove?I18n.T("Supprimer le style « ")+name+" » ?":I18n.T("Remplacer le style « ")+name+I18n.T(" » par les réglages affichés ?"))+
+            I18n.T("\n\nLes sessions enregistrées et les préférences resteront inchangées.");
+        if(library.UndoTouches(name))question+=I18n.T("\nLes imports liés à ce style ne pourront plus être annulés.");
+        if(MessageBox.Show(this,question,I18n.T("Styles de repères"),MessageBoxButtons.YesNo,MessageBoxIcon.Question,
             MessageBoxDefaultButton.Button2)!=DialogResult.Yes)return;
         try{
-            if(remove){library.Remove(name);ListStyles(null);hint.Text="Style supprimé. Les réglages affichés sont conservés.";}
-            else{library.Update(name,Result);RefreshLibrary();hint.Text="Style mis à jour pour ce compte Windows.";}
+            if(remove){library.Remove(name);ListStyles(null);hint.Text=I18n.T("Style supprimé. Les réglages affichés sont conservés.");}
+            else{library.Update(name,Result);RefreshLibrary();hint.Text=I18n.T("Style mis à jour pour ce compte Windows.");}
         }catch(Exception ex){ShowStyleError(ex);}
     }
     void ShowStyleError(Exception ex){
         if(!StorageError(ex)&&!(ex is InvalidOperationException))throw ex;
         string message=ex is ArgumentException||ex is InvalidOperationException?ex.Message:
-            "Enregistrement impossible. Vérifiez le dossier de préférences.";
-        MessageBox.Show(this,message,"Styles de repères",MessageBoxButtons.OK,MessageBoxIcon.Warning);
+            I18n.T("Enregistrement impossible. Vérifiez le dossier de préférences.");
+        MessageBox.Show(this,message,I18n.T("Styles de repères"),MessageBoxButtons.OK,MessageBoxIcon.Warning);
         if(naming)styleName.Focus();
     }
 }

@@ -15,15 +15,15 @@ sealed partial class OcrWindow : FluentForm {
     readonly OcrReport report;
     readonly CancellationTokenSource cancellation=new CancellationTokenSource();
     readonly DataGridView grid=new DataGridView();
-    readonly TextBox terms=new TextBox{Anchor=AnchorStyles.Left|AnchorStyles.Right,MaxLength=512,AccessibleName="Textes complémentaires séparés par un point-virgule",Enabled=false};
-    readonly CheckBox matchCase=new CheckBox{AutoSize=true,Anchor=AnchorStyles.Left,Text="Respecter la casse",Enabled=false};
-    readonly CheckBox reveal=new CheckBox{AutoSize=true,Anchor=AnchorStyles.Left,Text="Afficher les valeurs lues",Enabled=false};
+    readonly TextBox terms=new TextBox{Anchor=AnchorStyles.Left|AnchorStyles.Right,MaxLength=512,AccessibleName=I18n.T("Textes complémentaires séparés par un point-virgule"),Enabled=false};
+    readonly CheckBox matchCase=new CheckBox{AutoSize=true,Anchor=AnchorStyles.Left,Text=I18n.T("Respecter la casse"),Enabled=false};
+    readonly CheckBox reveal=new CheckBox{AutoSize=true,Anchor=AnchorStyles.Left,Text=I18n.T("Afficher les valeurs lues"),Enabled=false};
     readonly Button accept,cancel,search;
-    readonly Label status=Caption("Préparation du moteur OCR local…");
+    readonly Label status=Caption(I18n.T("Préparation du moteur OCR local…"));
     readonly Label note=Caption("");
     bool scanning=true;
     string searched="";
-    readonly CheckBox wholeWord=new CheckBox{AutoSize=true,Anchor=AnchorStyles.Left,Text="Mot entier uniquement",Enabled=false};
+    readonly CheckBox wholeWord=new CheckBox{AutoSize=true,Anchor=AnchorStyles.Left,Text=I18n.T("Mot entier uniquement"),Enabled=false};
     bool searchedCase,searchedWhole;
     bool SearchPending {get{return terms.Text!=searched||(!String.IsNullOrWhiteSpace(terms.Text)&&(matchCase.Checked!=searchedCase||wholeWord.Checked!=searchedWhole));}}
     public MaskPlan[] Result {get;private set;}
@@ -47,7 +47,7 @@ sealed partial class OcrWindow : FluentForm {
     public OcrWindow(CaptureSession source,MaskPlan[] existing,ProfileStore store) : base(WindowRole.Detection){
         profiles=store;manual=(string[])source.Choices.Clone();
         session=source;prior=existing;report=new OcrReport(source.Rows.Count);
-        SuspendLayout();Text="ClickBadge   •   Détection OCR";
+        SuspendLayout();Text=I18n.T("ClickBadge   •   Détection OCR");
         Font=new Font("Segoe UI",10f);
         AutoScaleDimensions=new SizeF(96,96);AutoScaleMode=AutoScaleMode.Dpi;
         ClientSize=new Size(1040,694);StartPosition=FormStartPosition.CenterParent;
@@ -56,18 +56,18 @@ sealed partial class OcrWindow : FluentForm {
         page.ColumnStyles.Add(new ColumnStyle(SizeType.Percent,100));
         foreach(int h in new[]{47,32,47,30,31,45,34,0,32,30,51})
             page.RowStyles.Add(h==0?new RowStyle(SizeType.Percent,100):new RowStyle(SizeType.Absolute,h));
-        var title=Caption("Détecter et remplacer dans la session");title.Font=new Font("Segoe UI",16,FontStyle.Bold);
+        var title=Caption(I18n.T("Détecter et remplacer dans la session"));title.Font=new Font("Segoe UI",16,FontStyle.Bold);
         page.Controls.Add(Line(title,reveal),0,0);
         status.Font=new Font("Segoe UI",10,FontStyle.Bold);status.ForeColor=Teal;page.Controls.Add(status,0,1);
         AddProfileBar(page);
-        page.Controls.Add(Caption("Recherche complémentaire   •   Ajoutez des noms ou des références séparés par un point-virgule."),0,4);
-        search=ActionFor("Rechercher",Blue,(s,e)=>FindTerms());search.Enabled=false;
+        page.Controls.Add(Caption(I18n.T("Recherche complémentaire   •   Ajoutez des noms ou des références séparés par un point-virgule.")),0,4);
+        search=ActionFor(I18n.T("Rechercher"),Blue,(s,e)=>FindTerms());search.Enabled=false;
         terms.KeyDown+=(s,e)=>{if(e.KeyCode==Keys.Enter){e.SuppressKeyPress=true;FindTerms();}};
         terms.TextChanged+=(s,e)=>UpdateActions();
         wholeWord.CheckedChanged+=(s,e)=>UpdateActions();
         matchCase.CheckedChanged+=(s,e)=>UpdateActions();
         page.Controls.Add(Line(terms,matchCase,wholeWord,search),0,5);
-        page.Controls.Add(Caption("Modifiez le texte fictif pour les captures de la ligne. Videz la cellule pour masquer ou décochez pour ignorer."),0,6);
+        page.Controls.Add(Caption(I18n.T("Modifiez le texte fictif pour les captures de la ligne. Videz la cellule pour masquer ou décochez pour ignorer.")),0,6);
         grid.Dock=DockStyle.Fill;grid.BackgroundColor=Color.White;grid.BorderStyle=BorderStyle.None;
         grid.AllowUserToAddRows=grid.AllowUserToDeleteRows=grid.AllowUserToResizeRows=grid.RowHeadersVisible=false;
         grid.MultiSelect=false;grid.EnableHeadersVisualStyles=false;
@@ -79,12 +79,12 @@ sealed partial class OcrWindow : FluentForm {
         grid.DefaultCellStyle.SelectionBackColor=Fluent.Selected;grid.DefaultCellStyle.SelectionForeColor=Ink;
         grid.GridColor=Fluent.Border;grid.AutoSizeColumnsMode=DataGridViewAutoSizeColumnsMode.Fill;
         grid.EditMode=DataGridViewEditMode.EditOnEnter;
-        grid.Columns.Add(new DataGridViewCheckBoxColumn{HeaderText="Traiter",FillWeight=9});
-        string[] labels={"Type","Valeur lue","Texte fictif","Nombre","Captures","Profil"};
+        grid.Columns.Add(new DataGridViewCheckBoxColumn{HeaderText=I18n.T("Traiter"),FillWeight=9});
+        string[] labels={"Type",I18n.T("Valeur lue"),I18n.T("Texte fictif"),I18n.T("Nombre"),I18n.T("Captures"),I18n.T("Profil")};
         float[] sizes={17,25,30,10,12,12};
         for(int i=0;i<labels.Length;i++)grid.Columns.Add(new DataGridViewTextBoxColumn{
             HeaderText=labels[i],FillWeight=sizes[i],ReadOnly=i!=2,MaxInputLength=512,SortMode=DataGridViewColumnSortMode.NotSortable});
-        grid.Columns.Add(new DataGridViewTextBoxColumn{HeaderText="Profil OCR",FillWeight=21,ReadOnly=true,Visible=false,
+        grid.Columns.Add(new DataGridViewTextBoxColumn{HeaderText=I18n.T("Profil OCR"),FillWeight=21,ReadOnly=true,Visible=false,
             SortMode=DataGridViewColumnSortMode.NotSortable});
         grid.Columns[7].DisplayIndex=1;
         grid.Columns[3].DefaultCellStyle.BackColor=Fluent.Positive;
@@ -100,16 +100,16 @@ sealed partial class OcrWindow : FluentForm {
         page.Controls.Add(grid,0,7);
         reveal.CheckedChanged+=(s,e)=>ShowOriginals();
         note.ForeColor=Gray;page.Controls.Add(note,0,8);
-        page.Controls.Add(Caption("Vérifiez chaque aperçu ensuite. L’OCR peut manquer des données ou confondre des caractères."),0,9);
-        accept=ActionFor("Préparer les remplacements",Teal,(s,e)=>AcceptChanges());accept.Enabled=false;
-        cancel=ActionFor("Annuler",Gray,(s,e)=>Close());
-        page.Controls.Add(Line(Caption("Traitement local   •   Aucune capture modifiée à cette étape"),cancel,accept),0,10);
+        page.Controls.Add(Caption(I18n.T("Vérifiez chaque aperçu ensuite. L’OCR peut manquer des données ou confondre des caractères.")),0,9);
+        accept=ActionFor(I18n.T("Préparer les remplacements"),Teal,(s,e)=>AcceptChanges());accept.Enabled=false;
+        cancel=ActionFor(I18n.T("Annuler"),Gray,(s,e)=>Close());
+        page.Controls.Add(Line(Caption(I18n.T("Traitement local   •   Aucune capture modifiée à cette étape")),cancel,accept),0,10);
         Controls.Add(page);
         Shown+=async(s,e)=>await Scan();
         FormClosing+=(s,e)=>{
             if(scanning){
                 e.Cancel=true;cancel.Enabled=false;cancellation.Cancel();
-                status.Text="Annulation après l’image en cours…";
+                status.Text=I18n.T("Annulation après l’image en cours…");
             }
         };
         Disposed+=(s,e)=>cancellation.Dispose();
@@ -123,19 +123,19 @@ sealed partial class OcrWindow : FluentForm {
         try{
             var progress=new Progress<string>(message=>{if(scanning&&!cancellation.IsCancellationRequested)status.Text=message;});
             await Task.Run(()=>report.Scan(session,cancellation.Token,(n,total)=>
-                ((IProgress<string>)progress).Report("Lecture locale des captures   •   "+n+" / "+total)));
+                ((IProgress<string>)progress).Report(I18n.T("Lecture locale des captures   •   ")+n+" / "+total)));
             cancellation.Token.ThrowIfCancellationRequested();
             await ApplyDefault();
             cancellation.Token.ThrowIfCancellationRequested();
             scanning=false;terms.Enabled=wholeWord.Enabled=matchCase.Enabled=search.Enabled=reveal.Enabled=true;
             Display();
             if(active!=null)ShowMatches(true);
-            if(session.ChoicesUnreadable)MessageForProfile("Choix manuels illisibles. Vérifiez les profils de chaque capture avant de valider.",true);
+            if(session.ChoicesUnreadable)MessageForProfile(I18n.T("Choix manuels illisibles. Vérifiez les profils de chaque capture avant de valider."),true);
         }catch(OperationCanceledException){scanning=false;Close();}
         catch(Exception ex){
-            scanning=false;status.ForeColor=Fluent.Danger;status.Text="Analyse interrompue. Les zones existantes sont conservées.";
-            note.Text=ex is InvalidOperationException?ex.Message:"Vérifiez les fichiers de la session et la disponibilité de l’OCR Windows.";
-            cancel.Text="Fermer";
+            scanning=false;status.ForeColor=Fluent.Danger;status.Text=I18n.T("Analyse interrompue. Les zones existantes sont conservées.");
+            note.Text=ex is InvalidOperationException?ex.Message:I18n.T("Vérifiez les fichiers de la session et la disponibilité de l’OCR Windows.");
+            cancel.Text=I18n.T("Fermer");
         }
     }
     void ShowOriginals(){
@@ -145,13 +145,13 @@ sealed partial class OcrWindow : FluentForm {
     void Display(){
         grid.Rows.Clear();
         grid.Columns[7].Visible=byPage!=null;
-        grid.Columns[6].HeaderText=byPage==null?"Profil":"Règle";
+        grid.Columns[6].HeaderText=byPage==null?I18n.T("Profil"):I18n.T("Règle");
         grid.Columns[2].FillWeight=byPage!=null?15:25;
-        grid.Columns[4].HeaderText=byPage==null?"Nombre":"Nb";
+        grid.Columns[4].HeaderText=byPage==null?I18n.T("Nombre"):I18n.T("Nb");
         foreach(var group in report.Groups){
             var files=group.Hits.Select(h=>session.Rows[h.Index].Number).Distinct();
-            int id=grid.Rows.Add(group.Enabled,group.Kind,"",group.Substitute,group.Hits.Count,String.Join(", ",files),"",group.Profile==null?"Sans profil":group.Profile.Name);
-            if(OcrReport.IsLiteral(group.Kind))grid.Rows[id].Cells[1].ToolTipText=group.Kind;
+            int id=grid.Rows.Add(group.Enabled,I18n.T(group.Kind),"",group.Substitute,group.Hits.Count,String.Join(", ",files),"",group.Profile==null?I18n.T("Sans profil"):group.Profile.Name);
+            if(OcrReport.IsLiteral(group.Kind))grid.Rows[id].Cells[1].ToolTipText=I18n.T(group.Kind);
             grid.Rows[id].Height=grid.Font.Height+16;grid.Rows[id].Tag=group;
             if(group.Choices!=null){
                 grid.Rows[id].Cells[6]=new DataGridViewButtonCell();
@@ -161,8 +161,8 @@ sealed partial class OcrWindow : FluentForm {
         }
         ShowOriginals();
         int hits=report.Groups.Sum(g=>g.Hits.Count);
-        status.Text="OCR Windows   •   "+report.Language+"   /   "+report.Scanned+(report.Scanned>1?" captures lues":" capture lue")+
-            "   /   "+report.Groups.Count+(report.Groups.Count>1?" valeurs":" valeur")+"   /   "+hits+(hits>1?" occurrences":" occurrence");
+        status.Text=I18n.T("OCR Windows   •   ")+report.Language+"   /   "+report.Scanned+(report.Scanned>1?I18n.T(" captures lues"):I18n.T(" capture lue"))+
+            "   /   "+report.Groups.Count+(report.Groups.Count>1?I18n.T(" valeurs"):I18n.T(" valeur"))+"   /   "+hits+(hits>1?I18n.T(" occurrences"):I18n.T(" occurrence"));
         UpdateActions();
     }
     void UpdateActions(){
@@ -170,13 +170,13 @@ sealed partial class OcrWindow : FluentForm {
         ProfileActions(pending);
         bool changed=!manual.SequenceEqual(session.Choices);
         accept.Enabled=!pending&&(report.Groups.Count>0||changed);
-        note.Text=pending?"Cliquez sur Rechercher pour actualiser les résultats.":
-            report.Groups.Any(g=>g.PendingChoice&&g.Enabled)?"Anciennes règles en conflit. Cliquez sur « Choisir… » pour chaque ligne concernée.":
-            report.Groups.Any(g=>g.Conflict)?"Conflit avec une valeur lue. Un masque opaque remplace le texte concerné. Vérifiez la ligne avant de valider.":
-            report.Empty>0?report.Empty+" capture(s) sans texte lisible. Vérifiez-les manuellement.":
-            report.Groups.Count==0&&changed?"Aucun résultat OCR. Préparez les remplacements pour conserver les choix de profils au tri.":
-            report.Groups.Count==0?"Aucune valeur reconnue. Essayez une recherche complémentaire ou les zones manuelles.":
-            "Les zones manuelles sont conservées. Seules les captures cochées dans le tri seront enregistrées.";
+        note.Text=pending?I18n.T("Cliquez sur Rechercher pour actualiser les résultats."):
+            report.Groups.Any(g=>g.PendingChoice&&g.Enabled)?I18n.T("Anciennes règles en conflit. Cliquez sur « Choisir… » pour chaque ligne concernée."):
+            report.Groups.Any(g=>g.Conflict)?I18n.T("Conflit avec une valeur lue. Un masque opaque remplace le texte concerné. Vérifiez la ligne avant de valider."):
+            report.Empty>0?report.Empty+I18n.T(" capture(s) sans texte lisible. Vérifiez-les manuellement."):
+            report.Groups.Count==0&&changed?I18n.T("Aucun résultat OCR. Préparez les remplacements pour conserver les choix de profils au tri."):
+            report.Groups.Count==0?I18n.T("Aucune valeur reconnue. Essayez une recherche complémentaire ou les zones manuelles."):
+            I18n.T("Les zones manuelles sont conservées. Seules les captures cochées dans le tri seront enregistrées.");
     }
     void ReadEdits(){
         grid.EndEdit();
@@ -195,7 +195,7 @@ sealed partial class OcrWindow : FluentForm {
             else report.FindPages(terms.Text,byPage,false,matchCase.Checked,wholeWord.Checked);
             searched=terms.Text;searchedCase=matchCase.Checked;searchedWhole=wholeWord.Checked;Display();
         }catch(System.Text.RegularExpressions.RegexMatchTimeoutException){
-            note.Text="Recherche trop longue. Réduisez le nombre de termes.";accept.Enabled=false;ProfileActions(true);
+            note.Text=I18n.T("Recherche trop longue. Réduisez le nombre de termes.");accept.Enabled=false;ProfileActions(true);
         }
     }
     void AcceptChanges(){
@@ -203,11 +203,11 @@ sealed partial class OcrWindow : FluentForm {
         ReadEdits();
         if(MissingChoices())return;
         if(report.ReusesOriginal()){
-            note.Text="Un texte fictif correspond à une valeur détectée. Modifiez-le ou laissez la cellule vide.";return;
+            note.Text=I18n.T("Un texte fictif correspond à une valeur détectée. Modifiez-le ou laissez la cellule vide.");return;
         }
         if(prior.Any(p=>p!=null&&p.HasOcr)&&MessageBox.Show(this,
-            "Remplacer les zones OCR en attente, y compris les corrections individuelles ? Les zones tracées manuellement resteront en place.",
-            "Nouvelle analyse",MessageBoxButtons.YesNo,MessageBoxIcon.Warning,MessageBoxDefaultButton.Button2)!=DialogResult.Yes)return;
+            I18n.T("Remplacer les zones OCR en attente, y compris les corrections individuelles ? Les zones tracées manuellement resteront en place."),
+            I18n.T("Nouvelle analyse"),MessageBoxButtons.YesNo,MessageBoxIcon.Warning,MessageBoxDefaultButton.Button2)!=DialogResult.Yes)return;
         Result=report.Build(prior);DialogResult=DialogResult.OK;
     }
 }

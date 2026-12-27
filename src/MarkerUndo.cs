@@ -25,10 +25,10 @@ sealed partial class MarkerLibrary {
     internal bool UndoTouches(string name){return name!=null&&undo.Any(step=>step.Previous.ContainsKey(name));}
     internal string HistoryLabel(int index){
         var step=undo[index];
-        string date=step.UtcTicks==0?"Date inconnue":new DateTime(step.UtcTicks,DateTimeKind.Utc).ToLocalTime()
-            .ToString("dd/MM/yyyy HH:mm:ss",CultureInfo.InvariantCulture);
+        string date=step.UtcTicks==0?I18n.T("Date inconnue"):new DateTime(step.UtcTicks,DateTimeKind.Utc).ToLocalTime()
+            .ToString(I18n.T("dd/MM/yyyy HH:mm:ss"),CultureInfo.InvariantCulture);
         int others=step.Previous.Count-1;
-        return (index==0?"Dernier import":(index+1)+" derniers imports")+"   •   "+date+"   •   "+
+        return (index==0?I18n.T("Dernier import"):(index+1)+I18n.T(" derniers imports"))+"   •   "+date+"   •   "+
             step.Previous.Keys.First()+(others==0?"":" (+"+others+")");
     }
     ImportStep[] PushImport(SortedDictionary<string,MarkerStyle> previous){
@@ -108,9 +108,9 @@ sealed partial class MarkerLibrary {
         string current=Record(snapshot,undo);
         string records=ReadUndo();
         if(current!=Record(snapshot,LoadUndo(records)))
-            throw new InvalidOperationException("L’historique a changé. Rouvrez l’éditeur.");
+            throw new InvalidOperationException(I18n.T("L’historique a changé. Rouvrez l’éditeur."));
         string following=Record(data,nextUndo);
-        if(Utf8.GetByteCount(following)>RecordBytes)throw new InvalidOperationException("Historique trop volumineux.");
+        if(Utf8.GetByteCount(following)>RecordBytes)throw new InvalidOperationException(I18n.T("Historique trop volumineux."));
         // A series of replacements can end with the initial settings. Only the history changes.
         if(data==snapshot){
             if(following!=current&&!LocalPreference.Write(UndoFile,following))throw new IOException();
@@ -118,14 +118,14 @@ sealed partial class MarkerLibrary {
         }
         string staged=current.Length==0?following:following.Length==0?current:current+"\n\n"+following;
         if(staged!=(records??"")&&!LocalPreference.Write(UndoFile,staged))
-            throw new InvalidOperationException("Impossible d’enregistrer l’historique. La bibliothèque reste inchangée.");
+            throw new InvalidOperationException(I18n.T("Impossible d’enregistrer l’historique. La bibliothèque reste inchangée."));
         bool saved=LocalPreference.Write(FileName,data);
         string active=saved?following:current;
         if(staged!=active)LocalPreference.Write(UndoFile,active);
         if(!saved)throw new IOException();
     }
     SortedDictionary<string,MarkerStyle> ChangesFor(int count){
-        if(count<1||count>UndoCount)throw new InvalidOperationException("Sélection d’imports indisponible.");
+        if(count<1||count>UndoCount)throw new InvalidOperationException(I18n.T("Sélection d’imports indisponible."));
         var changes=new SortedDictionary<string,MarkerStyle>(items.Comparer);
         for(int i=0;i<count;i++)foreach(var pair in undo[i].Previous)changes[pair.Key]=pair.Value;
         return changes;
@@ -157,6 +157,6 @@ sealed partial class MarkerWindow {
         }
         ListStyles(selected);
         if(reload)LoadStyle(SelectedName==null?opening:library.Get(SelectedName));
-        hint.Text=(count==1?"Dernier import annulé.":count+" imports annulés.")+" Les sessions restent inchangées.";
+        hint.Text=(count==1?I18n.T("Dernier import annulé."):count+I18n.T(" imports annulés."))+I18n.T(" Les sessions restent inchangées.");
     }
 }

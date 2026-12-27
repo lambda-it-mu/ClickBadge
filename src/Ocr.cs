@@ -50,7 +50,7 @@ sealed class LocalReader {
             ??available.FirstOrDefault(l=>l.LanguageTag.StartsWith("en",StringComparison.OrdinalIgnoreCase))
             ??available.FirstOrDefault();
         if(chosen!=null)engine=OcrEngine.TryCreateFromLanguage(chosen);
-        if(engine==null)throw new InvalidOperationException("Aucune langue OCR Windows disponible. Installez la reconnaissance optique de caractères dans les options linguistiques Windows ou utilisez les zones manuelles.");
+        if(engine==null)throw new InvalidOperationException(I18n.T("Aucune langue OCR Windows disponible. Installez la reconnaissance optique de caractères dans les options linguistiques Windows ou utilisez les zones manuelles."));
     }
     static SoftwareBitmap Prepare(Bitmap image,int w,int h){
         var bitmap=new SoftwareBitmap(BitmapPixelFormat.Bgra8,w,h,BitmapAlphaMode.Ignore);
@@ -61,7 +61,7 @@ sealed class LocalReader {
             ((Frames.IMemoryBufferByteAccess)reference).GetBuffer(out address,out length);
             var plane=locked.GetPlaneDescription(0);
             if(plane.Stride<w*4||plane.StartIndex+(long)plane.Stride*(h-1)+w*4>length)
-                throw new InvalidOperationException("Format d’image OCR inattendu.");
+                throw new InvalidOperationException(I18n.T("Format d’image OCR inattendu."));
             using(var surface=new Bitmap(w,h,plane.Stride,PixelFormat.Format32bppRgb,IntPtr.Add(address,plane.StartIndex)))
             using(var g=Graphics.FromImage(surface)){
                 g.Clear(Color.White);

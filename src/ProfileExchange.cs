@@ -33,7 +33,7 @@ static class ProfileExchange {
         }finally{Array.Clear(bytes,0,bytes.Length);}
     }
     public static void Export(OcrProfile profile,string path,string password){
-        if(profile.Count==0)throw new InvalidDataException("Profil vide.");
+        if(profile.Count==0)throw new InvalidDataException(I18n.T("Profil vide."));
         if(!PasswordAllowed(password))throw new ArgumentException();
         if(!String.Equals(Path.GetExtension(path),".cgocrx",StringComparison.OrdinalIgnoreCase))throw new InvalidDataException();
         path=Path.GetFullPath(path);

@@ -14,16 +14,16 @@ sealed class ScreenArea {
     internal ScreenArea(Rectangle bounds){
         if(!SystemInformation.VirtualScreen.Contains(bounds)||bounds.Width<16||bounds.Height<16||
             !Screen.AllScreens.Any(s=>s.Bounds.IntersectsWith(bounds))||(long)bounds.Width*bounds.Height>64000000)
-            throw new Exception("Sélectionnez une zone visible d’au moins 16 × 16 pixels et de 64 millions de pixels au maximum.");
+            throw new Exception(I18n.T("Sélectionnez une zone visible d’au moins 16 × 16 pixels et de 64 millions de pixels au maximum."));
         layout=LayoutKey();
         Bounds=bounds;
     }
     internal void Check(){
-        if(LayoutKey()!=layout)throw new Exception("La disposition des écrans a changé. Arrêtez la session et sélectionnez à nouveau la zone.");
+        if(LayoutKey()!=layout)throw new Exception(I18n.T("La disposition des écrans a changé. Arrêtez la session et sélectionnez à nouveau la zone."));
     }
     internal Shot Read(Point? point){
         Check();
-        if(point.HasValue&&!Bounds.Contains(point.Value))throw new Exception("Pointeur hors de la zone sélectionnée.");
+        if(point.HasValue&&!Bounds.Contains(point.Value))throw new Exception(I18n.T("Pointeur hors de la zone sélectionnée."));
         var image=new Bitmap(Bounds.Width,Bounds.Height,PixelFormat.Format32bppRgb);
         try{
             using(var g=Graphics.FromImage(image))
@@ -46,7 +46,7 @@ sealed class AreaPicker : Form {
         FormBorderStyle=FormBorderStyle.None;ShowInTaskbar=false;TopMost=true;
         StartPosition=FormStartPosition.Manual;Bounds=SystemInformation.VirtualScreen;
         DoubleBuffered=true;Cursor=Cursors.Cross;Opacity=.53;BackColor=Color.FromArgb(8,19,32);
-        Text="Délimiter la zone d’écran";
+        Text=I18n.T("Délimiter la zone d’écran");
         KeyPreview=true;
     }
     protected override void OnShown(EventArgs e){
@@ -80,8 +80,8 @@ sealed class AreaPicker : Form {
             using(var brush=new SolidBrush(Color.FromArgb(30,145,192)))g.FillRectangle(brush,selection);
             using(var pen=new Pen(Color.White,3))g.DrawRectangle(pen,selection.X,selection.Y,selection.Width-1,selection.Height-1);
         }
-        var label=dragging?selection.Width+" × "+selection.Height+" px    •    Échap pour annuler":
-            "Tracez un rectangle avec le bouton gauche    •    Échap pour annuler";
+        var label=dragging?selection.Width+" × "+selection.Height+I18n.T(" px    •    Échap pour annuler"):
+            I18n.T("Tracez un rectangle avec le bouton gauche    •    Échap pour annuler");
         using(var font=new Font("Segoe UI",15,FontStyle.Bold))
         foreach(var screen in Screen.AllScreens){
             var box=RectangleToClient(screen.Bounds);box.Y+=28;box.Height=58;

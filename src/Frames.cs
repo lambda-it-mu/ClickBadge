@@ -11,7 +11,7 @@ using Windows.Graphics.DirectX.Direct3D11;
 using Windows.Graphics.Imaging;
 
 sealed class FrameChangedException : Exception {
-    internal FrameChangedException():base("La fenêtre a changé de dimensions. Relancez l’aperçu."){}
+    internal FrameChangedException():base(I18n.T("La fenêtre a changé de dimensions. Relancez l’aperçu.")){}
 }
 
 // This frame pool reads one window through Windows Graphics Capture. ScreenArea handles desktop rectangles.
@@ -50,7 +50,7 @@ sealed class Frames : IDisposable {
     Direct3D11CaptureFrame last;
     public Frames(IntPtr hwnd) {
         try {
-            if(!GraphicsCaptureSession.IsSupported()) throw new Exception("Capture de fenêtre indisponible sur ce poste.");
+            if(!GraphicsCaptureSession.IsSupported()) throw new Exception(I18n.T("Capture de fenêtre indisponible sur ce poste."));
             var factory=(IItemFactory)WindowsRuntimeMarshal.GetActivationFactory(typeof(GraphicsCaptureItem));
             Guid guid=new Guid("79c3f95b-31f7-4ec2-a464-632ef5d30760");
             IntPtr obj;
@@ -81,7 +81,7 @@ sealed class Frames : IDisposable {
     public async Task<Bitmap> Read(bool alpha=false) {
         var f=last;
         last=null;
-        if(f==null) throw new Exception("Image indisponible.");
+        if(f==null) throw new Exception(I18n.T("Image indisponible."));
         using(f) {
         var op=SoftwareBitmap.CreateCopyFromSurfaceAsync(f.Surface, alpha?BitmapAlphaMode.Premultiplied:BitmapAlphaMode.Ignore);
         while(op.Status==Windows.Foundation.AsyncStatus.Started) await Task.Delay(5);
@@ -92,7 +92,7 @@ sealed class Frames : IDisposable {
             IntPtr p; uint capacity;
             ((IMemoryBufferByteAccess)reference).GetBuffer(out p,out capacity);
             var plane=locked.GetPlaneDescription(0);
-            if(plane.Stride<w*4 || plane.StartIndex+(long)plane.Stride*(h-1)+w*4>capacity) throw new Exception("Format d’image inattendu.");
+            if(plane.Stride<w*4 || plane.StartIndex+(long)plane.Stride*(h-1)+w*4>capacity) throw new Exception(I18n.T("Format d’image inattendu."));
             var format=alpha?PixelFormat.Format32bppPArgb:PixelFormat.Format32bppRgb;
             var result=new Bitmap(w,h,format);
             using(var bmp=new Bitmap(w,h,plane.Stride,format,IntPtr.Add(p,plane.StartIndex)))

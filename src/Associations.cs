@@ -73,7 +73,7 @@ sealed partial class ProfileStore {
             var links=Links().ToList();
             var existing=links.SingleOrDefault(x=>x.Key==key);
             if(expected==null?existing!=null:existing==null||expected.Key!=key||existing.Name!=expected.Name||existing.Tag!=expected.Tag)
-                throw new IOException("Association modifiée dans une autre fenêtre.");
+                throw new IOException(I18n.T("Association modifiée dans une autre fenêtre."));
             if(existing!=null)links.Remove(existing);
             if(profile!=null){
                 CheckCurrent(profile);
@@ -96,7 +96,7 @@ sealed partial class ProfileStore {
     internal PageProfile[] SelectPages(SessionSource source,int count){
         if(source==null){
             var single=LoadDefault();
-            return Enumerable.Repeat(new PageProfile(single,single==null?"Sans profil":"Profil par défaut"),count).ToArray();
+            return Enumerable.Repeat(new PageProfile(single,single==null?I18n.T("Sans profil"):I18n.T("Profil par défaut")),count).ToArray();
         }
         var links=Links().ToDictionary(x=>SourceLink.Token(x.Key));
         var loaded=new Dictionary<string,OcrProfile>();
@@ -113,7 +113,7 @@ sealed partial class ProfileStore {
                 SourceLink site;
                 links.TryGetValue(token,out site);
                 if(site!=null&&!site.Web)site=null;
-                string warning=token=="?"?"Site non identifié":token!=""&&site==null?"Site dissocié":"";
+                string warning=token=="?"?I18n.T("Site non identifié"):token!=""&&site==null?I18n.T("Site dissocié"):"";
                 choice=null;
                 foreach(var link in new[]{site,app}){
                     if(link==null)continue;
@@ -123,15 +123,15 @@ sealed partial class ProfileStore {
                         loaded.Add(link.Name,profile);
                     }
                     if(profile!=null&&profile.PreferenceTag==link.Tag){
-                        choice=new PageProfile(profile,link.Web?"Site associé":"Application associée",warning);
+                        choice=new PageProfile(profile,link.Web?I18n.T("Site associé"):I18n.T("Application associée"),warning);
                         break;
                     }
-                    warning="Association indisponible";
+                    warning=I18n.T("Association indisponible");
                 }
                 if(choice==null){
                     OcrProfile profile;
-                    try{profile=fallback.Value;}catch(Exception){profile=null;warning="Profil par défaut indisponible";}
-                    choice=new PageProfile(profile,profile==null?"Sans profil":"Profil par défaut",warning);
+                    try{profile=fallback.Value;}catch(Exception){profile=null;warning=I18n.T("Profil par défaut indisponible");}
+                    choice=new PageProfile(profile,profile==null?I18n.T("Sans profil"):I18n.T("Profil par défaut"),warning);
                 }
                 resolved.Add(token,choice);
             }
@@ -144,7 +144,7 @@ sealed partial class ProfileStore {
 sealed class PageProfile {
     internal readonly OcrProfile Profile;
     internal readonly string Reason,Warning;
-    internal string Name {get{return Profile==null?"Sans profil":Profile.Name;}}
+    internal string Name {get{return Profile==null?I18n.T("Sans profil"):Profile.Name;}}
     internal PageProfile(OcrProfile profile,string reason,string warning=""){
         Profile=profile;Reason=reason;Warning=warning;
     }

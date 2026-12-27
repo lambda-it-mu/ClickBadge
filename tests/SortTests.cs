@@ -33,11 +33,11 @@ class SortTests {
                     using(var blue=new SolidBrush(Color.FromArgb(15,100,146)))
                     using(var ink=new SolidBrush(Color.FromArgb(27,54,78))){
                         g.Clear(Color.FromArgb(233,242,245));g.FillRectangle(white,36,26,638,350);
-                        g.DrawString("DÉMONSTRATION",body,blue,80,74);
-                        g.DrawString("Mes préférences",title,ink,80,120);
-                        g.DrawString("Langue de l’interface",body,ink,80,190);
-                        g.DrawString("Français",body,ink,460,190);
-                        g.FillRectangle(blue,80,260,163,53);g.DrawString("Enregistrer",body,white,101,271);
+                        g.DrawString(I18n.Language==I18n.American?"DEMO":"DÉMONSTRATION",body,blue,80,74);
+                        g.DrawString(I18n.Language==I18n.American?"My preferences":"Mes préférences",title,ink,80,120);
+                        g.DrawString(I18n.Language==I18n.American?"Display language":"Langue de l’interface",body,ink,80,190);
+                        g.DrawString(I18n.Language==I18n.American?"English (US)":"Français",body,ink,460,190);
+                        g.FillRectangle(blue,80,260,163,53);g.DrawString(I18n.Language==I18n.American?"Save":"Enregistrer",body,white,101,271);
                         g.DrawLine(Pens.Silver,80,239,600,239);
                         g.FillRectangle(blue,48+i*4,344,5,5);
                     }
@@ -436,7 +436,7 @@ class SortTests {
             string body="Exemple\t-";
             LocalPreference.Write(MarkerLibrary.UndoFile,"ClickBadge-Undo/1\t"+SourceLink.Token(revision+"\0"+body)+"\n"+body);
             book=new MarkerLibrary();
-            Check(book.UndoCount==1&&book.HistoryLabel(0).Contains("Date inconnue"),"reprise de l’annulation sans horodatage");
+            Check(book.UndoCount==1&&book.HistoryLabel(0).Contains(I18n.T("Date inconnue")),"reprise de l’annulation sans horodatage");
             ImportReplacement(book,"Exemple",green);
             book=new MarkerLibrary();book.UndoImport(2);
             Check(!book.Names.Any()&&!book.CanUndo,"annulation groupée avec le lot repris");
@@ -547,7 +547,7 @@ class SortTests {
         string folder=Path.Combine(root,"Captures");
         Check(CommandLine.CanStore(folder,true)&&!Directory.Exists(folder),"contrôle du dossier sans création");
         Check(CommandLine.CanStore(root,false)&&!CommandLine.ReadableGuide(root),"préférences accessibles et guide absent");
-        string guide=Path.Combine(root,"Guide.html");
+        string guide=Path.Combine(root,I18n.T("Guide.html"));
         File.WriteAllText(guide,"");
         Check(!CommandLine.ReadableGuide(root),"guide vide");
         File.WriteAllText(guide,"<html></html>");
@@ -830,7 +830,7 @@ class SortTests {
                         var p=Point.Round(new PointF(v.Left+v.Width*.2f,v.Top+v.Height*.36f));
                         Mouse(canvas,"OnMouseDown",p);Mouse(canvas,"OnMouseUp",p);
                         Check(zone.SelectedIndex==0&&value.Text==""&&style.SelectedIndex==0,"sélection par clic et paramètres individuels");
-                        value.Text="Profil de Durand DUPONT";
+                        value.Text=(I18n.Language==I18n.American?"Durand DUPONT":"Profil de Durand DUPONT");
                         zone.SelectedIndex=1;
                         Check(value.Text=="Anglais"&&style.SelectedIndex==1,"retour à la seconde zone");
                         value.Text="Changement";canvas.Undo();
@@ -840,8 +840,8 @@ class SortTests {
                         using(var image=await new Source(Target.Demo(dialog.Handle),false).Take(true,null,false))
                             image.Image.Save("remplacement.png",ImageFormat.Png);
                     }else{
-                        Check(value.Text=="Profil de Durand DUPONT","réouverture du texte commun");
-                        value.Text="Profil de Durand DUPONT (test)";
+                        Check(value.Text==(I18n.Language==I18n.American?"Durand DUPONT":"Profil de Durand DUPONT"),"réouverture du texte commun");
+                        value.Text=(I18n.Language==I18n.American?"Durand DUPONT (test)":"Profil de Durand DUPONT (test)");
                     }
                     Field<Button>(dialog,batch?"all":"single").PerformClick();
                 }catch(Exception ex){error=ex;dialog.Close();}
@@ -862,7 +862,7 @@ class SortTests {
                 timer.Stop();fired=true;
                 try{
                     var scope=Field<ComboBox>(dialog,"scope");
-                    Check(scope.SelectedIndex==0&&scope.Text.Contains(count==1?"Cette capture":count+" captures"),"portée limitée à la sélection");
+                    Check(scope.SelectedIndex==0&&scope.Text.Contains(count==1?I18n.T("Cette capture"):count+(I18n.Language==I18n.American?" screenshots":" captures")),"portée limitée à la sélection");
                     if(all)scope.SelectedIndex=1;
                     if(reset)Field<Button>(dialog,"reset").PerformClick();
                     else if(count==3){
@@ -915,13 +915,13 @@ class SortTests {
                     Check(history.Items.Count==3&&history.SelectedIndex==0&&grid.Rows.Count==1,
                         "sélection initiale du dernier import uniquement");
                     history.SelectedIndex=1;
-                    Check(grid.Rows.Count==0&&Field<Label>(dialog,"summary").Text.Contains("Aucun changement"),
+                    Check(grid.Rows.Count==0&&Field<Label>(dialog,"summary").Text.Contains((I18n.Language==I18n.American?"No style changes":"Aucun changement")),
                         "aperçu neutre de deux remplacements inverses");
                     history.SelectedIndex=2;
                     await Task.Delay(150);
-                    Check(Field<Button>(dialog,"accept").Text=="Annuler 3 imports","nombre de lots sur le bouton de confirmation");
-                    Check(grid.ReadOnly&&grid.Rows.Count==3&&Field<Label>(dialog,"summary").Text.Contains("2 styles à supprimer")&&
-                        Field<Label>(dialog,"summary").Text.Contains("1 style à restaurer"),"liste et décompte avant annulation");
+                    Check(Field<Button>(dialog,"accept").Text==(I18n.Language==I18n.American?"Undo 3 imports":"Annuler 3 imports"),"nombre de lots sur le bouton de confirmation");
+                    Check(grid.ReadOnly&&grid.Rows.Count==3&&Field<Label>(dialog,"summary").Text.Contains((I18n.Language==I18n.American?"2 styles to delete":"2 styles à supprimer"))&&
+                        Field<Label>(dialog,"summary").Text.Contains((I18n.Language==I18n.American?"1 style to restore":"1 style à restaurer")),"liste et décompte avant annulation");
                     Check(dialog.AcceptButton==dialog.CancelButton&&Field<PictureBox>(dialog,"localPreview").Visible,
                         "retour par défaut et comparaison avant restauration");
                     if(confirm){
@@ -953,9 +953,9 @@ class SortTests {
         using(var dialog=new MarkerExchangeWindow(book,book.PreviewImport(file),true)){
             dialog.Show(parent);await Task.Delay(150);
             var grid=Field<DataGridView>(dialog,"grid");
-            Check(dialog.Selection().Single().Name=="Validation"&&grid.Rows[0].Cells[3].ToolTipText!="Une copie identique existe déjà.",
+            Check(dialog.Selection().Single().Name=="Validation"&&grid.Rows[0].Cells[3].ToolTipText!=I18n.T("Une copie identique existe déjà."),
                 "conservation par défaut sans faux signalement de copie");
-            ChooseImport(grid,0,"Remplacer");
+            ChooseImport(grid,0,I18n.T("Remplacer"));
             Check(dialog.Count==2&&MarkerConflictPreference.Load()==MarkerAction.Keep,"exception temporaire sur une seule ligne");
             dialog.SelectStyles(false);dialog.SelectStyles(true);
             Check(dialog.Selection().Count(e=>e.Action==MarkerAction.Copy)==3,"sélection manuelle possible après conservation");
@@ -996,8 +996,8 @@ class SortTests {
                 "remplacement des trois conflits sans réactiver le style écarté");
             menu.Items[2].PerformClick();
             Check(dialog.Count==3&&dialog.Selection().All(e=>e.Action==MarkerAction.Copy&&e.Target.EndsWith(" (2)"))&&
-                accept.Text=="Importer","copies collectives et actualisation des noms locaux");
-            ChooseImport(grid,0,"Remplacer");
+                accept.Text==I18n.T("Importer"),"copies collectives et actualisation des noms locaux");
+            ChooseImport(grid,0,I18n.T("Remplacer"));
             menu.Items[0].PerformClick();
             Check(dialog.Count==0&&Fingerprint(LocalPreference.Folder)==before,"choix collectif réappliqué sans écriture");
             menu.Items[1].PerformClick();
@@ -1013,8 +1013,8 @@ class SortTests {
             var accept=Field<Button>(dialog,"accept");
             Check(dialog.Selection().Count(e=>e.Action==MarkerAction.Copy)==3,"réouverture sans choix collectif mémorisé");
             menu.Items[1].PerformClick();
-            ChooseImport(grid,1,"Conserver");
-            ChooseImport(grid,2,"Créer une copie");
+            ChooseImport(grid,1,I18n.T("Conserver"));
+            ChooseImport(grid,2,I18n.T("Créer une copie"));
             grid.CurrentCell=grid.Rows[0].Cells[1];
             Check(dialog.Count==3&&accept.Text.Contains("(1)")&&dialog.Selection()[0].Action==MarkerAction.Replace&&
                 dialog.Selection()[1].Action==MarkerAction.Copy&&dialog.Selection()[2].Action==MarkerAction.Add,
@@ -1095,15 +1095,15 @@ class SortTests {
                 var confirm=Field<Button>(dialog,"accept");
                 Check(Field<PictureBox>(dialog,"localPreview").Visible&&Field<PictureBox>(dialog,"preview").Visible,
                     "comparaison des deux styles");
-                ChooseImport(grid,0,"Conserver");
+                ChooseImport(grid,0,I18n.T("Conserver"));
                 Check(dialog.Selection().Single().Name=="Validation"&&!(bool)grid.Rows[0].Cells[0].Value,
                     "conserver exclut le style entrant");
-                ChooseImport(grid,0,"Remplacer");
+                ChooseImport(grid,0,I18n.T("Remplacer"));
                 Check(dialog.Count==2&&dialog.Selection()[0].Action==MarkerAction.Replace&&confirm.Text.Contains("(1)")&&
                     grid.Rows[0].Cells[2].Value.ToString()=="Guide bleu","remplacement explicite et nombre visible");
                 dialog.SelectStyles(false);dialog.SelectStyles(true);
                 Check(dialog.Selection()[0].Action==MarkerAction.Copy,"une sélection globale ne réactive pas un remplacement");
-                ChooseImport(grid,0,"Créer une copie");
+                ChooseImport(grid,0,I18n.T("Créer une copie"));
                 grid.CurrentCell=grid.Rows[0].Cells[1];
                 await Task.Delay(180);
                 using(var image=await new Source(Target.Demo(dialog.Handle),false).Take(true,null,false))
@@ -1116,7 +1116,7 @@ class SortTests {
             using(var dialog=new MarkerExchangeWindow(target,target.PreviewImport(file),true)){
                 dialog.Show(parent);await Task.Delay(180);
                 Check(!Field<Button>(dialog,"accept").Enabled&&dialog.Count==0,"réimport entièrement identique bloqué");
-                ChooseImport(Field<DataGridView>(dialog,"grid"),0,"Remplacer");
+                ChooseImport(Field<DataGridView>(dialog,"grid"),0,I18n.T("Remplacer"));
                 ((Button)dialog.CancelButton).PerformClick();
                 Check(dialog.DialogResult==DialogResult.Cancel&&new MarkerLibrary().Get("Guide bleu").Encode()==green.Encode(),
                     "annulation du remplacement sans écriture");
@@ -1124,7 +1124,7 @@ class SortTests {
             }
             using(var dialog=new MarkerExchangeWindow(target,target.PreviewImport(file),true)){
                 dialog.Show(parent);await Task.Delay(180);
-                ChooseImport(Field<DataGridView>(dialog,"grid"),0,"Remplacer");
+                ChooseImport(Field<DataGridView>(dialog,"grid"),0,I18n.T("Remplacer"));
                 Field<Button>(dialog,"accept").PerformClick();
                 var saved=new MarkerLibrary();
                 Check(dialog.DialogResult==DialogResult.OK&&saved.Names.Count()==4&&saved.Get("Guide bleu").Encode()==blue.Encode(),
@@ -1151,7 +1151,7 @@ class SortTests {
             var presets=Field<ComboBox>(editor,"presets");
             var manage=Field<Button>(editor,"manage");
             save.PerformClick();
-            Check(name.Visible&&!save.Enabled&&manage.Text=="Annuler","saisie du nom et validation du champ vide");
+            Check(name.Visible&&!save.Enabled&&manage.Text==I18n.T("Annuler"),"saisie du nom et validation du champ vide");
             name.Text="Guide bleu";
             await Task.Delay(350);
             using(var image=await new Source(Target.Demo(editor.Handle),false).Take(true,null,false))image.Image.Save("style-repere.png",ImageFormat.Png);
@@ -1316,7 +1316,7 @@ class SortTests {
                 if(error!=null)throw error;
                 await Task.Delay(500);
                 var masks=(MaskPlan[])typeof(SortWindow).GetField("masks",BindingFlags.NonPublic|BindingFlags.Instance).GetValue(window);
-                Check(masks.All(m=>m!=null&&m.Count==2)&&info.Text.Contains("2 zones"),"masquage sur toutes les lignes, y compris décochées");
+                Check(masks.All(m=>m!=null&&m.Count==2)&&info.Text.Contains((I18n.Language==I18n.American?"2 areas":"2 zones")),"masquage sur toutes les lignes, y compris décochées");
                 var preview=(PictureBox)typeof(SortWindow).GetField("picture",BindingFlags.NonPublic|BindingFlags.Instance).GetValue(window);
                 Check(((Bitmap)preview.Image).GetPixel(80,115).ToArgb()==Color.Black.ToArgb(),"aperçu masqué après recadrage");
                 using(var image=await new Source(Target.Demo(window.Handle),false).Take(true,null,false))image.Image.Save("apercu-masquage.png",ImageFormat.Png);
@@ -1338,12 +1338,12 @@ class SortTests {
                 }
                 Array.Clear(masks,0,masks.Length);
                 await ReplaceDemo(window,true);
-                Check(masks.All(m=>m!=null&&m.TextCount==2)&&info.Text.Contains("2 textes"),"deux textes sur la session entière");
+                Check(masks.All(m=>m!=null&&m.TextCount==2)&&info.Text.Contains((I18n.Language==I18n.American?"2 texts":"2 textes")),"deux textes sur la session entière");
                 Check(HasGlyphs((Bitmap)preview.Image,new Rectangle(77,118,273,50)),"aperçu des remplacements");
                 using(var image=await new Source(Target.Demo(window.Handle),false).Take(true,null,false))
                     image.Image.Save("apercu-remplacement.png",ImageFormat.Png);
                 await ReplaceDemo(window,false);
-                Check(masks.Select((m,i)=>m.MapZones(new Size(710,405)).First().Value==(i==4?"Profil de Durand DUPONT (test)":"Profil de Durand DUPONT")).All(x=>x),
+                Check(masks.Select((m,i)=>m.MapZones(new Size(710,405)).First().Value==(i==4?(I18n.Language==I18n.American?"Durand DUPONT (test)":"Profil de Durand DUPONT (test)"):(I18n.Language==I18n.American?"Durand DUPONT":"Profil de Durand DUPONT"))).All(x=>x),
                     "seule la capture sélectionnée change de texte");
                 Array.Clear(masks,0,masks.Length);
             }
@@ -1463,9 +1463,68 @@ class SortTests {
             Application.Run(ui);
         }
     }
+    static void LanguageTests(){
+        Check(I18n.Resolve("Windows","fr-CA")=="fr-FR"&&I18n.Resolve("Windows","fr")=="fr-FR","famille française");
+        Check(I18n.Resolve("Windows","en-GB")=="en-US"&&I18n.Resolve("Windows","es-ES")=="en-US","anglais américain et langue de repli");
+        Check(I18n.Resolve("fr-FR","en-US")=="fr-FR"&&I18n.Resolve("en-US","fr-FR")=="en-US","choix explicite");
+        Check(!Directory.Exists(LocalPreference.Folder),"répertoire de test isolé");
+        I18n.Initialize(false);
+        Check(I18n.Choice=="Windows"&&!Directory.Exists(LocalPreference.Folder),"nouveau compte sans écriture de diagnostic");
+        Check(ThemePreference.Save(AppTheme.Dark),"préférence existante");
+        I18n.Initialize(true);
+        Check(I18n.Choice=="fr-FR"&&LocalPreference.Read(I18n.FileName,32)=="fr-FR","mise à niveau en français");
+        string key=OcrReport.Manual("12345-jdoe").Key;
+        var fixture=OcrTests.Sample();
+        string original=Fingerprint(fixture);
+        Dashboard.State state=null;
+        using(var host=new Form()){
+            host.CreateControl();
+            foreach(var language in new[]{"en-US","fr-FR","Windows"}){
+                using(var ui=new Dashboard(Target.Demo(host.Handle))){
+                    if(state!=null)ui.Restore(state);
+                    Exception failure=null;
+                    ui.Shown+=(s,e)=>ui.BeginInvoke(new Action(()=>{
+                        try{
+                            bool english=I18n.Language=="en-US";
+                            var button=Field<FluentButton>(ui,"preferences");
+                            if(state==null){
+                                Field<ComboBox>(ui,"mode").SelectedIndex=2;
+                                Field<CheckBox>(ui,"follow").Checked=true;
+                                button.PerformClick();
+                            }
+                            Check(button.Current&&button.Text==(english?"Settings":"Paramètres"),"navigation et langue de la fenêtre");
+                            Check(Field<ComboBox>(ui,"mode").SelectedIndex==2&&Field<CheckBox>(ui,"follow").Checked,"mode et options restaurés");
+                            var list=Field<ComboBox>(ui,"languageChoice");
+                            Check(list.Visible&&list.Items.Count==3,"sélecteur de langue visible");
+                            list.SelectedIndex=language=="Windows"?0:language=="fr-FR"?1:2;
+                            typeof(ComboBox).GetMethod("OnSelectionChangeCommitted",BindingFlags.Instance|BindingFlags.NonPublic)
+                                .Invoke(list,new object[]{EventArgs.Empty});
+                        }catch(Exception ex){failure=ex;ui.Close();}
+                    }));
+                    Application.Run(ui);
+                    if(failure!=null)throw failure;
+                    state=ui.Reopen;
+                    Check(state!=null&&state.Language==language,"réouverture demandée");
+                }
+                I18n.Initialize(false);
+                Check(I18n.Choice==language&&ThemePreference.Load()==AppTheme.Dark,"langue enregistrée et thème conservé");
+                var report=OcrReport.Manual("12345-jdoe");
+                Check(report.Key==key&&I18n.T(report.Kind)==(I18n.Language=="en-US"?"User ID":"Identifiant"),"clé OCR stable et libellé traduit");
+                Check(new CaptureSession(fixture).Rows.Count==3&&Fingerprint(fixture)==original,"relecture de la session sans modification");
+                var output=new StringWriter();
+                Check(CommandLine.Execute(new[]{"-help"},output)==0&&output.ToString().Contains(I18n.Language=="en-US"?"Usage:":"Utilisation"),"aide localisée");
+            }
+        }
+    }
     [STAThread] static void Main(string[] args){
+        I18n.Select(I18n.French);
+        if(args.Length>0&&args[0]=="en-US"){
+            I18n.Select(I18n.American);
+            args=args.Skip(1).ToArray();
+        }
         Application.EnableVisualStyles();
         Application.SetCompatibleTextRenderingDefault(false);
+        if(args.Length==1&&args[0]=="language"){LanguageTests();return;}
         if(args.Length==2&&args[0]=="history"){
             var library=new MarkerLibrary();
             if(args[1]=="save"){

@@ -1,10 +1,22 @@
 # <img src="ClickBadge.svg" width="48" height="48" align="middle" alt=""> ClickBadge
 
+[English (US)](README-en-US.md) · [English user guide](Guide-en-US.md)
+
 ClickBadge est un outil Windows x64 de capture de zones d’écran, d’onglets et de fenêtres, y compris les fenêtres Citrix et RDP. Il enregistre les images originales, des copies avec les clics entourés et numérotés et un fichier CSV chronologique. Les captures peuvent être triées, recadrées et masquées avant diffusion.
 
 **Prérequis** — Windows 11 x64 et .NET Framework 4.8 ou compatible. La détection OCR nécessite une langue de reconnaissance installée dans Windows. Le traitement des fichiers locaux fonctionne hors ligne.
 
 [Télécharger la version Windows x64](https://github.com/lambda-it-mu/ClickBadge/releases/latest) · [Guide utilisateur illustré](Guide.md) · [Historique des versions](CHANGELOG.md) · [Signaler un bug](CONTRIBUTING.md) · [Sécurité](SECURITY.md) · [Licence GPL v3](LICENSE) · [Ligne de commande](#ligne-de-commande) · [Raccourcis](#raccourcis-clavier) · [Profils OCR](#ocr-par-capture) · [Dépendances](#dépendances-et-fonctionnement-hors-ligne) · [Compilation et tests](#compilation-et-tests)
+
+## Langue de l’application
+
+Dans **Paramètres → Langue de l’application**, choisissez **Utiliser la langue de Windows**, **Français** ou **English (United States)**. La fenêtre principale se rouvre dans la langue choisie. Vérifiez à nouveau l’aperçu avant de démarrer. Pour changer de langue pendant une session, terminez d’abord la session.
+
+Sans préférence enregistrée, un dossier de réglages déjà renseigné conserve le français. Une installation sans réglages suit Windows. Toutes les variantes du français donnent une interface française. Pour les autres langues, l’interface utilise l’anglais américain.
+
+Le fichier local `language.txt` mémorise le choix du compte Windows avec la valeur `Windows`, `fr-FR` ou `en-US`. Ce réglage s’applique aussi à l’aide en ligne de commande et au choix du guide contrôlé par `-check`. La reconnaissance OCR utilise les langues disponibles dans Windows, indépendamment de ce choix. Les sessions, profils, règles et styles gardent leurs noms et leur format.
+
+[Language.cs](src/Language.cs) résout la langue au démarrage. Les textes français passés à `I18n.T` servent de clés au dictionnaire anglais intégré [English.cs](src/English.cs). Conservez les espaces et les paramètres de format dans chaque traduction. Les valeurs enregistrées restent indépendantes des libellés affichés.
 
 ## Consulter le guide
 
@@ -69,7 +81,7 @@ exit /b %code%
 
 **Prérequis obligatoires** — Windows 11 x64, architecture 64 bits du système et du processus, .NET Framework 4.8 ou supérieur, Windows Graphics Capture avec Direct3D 11.
 
-**Fonctions complémentaires** — Moteur OCR Windows et langue française, protection des données du compte (DPAPI), droits sur les dossiers des préférences et des captures par défaut, lecture de `Guide.html` et disponibilité des raccourcis configurés. Le contrôle des raccourcis les réserve brièvement puis les libère. Une session en cours peut les occuper.
+**Fonctions complémentaires** — Moteur OCR Windows et langue française, protection des données du compte (DPAPI), droits sur les dossiers des préférences et des captures par défaut, lecture de `Guide.html` ou `Guide-en-US.html` et disponibilité des raccourcis configurés. Le contrôle des raccourcis les réserve brièvement puis les libère. Une session en cours peut les occuper.
 
 Le diagnostic ne prend aucune capture et ne modifie aucun réglage. Il vérifie les droits sur les dossiers sans écrire de fichier. Si un dossier manque, il vérifie le droit de le créer dans le dossier parent. Le contrôle ne garantit ni l’espace disponible ni la capture d’une fenêtre protégée. Si Windows ou .NET empêche le démarrage du binaire, ClickBadge ne peut pas produire son diagnostic ni ses codes de retour.
 
@@ -257,7 +269,7 @@ Le fichier local `%LOCALAPPDATA%\ClickBadge\theme.txt` ne contient que le choix 
 
 ## Dépendances et fonctionnement hors ligne
 
-L’[inventaire des dépendances directes](lambda-it-mu_Dependances_ClickBadge_v1.40.0.json) est produit à partir des métadonnées de l’exécutable, des références du compilateur et des ressources HTML. Il ne recense pas les dépendances internes de Windows. Les numéros des références WinRT et .NET sont ceux des contrats du binaire. Les mises à jour des composants sont gérées sur le poste.
+L’[inventaire des dépendances directes](lambda-it-mu_Dependances_ClickBadge_v1.41.0.json) est produit à partir des métadonnées de l’exécutable, des références du compilateur et des ressources HTML. Il ne recense pas les dépendances internes de Windows. Les numéros des références WinRT et .NET sont ceux des contrats du binaire. Les mises à jour des composants sont gérées sur le poste.
 
 | Composant | Usage |
 | --- | --- |
@@ -307,6 +319,8 @@ try {
 }
 ```
 
+Dans des dossiers vierges distincts, `& $tests en-US` et `& $tests en-US ocr` exécutent les contrôles en anglais américain. `& $tests language` vérifie la sélection de langue, sa mémorisation et le changement de langue depuis les paramètres. `.\tests\Verifier-Langues.ps1` contrôle les traductions et les paramètres de format.
+
 Les options `zoneui` et `triui` testent respectivement la capture de deux fenêtres de démonstration superposées et l’éditeur de tri. Utilisez un répertoire vierge pour chaque série.
 
 Pour les tests graphiques, lancez `& $tests allui` depuis le même type de dossier temporaire, dans une session de bureau disposant de Windows Graphics Capture. Vérifiez le code de sortie et le contenu de `tri-test.txt`. L’option `mixedui` limite le test graphique au scénario multisite. L’option `homeui` vérifie l’accueil, le redimensionnement et les paramètres, y compris les raccourcis. Pour les essais de disponibilité, laissez libres les raccourcis par défaut, Alt + J, Alt Gr + K et Ctrl + B. Pour forcer le thème dans le binaire de test, définissez la variable d’environnement `CLICKBADGE_TEST_THEME` à `light` ou `dark` avant son lancement. Les tests isolent la préférence dans le dossier `demo-apparence` de leur répertoire de travail. Pour vérifier le survol des quatre touches et des quatre libellés, définissez aussi `CLICKBADGE_TEST_HOVER` à `1` avant de lancer `homeui`. Cet essai déplace temporairement le pointeur sur le volet latéral et contrôle l’ouverture des infobulles pendant que la fenêtre de démonstration garde le focus. Le binaire distribué ignore ces variables de test.
@@ -325,7 +339,7 @@ Avec PowerShell 7.2 ou supérieur, compilez l’exécutable puis lancez ce contr
 .\tests\Verifier-Dependances.ps1
 ```
 
-Le contrôle lit les métadonnées PE sans charger le programme, compare les références et les imports, vérifie les liens et les ressources des deux pages HTML et signale les usages réseau courants à examiner. Il ne trace pas les paquets réseau. Pour régénérer le JSON après examen des dépendances, utilisez `-Actualiser`, relisez les différences puis relancez le contrôle sans option.
+Le contrôle lit les métadonnées PE sans charger le programme, compare les références et les imports, vérifie les liens et les ressources des quatre pages HTML et signale les usages réseau courants à examiner. Il ne trace pas les paquets réseau. Pour régénérer le JSON après examen des dépendances, utilisez `-Actualiser`, relisez les différences puis relancez le contrôle sans option.
 
 ### Logo et icône Windows
 
@@ -342,11 +356,13 @@ La commande `.\tools\Generer-Icone.ps1 -Verifier` compare le rendu local au fich
 
 ### Synchroniser les deux formats du guide
 
-Le [générateur du guide](tools/Generer-Guide.ps1) lit le contenu de `Guide.html` et produit `Guide.md` avec les mêmes illustrations. Avec PowerShell 7.2 ou supérieur, exécutez les commandes suivantes à la racine du projet après modification du fichier HTML.
+Le [générateur du guide](tools/Generer-Guide.ps1) convertit `Guide.html` en `Guide.md` et, avec `-English`, `Guide-en-US.html` en `Guide-en-US.md` avec les mêmes illustrations. Avec PowerShell 7.2 ou supérieur, exécutez les commandes suivantes à la racine du projet après modification du fichier HTML.
 
 ```powershell
 .\tools\Generer-Guide.ps1
 .\tools\Generer-Guide.ps1 -Verifier
+.\tools\Generer-Guide.ps1 -English
+.\tools\Generer-Guide.ps1 -English -Verifier
 ```
 
 L’option `-Verifier` compare le rendu attendu au fichier Markdown sans écrire de fichier.

@@ -13,7 +13,7 @@ sealed class CropPlan {
     public CropPlan(Size reference,Rectangle frame,bool proportional){
         Reference=reference; Frame=frame; Proportional=proportional;
         if(reference.Width<=0 || reference.Height<=0 || !new Rectangle(Point.Empty,reference).Contains(frame))
-            throw new InvalidDataException("Le cadre dépasse l’image.");
+            throw new InvalidDataException(I18n.T("Le cadre dépasse l’image."));
         Region(reference);
     }
     static int Scale(int margin,int size,int reference){
@@ -27,13 +27,13 @@ sealed class CropPlan {
         }
         var result=Rectangle.FromLTRB(l,t,size.Width-r,size.Height-b);
         if(result.Width<Math.Min(120,size.Width)||result.Height<Math.Min(64,size.Height))
-            throw new InvalidDataException("Cadre trop petit. Conservez au moins 120 × 64 px ou réduisez les marges.");
+            throw new InvalidDataException(I18n.T("Cadre trop petit. Conservez au moins 120 × 64 px ou réduisez les marges."));
         return result;
     }
     public void Validate(Rectangle visible,Point? point){
         var box=Region(visible.Size);box.Offset(visible.Location);
         if(point.HasValue&&!box.Contains(point.Value))
-            throw new InvalidDataException("Le cadre exclut le centre du clic. Élargissez-le ou retirez cette capture.");
+            throw new InvalidDataException(I18n.T("Le cadre exclut le centre du clic. Élargissez-le ou retirez cette capture."));
     }
 }
 
@@ -78,7 +78,7 @@ sealed class CropCanvas : ImageCanvas {
     public CropCanvas(Bitmap bitmap,Point? click):base(bitmap){
         point=click;
         Frame=new Rectangle(Point.Empty,bitmap.Size);
-        AccessibleName="Zone à conserver";
+        AccessibleName=I18n.T("Zone à conserver");
     }
     public void SelectFrame(Rectangle box){
         Frame=Rectangle.Intersect(new Rectangle(Point.Empty,image.Size),box);
@@ -196,7 +196,7 @@ sealed class CropWindow : FluentForm {
     }
     public CropWindow(Shot shot,CropPlan existing,string caption) : base(WindowRole.Recadrage){
         source=shot;
-        SuspendLayout();Text="ClickBadge   •   Recadrer";
+        SuspendLayout();Text=I18n.T("ClickBadge   •   Recadrer");
         Font=new Font("Segoe UI",10f);
         AutoScaleDimensions=new SizeF(96,96);AutoScaleMode=AutoScaleMode.Dpi;
         ClientSize=new Size(1024,674);StartPosition=FormStartPosition.CenterParent;
@@ -204,13 +204,13 @@ sealed class CropWindow : FluentForm {
         var page=new TableLayoutPanel{Dock=DockStyle.Fill,ColumnCount=1,RowCount=7,Padding=new Padding(16,10,16,10),MinimumSize=new Size(892,430)};
         page.ColumnStyles.Add(new ColumnStyle(SizeType.Percent,100));
         foreach(int h in new[]{42,30,0,45,30,35,48})page.RowStyles.Add(h==0?new RowStyle(SizeType.Percent,100):new RowStyle(SizeType.Absolute,h));
-        var title=LabelFor("Recadrer   /   "+caption+"   •   "+shot.Image.Width+" × "+shot.Image.Height+" px");
+        var title=LabelFor(I18n.T("Recadrer   /   ")+caption+"   •   "+shot.Image.Width+" × "+shot.Image.Height+" px");
         title.Font=new Font("Segoe UI",15,FontStyle.Bold);page.Controls.Add(title,0,0);
-        page.Controls.Add(LabelFor("Tracez le cadre à garder. Faites glisser un bord pour l’ajuster ou maintenez Maj pour déplacer le cadre."),0,1);
+        page.Controls.Add(LabelFor(I18n.T("Tracez le cadre à garder. Faites glisser un bord pour l’ajuster ou maintenez Maj pour déplacer le cadre.")),0,1);
         canvas=new CropCanvas(shot.Image,shot.Click);page.Controls.Add(canvas,0,2);
         var margins=new TableLayoutPanel{Dock=DockStyle.Fill,Margin=Padding.Empty,ColumnCount=9,RowCount=1};
         margins.RowStyles.Add(new RowStyle(SizeType.Percent,100));
-        string[] labels={"Gauche (px)","Haut (px)","Droite (px)","Bas (px)"};
+        string[] labels={I18n.T("Gauche (px)"),I18n.T("Haut (px)"),I18n.T("Droite (px)"),I18n.T("Bas (px)")};
         for(int i=0;i<4;i++){
             margins.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
             margins.ColumnStyles.Add(new ColumnStyle(SizeType.Percent,25));
@@ -221,18 +221,18 @@ sealed class CropWindow : FluentForm {
             margins.Controls.Add(fields[i],2*i+1,0);
         }
         margins.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
-        var reset=ActionFor("Pleine image",Ink,(s,e)=>canvas.SelectFrame(new Rectangle(Point.Empty,source.Image.Size)));
+        var reset=ActionFor(I18n.T("Pleine image"),Ink,(s,e)=>canvas.SelectFrame(new Rectangle(Point.Empty,source.Image.Size)));
         reset.Anchor=AnchorStyles.Left;margins.Controls.Add(reset,8,0);
         page.Controls.Add(margins,0,3);
-        proportional=new CheckBox{Text="Adapter les marges en proportion si les dimensions varient (sinon, garder les mêmes marges en pixels).",
+        proportional=new CheckBox{Text=I18n.T("Adapter les marges en proportion si les dimensions varient (sinon, garder les mêmes marges en pixels)."),
             AutoSize=true,Checked=existing!=null&&existing.Proportional,Anchor=AnchorStyles.Left};
         page.Controls.Add(proportional,0,4);
         status=LabelFor("");status.Font=new Font("Segoe UI",10,FontStyle.Bold);
         page.Controls.Add(status,0,5);
         var buttons=new FlowLayoutPanel{Dock=DockStyle.Fill,FlowDirection=FlowDirection.RightToLeft,WrapContents=false,Margin=Padding.Empty};
-        single=ActionFor("Cette capture",Blue,(s,e)=>Accept(false));
-        all=ActionFor("Toute la session",Teal,(s,e)=>Accept(true));
-        var cancel=ActionFor("Annuler",Ink,(s,e)=>DialogResult=DialogResult.Cancel);CancelButton=cancel;
+        single=ActionFor(I18n.T("Cette capture"),Blue,(s,e)=>Accept(false));
+        all=ActionFor(I18n.T("Toute la session"),Teal,(s,e)=>Accept(true));
+        var cancel=ActionFor(I18n.T("Annuler"),Ink,(s,e)=>DialogResult=DialogResult.Cancel);CancelButton=cancel;
         buttons.Controls.AddRange(new Control[]{all,single,cancel});
         page.Controls.Add(buttons,0,6);Controls.Add(page);
         canvas.Changed+=(s,e)=>DisplayFrame();
@@ -261,8 +261,8 @@ sealed class CropWindow : FluentForm {
             var plan=new CropPlan(source.Image.Size,f,false);
             plan.Validate(new Rectangle(Point.Empty,source.Image.Size),source.Click);
             status.ForeColor=Teal;
-            status.Text="Image finale   "+f.Width+" × "+f.Height+" px"+(source.Click.HasValue?
-                "      •      Repère   X "+(source.Click.Value.X-f.X)+"   Y "+(source.Click.Value.Y-f.Y):"      •      Sans clic");
+            status.Text=I18n.T("Image finale   ")+f.Width+" × "+f.Height+" px"+(source.Click.HasValue?
+                I18n.T("      •      Repère   X ")+(source.Click.Value.X-f.X)+"   Y "+(source.Click.Value.Y-f.Y):I18n.T("      •      Sans clic"));
             single.Enabled=all.Enabled=true;
         }catch(InvalidDataException e){
             status.Text=e.Message;status.ForeColor=Fluent.Danger;single.Enabled=all.Enabled=false;

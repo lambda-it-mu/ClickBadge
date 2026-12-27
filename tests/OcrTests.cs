@@ -18,8 +18,8 @@ static class OcrTests {
                     using(var font=new Font("Segoe UI",21,FontStyle.Regular,GraphicsUnit.Pixel))
                     using(var ink=new SolidBrush(Color.FromArgb(22,45,68))){
                         g.Clear(Color.White);
-                        g.DrawString("Démonstration   /   Profil "+(i+1),title,ink,40,25);
-                        string[] labels={"Contact","Adresse IP","Identifiant","Récupération","Nom"};
+                        g.DrawString((I18n.Language==I18n.American?"Demo   /   Profile ":"Démonstration   /   Profil ")+(i+1),title,ink,40,25);
+                        string[] labels={"Contact",(I18n.Language==I18n.American?"IP address":"Adresse IP"),I18n.T("Identifiant"),(I18n.Language==I18n.American?"Recovery":"Récupération"),(I18n.Language==I18n.American?"Name":"Nom")};
                         string[] values={"durand.dupont@example.org","192.0.2.81","12345-jdoe","AB72-CD34-EF56","Durand DUPONT"};
                         for(int j=0;j<labels.Length;j++){
                             int y=105+((i+j)%5)*64;
@@ -115,7 +115,7 @@ static class OcrTests {
                     if(cancel)dialog.CancelButton.PerformClick();
                     else if(name!=null)dialog.AcceptButton.PerformClick();
                     else dialog.Controls[0].Controls.OfType<TableLayoutPanel>().Single().Controls.OfType<Button>()
-                        .Single(b=>b.Text=="Supprimer le profil").PerformClick();
+                        .Single(b=>b.Text==I18n.T("Supprimer le profil")).PerformClick();
                 }catch(Exception ex){error=ex;dialog.Close();}
             };
             timer.Start();Field<Button>(manager,button).PerformClick();
@@ -171,8 +171,8 @@ static class OcrTests {
             for(int i=0;i<200&&Field<bool>(auto,"scanning");i++)await Task.Delay(100);
             var selector=Field<ComboBox>(auto,"selector");
             var grid=Field<DataGridView>(auto,"grid");
-            Check(selector.Text==source.Name&&Field<Label>(auto,"profileStatus").Text.Contains("Site associé")&&
-                grid.Rows.Count==5&&grid.Rows.Cast<DataGridViewRow>().All(row=>row.Cells[6].Value.ToString()=="Reprise"),
+            Check(selector.Text==source.Name&&Field<Label>(auto,"profileStatus").Text.Contains(I18n.T("Site associé"))&&
+                grid.Rows.Count==5&&grid.Rows.Cast<DataGridViewRow>().All(row=>row.Cells[6].Value.ToString()==I18n.T("Reprise")),
                 "OCR avec site prioritaire sur le navigateur et le défaut");
             await Task.Delay(340);
             using(var image=await new Source(Target.Demo(auto.Handle),false).Take(true,null,false))
@@ -254,8 +254,8 @@ static class OcrTests {
         File.Move(unavailable,unavailable+".test");
         try{
             var degraded=store.SelectPages(session.Source,3);
-            Check(degraded.Select(p=>p.Name).SequenceEqual(new[]{"Portail","Sans profil","Portail"})&&
-                degraded[1].Warning.Contains("indisponible"),"profil indisponible signalé sur la seule capture concernée");
+            Check(degraded.Select(p=>p.Name).SequenceEqual(new[]{"Portail",I18n.T("Sans profil"),"Portail"})&&
+                degraded[1].Warning.Contains((I18n.Language==I18n.American?"unavailable":"indisponible")),"profil indisponible signalé sur la seule capture concernée");
         }finally{File.Move(unavailable+".test",unavailable);}
         store.UpdateLink(other.Key,other,choices[0].Profile);
         report.FindPages("",store.SelectPages(session.Source,3),true);
@@ -282,8 +282,8 @@ static class OcrTests {
         var again=new CaptureSession(output.Folder);
         var auto=reopened.SelectPages(again.Source,3);
         var mapped=CaptureProfiles.Resolve(reopened,auto,again.Choices);
-        Check(mapped.Select(x=>x.Name).SequenceEqual(new[]{"Démonstration","Portail local","Sans profil"})&&
-            mapped.All(x=>x.Reason=="Manuel"&&x.Warning==""),"renommages successifs et casse, choix manuels restaurés sous les nouveaux noms");
+        Check(mapped.Select(x=>x.Name).SequenceEqual(new[]{"Démonstration","Portail local",I18n.T("Sans profil")})&&
+            mapped.All(x=>x.Reason==I18n.T("Manuel")&&x.Warning==""),"renommages successifs et casse, choix manuels restaurés sous les nouveaux noms");
         Check(auto[0].Name=="Portail local"&&reopened.LoadDefault().Name=="Démonstration","renommage simultané des choix manuels, automatiques et par défaut");
         Check(File.ReadAllBytes(choiceFile).SequenceEqual(before)&&!again.ChoicesChanged,"renommage sans réécriture du fichier de session");
         Check(CaptureProfiles.Key(another)!=ids[0],"une copie reprenant le nom historique ne récupère pas les affectations");
@@ -300,7 +300,7 @@ static class OcrTests {
         Check(BitConverter.ToInt32(exported,0)==2&&CaptureProfiles.Key(OcrProfile.Parse(saved.Name,exported,true))!=ids[0],
             "réimport indépendant et format d’échange v2 préservé");
         reopened.Delete(saved);
-        Check(CaptureProfiles.Resolve(reopened,auto,ids)[0].Warning.Contains("indisponible"),
+        Check(CaptureProfiles.Resolve(reopened,auto,ids)[0].Warning.Contains((I18n.Language==I18n.American?"unavailable":"indisponible")),
             "après suppression, aucun rattachement à une copie de mêmes règles");
 
         // Both profiles use the same rule secrets and have no stored identity token.
@@ -323,11 +323,11 @@ static class OcrTests {
         legacyBook.Set(null,"Terme ajouté","Exemple",true);legacyBook.Save();
         legacyStore.Rename(legacyBook.Draft,"Copie locale");
         var loaded=CaptureProfiles.Resolve(new ProfileStore(oldFolder),initial,legacySession.Choices);
-        Check(loaded[0].Name=="Archives"&&loaded[1].Name=="Copie locale"&&!loaded[0].Profile.LegacyStorage&&loaded[2].Name=="Sans profil",
+        Check(loaded[0].Name=="Archives"&&loaded[1].Name=="Copie locale"&&!loaded[0].Profile.LegacyStorage&&loaded[2].Name==I18n.T("Sans profil"),
             "profils 1.14 distincts après premier renommage ou première édition");
         File.Copy(Path.Combine(oldFolder,"Archives.cgocr"),Path.Combine(oldFolder,"Copie externe.cgocr"));
         var ambiguous=CaptureProfiles.Resolve(legacyStore,initial,legacySession.Choices);
-        Check(ambiguous[0].Warning.Contains("indisponible")&&ambiguous[0].Profile==initial[0].Profile&&
+        Check(ambiguous[0].Warning.Contains((I18n.Language==I18n.American?"unavailable":"indisponible"))&&ambiguous[0].Profile==initial[0].Profile&&
             ambiguous[1].Name=="Copie locale","une copie de fichier ambiguë ne détourne aucun choix manuel");
     }
     static void TestManualProfiles(){
@@ -343,7 +343,7 @@ static class OcrTests {
         Check(key!=CaptureProfiles.Key(original[1].Profile),"choix distinct pour deux profils issus d’une duplication");
         var draft=new[]{key,"",CaptureProfiles.None};
         var selected=CaptureProfiles.Resolve(store,original,draft);
-        Check(selected.Select(p=>p.Name).SequenceEqual(new[]{"Formation","Support","Sans profil"})&&
+        Check(selected.Select(p=>p.Name).SequenceEqual(new[]{"Formation","Support",I18n.T("Sans profil")})&&
             original[0].Name=="Portail"&&selected[1]==original[1],"choix locaux distincts des associations initiales");
         session.SetChoices(draft);
         Check(session.ChoicesChanged&&!File.Exists(Path.Combine(session.Folder,CaptureProfiles.FileName)),
@@ -366,7 +366,7 @@ static class OcrTests {
         var replacement=new RuleBook(store,"Formation",true);
         replacement.Set(null,"Essai","Nouveau",true);replacement.Save();
         var missing=CaptureProfiles.Resolve(store,defaults,copy.Choices);
-        Check(missing[0].Warning.Contains("indisponible")&&missing[0].Name=="Portail"&&missing[1].Profile==null,
+        Check(missing[0].Warning.Contains((I18n.Language==I18n.American?"unavailable":"indisponible"))&&missing[0].Name=="Portail"&&missing[1].Profile==null,
             "profil supprimé et recréé sous le même nom non substitué silencieusement");
         copy.SetChoices(new[]{"",""});
         var reset=new CaptureSession(copy.Apply(new[]{true,true},true,false,null));
@@ -428,7 +428,7 @@ static class OcrTests {
             var selector=Field<ComboBox>(window,"selector");
             var grid=Field<DataGridView>(window,"grid");
             int automatic=selector.SelectedIndex;
-            Check(selector.Text.Contains("par capture")&&grid.Columns[7].Visible&&grid.Rows.Count==9&&
+            Check(selector.Text.Contains((I18n.Language==I18n.American?"per screenshot":"par capture"))&&grid.Columns[7].Visible&&grid.Rows.Count==9&&
                 Field<LinkLabel>(window,"details").Visible&&!Field<Button>(window,"create").Enabled&&
                 !Field<Button>(window,"update").Enabled,"sélection automatique et protection des profils en mode multisite");
             window.ClientSize=new Size(Math.Max(1160,window.Width*112/100),Math.Max(780,window.Height*114/100));
@@ -461,7 +461,7 @@ static class OcrTests {
                 SelectRows(d,0,2);d.choice.SelectedItem="Formation";d.assign.PerformClick();
             },true,true);
             var report=Field<OcrReport>(window,"report");
-            Check(selector.Text.Contains("Personnalisé")&&report.Groups.Single(g=>g.Substitute=="formation@example.org").Hits.Count==2&&
+            Check(selector.Text.Contains((I18n.Language==I18n.American?"Custom":"Personnalisé"))&&report.Groups.Single(g=>g.Substitute=="formation@example.org").Hits.Count==2&&
                 report.Groups.Single(g=>g.Substitute=="centre@example.org").Hits.Single().Index==1,
                 "règles du nouveau profil et correction de la capture non sélectionnée conservée");
             EditChoices(window,d=>{
@@ -477,7 +477,7 @@ static class OcrTests {
             EditChoices(window,d=>{
                 SelectRows(d,0,1,2);d.restore.PerformClick();
             },true);
-            Check(window.ProfileChoices.All(k=>k=="")&&selector.Text.Contains("Automatique")&&grid.Rows.Count==9,
+            Check(window.ProfileChoices.All(k=>k=="")&&selector.Text.Contains((I18n.Language==I18n.American?"Automatic":"Automatique"))&&grid.Rows.Count==9,
                 "rétablissement automatique collectif");
             Field<Button>(window,"accept").PerformClick();
             Check(window.Result!=null&&window.Result[1].TextCount==3&&window.Result[2].Count==5,
@@ -531,7 +531,7 @@ static class OcrTests {
         using(var reopened=new OcrWindow(saved,new MaskPlan[2],store)){
             reopened.Show(parent);
             for(int i=0;i<200&&Field<bool>(reopened,"scanning");i++)await Task.Delay(100);
-            Check(Field<ComboBox>(reopened,"selector").Text.Contains("Personnalisé")&&
+            Check(Field<ComboBox>(reopened,"selector").Text.Contains((I18n.Language==I18n.American?"Custom":"Personnalisé"))&&
                 Field<PageProfile[]>(reopened,"byPage").Select(p=>p.Name).SequenceEqual(new[]{"Support","Portail"}),
                 "profils manuel et automatique retrouvés dans la fenêtre OCR après réouverture");
             reopened.Close();
@@ -711,7 +711,7 @@ static class OcrTests {
             Check(theme.SequenceEqual(File.ReadAllBytes(Path.Combine(root,"theme.txt")))&&LocalPreference.Read(neighbor,20)=="autre"&&
                 original.SequenceEqual(File.ReadAllBytes(Path.Combine(profiles,"Test fenêtres.cgocr"))),"thème, profil et fichier tiers inchangés");
             Check(Field<Label>(ui,"placementHint").ForeColor==Fluent.Success,"confirmation visuelle de la réussite");
-            Check(MarkerConflictPreference.Load()==MarkerAction.Keep&&Field<ComboBox>(ui,"conflictDefault").SelectedItem.ToString()=="Conserver",
+            Check(MarkerConflictPreference.Load()==MarkerAction.Keep&&Field<ComboBox>(ui,"conflictDefault").SelectedItem.ToString()==I18n.T("Conserver"),
                 "préférence relue et préservée par la réinitialisation des fenêtres");
             using(var image=await new Source(Target.Demo(ui.Handle),false).Take(true,null,false))
                 image.Image.Save("reset-ok.png",ImageFormat.Png);
@@ -762,15 +762,15 @@ static class OcrTests {
         var keys=Field<Label[]>(ui,"shortcutLabels");
         var actions=Field<Label[]>(ui,"shortcutActions");
         string[] phrases={
-            "capturer la zone (fenêtre ou onglet).",
-            "capturer la zone (fenêtre ou onglet) en marquant l’emplacement de la souris.",
-            "suspendre les captures pendant une saisie confidentielle.",
-            "terminer la session."
+            (I18n.Language==I18n.American?"capture the area (window or tab).":"capturer la zone (fenêtre ou onglet)."),
+            (I18n.Language==I18n.American?"capture the area (window or tab) and mark the pointer position.":"capturer la zone (fenêtre ou onglet) en marquant l’emplacement de la souris."),
+            (I18n.Language==I18n.American?"pause capture while entering sensitive information.":"suspendre les captures pendant une saisie confidentielle."),
+            (I18n.Language==I18n.American?"end the session.":"terminer la session.")
         };
         for(int i=0;i<expected.Length;i++){
             string text=tips.GetToolTip(keys[i]);
-            Check(text.StartsWith(Shortcuts.Label(expected[i])+" pour "+phrases[i],StringComparison.Ordinal)
-                &&(i!=2||text.Contains("reprendre les captures"))
+            Check(text.StartsWith(Shortcuts.Label(expected[i])+(I18n.Language==I18n.American?" to ":" pour ")+phrases[i],StringComparison.Ordinal)
+                &&(i!=2||text.Contains((I18n.Language==I18n.American?"resume capture":"reprendre les captures")))
                 &&tips.GetToolTip(actions[i])==text&&keys[i].AccessibleDescription==text&&actions[i].AccessibleDescription==text,
                 "infobulle de la touche et du libellé "+(i+1)+" "+step);
         }
@@ -837,7 +837,7 @@ static class OcrTests {
             image.Image.Save("raccourcis-mini.png",ImageFormat.Png);
         ui.Bounds=normal;await Task.Delay(180);
         edit[0].PerformClick();key(Keys.Control|Keys.Shift|Keys.A);
-        Check(!save.Enabled&&Field<Label>(ui,"shortcutMessage").Text.Contains("sans Maj"),"saisie avec Maj refusée");
+        Check(!save.Enabled&&Field<Label>(ui,"shortcutMessage").Text.Contains((I18n.Language==I18n.American?"without Shift":"sans Maj")),"saisie avec Maj refusée");
         key(Keys.Escape);Check(page.Visible&&edit[0].Text=="Alt + Q","Échap annule la saisie seule");
         edit[0].PerformClick();key(defaults[1]);
         Check(!save.Enabled&&edit[1].BackColor==Fluent.Danger,"doublons mis en évidence avant enregistrement");
@@ -853,7 +853,7 @@ static class OcrTests {
             Check(Shortcuts.Register(owner.Handle,90,custom[0]),"réservation pour simuler un conflit Windows");
             try{
                 save.PerformClick();
-                Check(Shortcuts.Load().SequenceEqual(defaults)&&Field<Label>(ui,"shortcutMessage").Text.Contains("indisponible"),
+                Check(Shortcuts.Load().SequenceEqual(defaults)&&Field<Label>(ui,"shortcutMessage").Text.Contains((I18n.Language==I18n.American?"unavailable":"indisponible")),
                     "conflit Windows signalé sans écrasement");
             }finally{Shortcuts.UnregisterHotKey(owner.Handle,90);}
         }
@@ -899,7 +899,7 @@ static class OcrTests {
     }
     public static async Task HomeVisual(Form parent){
         using(var shot=new CaptureSession(Sample()).Rows[0].Clean())
-        using(var demo=new Form{Text="Démonstration",ClientSize=shot.Image.Size,ShowIcon=false,
+        using(var demo=new Form{Text=I18n.Language==I18n.American?"Demo":"Démonstration",ClientSize=shot.Image.Size,ShowIcon=false,
             BackgroundImage=shot.Image,BackgroundImageLayout=ImageLayout.Zoom}){
             demo.Show(parent);
             using(var ui=new Dashboard(Target.Demo(demo.Handle))){
@@ -934,11 +934,11 @@ static class OcrTests {
                 using(var image=await new Source(Target.Demo(ui.Handle),false).Take(true,null,false))
                     image.Image.Save("parametres.png",ImageFormat.Png);
                 var conflict=Field<ComboBox>(ui,"conflictDefault");
-                Check(conflict.Visible&&conflict.SelectedItem.ToString()=="Créer une copie"&&conflict.Items.Count==3,
+                Check(conflict.Visible&&conflict.SelectedItem.ToString()==I18n.T("Créer une copie")&&conflict.Items.Count==3,
                     "choix initial et trois actions proposées dans les paramètres");
-                conflict.SelectedItem="Conserver";
+                conflict.SelectedItem=I18n.T("Conserver");
                 Check(MarkerConflictPreference.Load()==MarkerAction.Keep,"préférence Conserver enregistrée immédiatement");
-                conflict.SelectedItem="Remplacer";
+                conflict.SelectedItem=I18n.T("Remplacer");
                 Check(MarkerConflictPreference.Load()==MarkerAction.Replace,"préférence Remplacer enregistrée immédiatement");
                 Field<FluentButton>(ui,"openLicense").PerformClick();
                 await Task.Delay(250);
@@ -950,7 +950,7 @@ static class OcrTests {
                     image.Image.Save("licence.png",ImageFormat.Png);
                 Field<FluentButton>(ui,"backFromLicense").PerformClick();
                 Check(!license.Visible&&Field<FluentButton>(ui,"openLicense").Visible,"retour aux paramètres depuis la licence");
-                Check(conflict.SelectedItem.ToString()=="Remplacer","préférence conservée au retour sur la page");
+                Check(conflict.SelectedItem.ToString()==I18n.T("Remplacer"),"préférence conservée au retour sur la page");
                 foreach(var choice in new[]{AppTheme.Light,AppTheme.Dark,AppTheme.Windows}){
                     var tile=tiles[(int)choice];
                     tile.PerformClick();
@@ -989,9 +989,9 @@ static class OcrTests {
                     "accès aux associations conservé en mode compact");
                 themeSettings.PerformClick();
                 Check(themeSettings.Compact&&tiles.All(t=>t.Visible)&&!ui.HorizontalScroll.Visible,"paramètres en navigation réduite");
-                Check(conflict.SelectedItem.ToString()=="Remplacer"&&conflict.BackColor==Fluent.Input,
+                Check(conflict.SelectedItem.ToString()==I18n.T("Remplacer")&&conflict.BackColor==Fluent.Input,
                     "préférence et couleurs après les changements de thème");
-                conflict.SelectedItem="Créer une copie";
+                conflict.SelectedItem=I18n.T("Créer une copie");
                 Check(MarkerConflictPreference.Load()==MarkerAction.Copy,"retour au réglage de copie");
                 ui.Size=ui.MinimumSize;await Task.Delay(150);
                 var licenseButton=Field<Button>(ui,"openLicense");
@@ -1045,7 +1045,7 @@ static class OcrTests {
                 var modes=Field<ComboBox>(ui,"mode");
                 var list=Field<ComboBox>(ui,"windows");
                 modes.SelectedIndex=2;
-                Check(!list.Visible&&Field<Button>(ui,"check").Enabled&&!go.Enabled&&Field<Label[]>(ui,"shortcutLabels")[0].AccessibleDescription.Contains("zone de l’écran"),"mode zone sans fenêtre et sans démarrage avant aperçu");
+                Check(!list.Visible&&Field<Button>(ui,"check").Enabled&&!go.Enabled&&Field<Label[]>(ui,"shortcutLabels")[0].AccessibleDescription.Contains((I18n.Language==I18n.American?"screen area":"zone de l’écran")),"mode zone sans fenêtre et sans démarrage avant aperçu");
                 modes.SelectedIndex=1;
                 var hosted=Target.Demo(demo.Handle);
                 hosted.ProcessKey=SourceLink.App("ApplicationFrameHost");list.Items.Add(hosted);list.SelectedItem=hosted;
@@ -1059,14 +1059,15 @@ static class OcrTests {
                     target.ProcessKey=SourceLink.App(name);
                     modes.SelectedIndex=1;
                     list.Items.Add(target);list.SelectedItem=target;
-                    Check(modes.Enabled&&modes.SelectedIndex==1&&Field<Label>(ui,"note").Text.Contains(name=="explorer"?"liste des fichiers":"onglets"),
+                    string tabHint=I18n.Language==I18n.American?(name=="explorer"?"file list":"tab bar"):(name=="explorer"?"liste des fichiers":"onglets");
+                    Check(modes.Enabled&&modes.SelectedIndex==1&&Field<Label>(ui,"note").Text.Contains(tabHint),
                         "mode onglet pour "+name);
                     if(name=="explorer"){
                         await ui.Inspect();
                         Check(!go.Enabled&&preview.Image==null&&modes.SelectedIndex==1,
                             "aucun repli sur la fenêtre si la liste des fichiers est introuvable");
                         modes.SelectedIndex=0;
-                        Check(modes.Enabled&&Field<Label>(ui,"note").Text.Contains("Explorateur"),
+                        Check(modes.Enabled&&Field<Label>(ui,"note").Text.Contains((I18n.Language==I18n.American?"File Explorer":"Explorateur")),
                             "fenêtre entière de l’Explorateur sur choix explicite");
                     }
                     list.SelectedIndex=0;
@@ -1103,7 +1104,7 @@ static class OcrTests {
             Check(grid.Rows.Count==5,"annulation dans le gestionnaire");
             grid.CurrentCell=grid.Rows[4].Cells[0];remove.PerformClick();
             await RuleAction(manager,true,"Durand DUPONT","Contact 01","regle-ajout.png");
-            Check(grid.Rows.Cast<DataGridViewRow>().Count(r=>Convert.ToString(r.Cells[4].Value)=="Oui")==1,"indicateur de casse dans la grille");
+            Check(grid.Rows.Cast<DataGridViewRow>().Count(r=>Convert.ToString(r.Cells[4].Value)==I18n.T("Oui"))==1,"indicateur de casse dans la grille");
             Field<CheckBox>(manager,"reveal").Checked=true;
             await Task.Delay(340);
             using(var image=await new Source(Target.Demo(manager.Handle),false).Take(true,null,false))
@@ -1205,7 +1206,7 @@ static class OcrTests {
                     grid.Rows[3].Cells[3].Value="";
                     using(var enterName=new System.Windows.Forms.Timer{Interval=230}){
                         enterName.Tick+=async(a,b)=>{
-                            var prompt=Application.OpenForms.Cast<Form>().FirstOrDefault(f=>f.Text.EndsWith("Nouveau profil OCR"));
+                            var prompt=Application.OpenForms.Cast<Form>().FirstOrDefault(f=>f.Text.EndsWith((I18n.Language==I18n.American?"New OCR profile":"Nouveau profil OCR")));
                             if(prompt==null)return;
                             enterName.Stop();
                             try{
@@ -1246,7 +1247,7 @@ static class OcrTests {
             var grid=Field<DataGridView>(second,"grid");
             Check(selector.SelectedIndex==0&&grid.Rows.Count==4,"aucun profil imposé à une nouvelle session");
             selector.SelectedIndex=1;
-            Check(grid.Rows.Count==5&&grid.Rows.Cast<DataGridViewRow>().All(row=>row.Cells[6].Value.ToString()=="Reprise")&&
+            Check(grid.Rows.Count==5&&grid.Rows.Cast<DataGridViewRow>().All(row=>row.Cells[6].Value.ToString()==I18n.T("Reprise"))&&
                 grid.Rows[4].Cells[3].Value.ToString()=="Contact 01"&&grid.Rows[3].Cells[3].Value.ToString()=="",
                 "reprise du nom et du masque noir dans une autre session OCR réelle");
             Check(Field<TextBox>(second,"terms").Text==""&&grid.Rows[4].Cells[2].Value.ToString()=="••••••","recherche chargée sans exposition du nom");
@@ -1273,8 +1274,8 @@ static class OcrTests {
                 var selector=Field<ComboBox>(auto,"selector");
                 var grid=Field<DataGridView>(auto,"grid");
                 Check(selector.Text=="Présentation interne"&&Field<OcrProfile>(auto,"active").Name==selector.Text&&
-                    Field<Label>(auto,"profileStatus").Text.Contains("par défaut")&&grid.Rows.Count==5&&
-                    grid.Rows.Cast<DataGridViewRow>().All(row=>row.Cells[6].Value.ToString()=="Reprise")&&
+                    Field<Label>(auto,"profileStatus").Text.Contains(I18n.T("Profil par défaut"))&&grid.Rows.Count==5&&
+                    grid.Rows.Cast<DataGridViewRow>().All(row=>row.Cells[6].Value.ToString()==I18n.T("Reprise"))&&
                     grid.Rows[4].Cells[3].Value.ToString()=="Contact 01"&&grid.Rows[3].Cells[3].Value.ToString()=="",
                     "sélection et application automatiques sur une nouvelle session "+run);
                 if(run==0){
@@ -1292,7 +1293,7 @@ static class OcrTests {
             missing.Show(parent);
             for(int i=0;i<200&&Field<bool>(missing,"scanning");i++)await Task.Delay(100);
             Check(Field<ComboBox>(missing,"selector").SelectedIndex==0&&Field<DataGridView>(missing,"grid").Rows.Count==4&&
-                Field<Label>(missing,"profileStatus").Text.Contains("indisponible"),"repli explicite sans profil si le choix est illisible");
+                Field<Label>(missing,"profileStatus").Text.Contains((I18n.Language==I18n.American?"unavailable":"indisponible")),"repli explicite sans profil si le choix est illisible");
             missing.Close();
         }
         recipient.SetDefault(null);

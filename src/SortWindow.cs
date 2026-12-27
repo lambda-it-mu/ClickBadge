@@ -47,7 +47,7 @@ sealed class SortWindow : FluentForm {
     static Color Pale {get{return Fluent.Canvas;}}
     readonly DataGridView grid=new DataGridView();
     readonly PictureBox picture=new PictureBox{Dock=DockStyle.Fill,SizeMode=PictureBoxSizeMode.Zoom,BackColor=Fluent.Preview};
-    readonly CheckBox badges=new NumberingBox{Text="Numéroter aussi les images sans clic",AutoSize=true,Checked=true,Anchor=AnchorStyles.Left};
+    readonly CheckBox badges=new NumberingBox{Text=I18n.T("Numéroter aussi les images sans clic"),AutoSize=true,Checked=true,Anchor=AnchorStyles.Left};
     readonly Label location=Caption(""),info=Caption(""),summary=Caption(""),hint=Caption("");
     readonly Button apply,copy,choose,reset,results,crop,clearCrops,mask,ocr,markers;
     MarkerPlan draft;
@@ -87,7 +87,7 @@ sealed class SortWindow : FluentForm {
     public SortWindow(ProfileStore store=null) : base(WindowRole.Tri){
         profiles=store??new ProfileStore();
         SuspendLayout();
-        Text="ClickBadge   •   Modifier les captures";
+        Text=I18n.T("ClickBadge   •   Modifier les captures");
         Font=new Font("Segoe UI",10f);
         AutoScaleDimensions=new SizeF(96,96);
         AutoScaleMode=AutoScaleMode.Dpi;
@@ -95,25 +95,25 @@ sealed class SortWindow : FluentForm {
         StartPosition=FormStartPosition.CenterParent;
         BackColor=Pale;ForeColor=Ink;
         AutoScroll=true;
-        choose=ButtonFor("Autre session…",Blue,(s,e)=>{
+        choose=ButtonFor(I18n.T("Autre session…"),Blue,(s,e)=>{
             var dir=Choose(this,Directory.GetParent(session.Folder).FullName);
             if(dir!=null&&CanDiscardMasks())LoadSession(dir,this);
         });
-        reset=ButtonFor("Tout garder",Gray,(s,e)=>SelectAll(true));
-        results=ButtonFor("Retirer les résultats",Gray,(s,e)=>SelectAll(false));
-        apply=ButtonFor("Appliquer le tri",Teal,async(s,e)=>await Commit(false));
-        copy=ButtonFor("Créer une copie triée",Blue,async(s,e)=>await Commit(true));
-        var cancel=ButtonFor("Fermer",Gray,(s,e)=>{if(!working)Close();});
-        var title=Caption("Trier, recadrer, masquer ou remplacer");
+        reset=ButtonFor(I18n.T("Tout garder"),Gray,(s,e)=>SelectAll(true));
+        results=ButtonFor(I18n.T("Retirer les résultats"),Gray,(s,e)=>SelectAll(false));
+        apply=ButtonFor(I18n.T("Appliquer le tri"),Teal,async(s,e)=>await Commit(false));
+        copy=ButtonFor(I18n.T("Créer une copie triée"),Blue,async(s,e)=>await Commit(true));
+        var cancel=ButtonFor(I18n.T("Fermer"),Gray,(s,e)=>{if(!working)Close();});
+        var title=Caption(I18n.T("Trier, recadrer, masquer ou remplacer"));
         title.Font=new Font("Segoe UI",17,FontStyle.Bold);
         var page=new TableLayoutPanel{Dock=DockStyle.Fill,Padding=new Padding(15,9,15,12),ColumnCount=1,RowCount=8,MinimumSize=new Size(930,507)};
         page.ColumnStyles.Add(new ColumnStyle(SizeType.Percent,100));
         foreach(int h in new[]{48,30,31,0,48,49,32,49})page.RowStyles.Add(h==0?new RowStyle(SizeType.Percent,100):new RowStyle(SizeType.Absolute,h));
-        ocr=ButtonFor("Détection OCR…",Teal,async(s,e)=>await Detect());
+        ocr=ButtonFor(I18n.T("Détection OCR…"),Teal,async(s,e)=>await Detect());
         page.Controls.Add(Line(title,ocr,choose),0,0);
         location.ForeColor=Gray;
         page.Controls.Add(location,0,1);
-        page.Controls.Add(Caption("Pour les repères, sélectionnez plusieurs lignes avec Ctrl ou Maj. La case Garder sert au tri. Suppr retire la ligne active."),0,2);
+        page.Controls.Add(Caption(I18n.T("Pour les repères, sélectionnez plusieurs lignes avec Ctrl ou Maj. La case Garder sert au tri. Suppr retire la ligne active.")),0,2);
         var body=new TableLayoutPanel{Dock=DockStyle.Fill,ColumnCount=2,RowCount=1,Margin=Padding.Empty};
         body.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute,345));
         body.ColumnStyles.Add(new ColumnStyle(SizeType.Percent,100));
@@ -132,9 +132,9 @@ sealed class SortWindow : FluentForm {
         grid.DefaultCellStyle.SelectionForeColor=Ink;
         grid.CellBorderStyle=DataGridViewCellBorderStyle.SingleHorizontal;
         grid.GridColor=Fluent.Border;
-        grid.Columns.Add(new DataGridViewCheckBoxColumn{HeaderText="Garder",Name="keep",FillWeight=21});
-        grid.Columns.Add(new DataGridViewTextBoxColumn{HeaderText="Avant",ReadOnly=true,FillWeight=20});
-        grid.Columns.Add(new DataGridViewTextBoxColumn{HeaderText="Après",ReadOnly=true,FillWeight=21});
+        grid.Columns.Add(new DataGridViewCheckBoxColumn{HeaderText=I18n.T("Garder"),Name="keep",FillWeight=21});
+        grid.Columns.Add(new DataGridViewTextBoxColumn{HeaderText=I18n.T("Avant"),ReadOnly=true,FillWeight=20});
+        grid.Columns.Add(new DataGridViewTextBoxColumn{HeaderText=I18n.T("Après"),ReadOnly=true,FillWeight=21});
         grid.Columns.Add(new DataGridViewTextBoxColumn{HeaderText="Action",ReadOnly=true,FillWeight=38});
         foreach(DataGridViewColumn col in grid.Columns)col.SortMode=DataGridViewColumnSortMode.NotSortable;
         grid.AutoSizeColumnsMode=DataGridViewAutoSizeColumnsMode.Fill;
@@ -161,9 +161,9 @@ sealed class SortWindow : FluentForm {
         right.RowStyles.Add(new RowStyle(SizeType.Percent,100));right.RowStyles.Add(new RowStyle(SizeType.Absolute,44));
         right.Controls.Add(picture,0,0);right.Controls.Add(info,0,1);
         body.Controls.Add(right,1,0);page.Controls.Add(body,0,3);
-        crop=ButtonFor("Recadrer…",Blue,async(s,e)=>await EditCrop());
-        mask=ButtonFor("Masquer ou remplacer…",Teal,async(s,e)=>await EditMasks());
-        clearCrops=ButtonFor("Annuler les recadrages",Gray,(s,e)=>{
+        crop=ButtonFor(I18n.T("Recadrer…"),Blue,async(s,e)=>await EditCrop());
+        mask=ButtonFor(I18n.T("Masquer ou remplacer…"),Teal,async(s,e)=>await EditMasks());
+        clearCrops=ButtonFor(I18n.T("Annuler les recadrages"),Gray,(s,e)=>{
             Array.Clear(crops,0,crops.Length);Array.Clear(problems,0,problems.Length);Renumber();
         });
         picture.DoubleClick+=async(s,e)=>{if(crop.Enabled)await EditCrop();};
@@ -171,7 +171,7 @@ sealed class SortWindow : FluentForm {
         summary.Font=new Font("Segoe UI",10,FontStyle.Bold);summary.ForeColor=Teal;
         page.Controls.Add(Line(reset,results,summary,badges),0,5);
         hint.ForeColor=Gray;page.Controls.Add(hint,0,6);
-        markers=ButtonFor("Repères…",Blue,(s,e)=>{
+        markers=ButtonFor(I18n.T("Repères…"),Blue,(s,e)=>{
             if(working||session==null)return;
             var ids=SelectedMarkers();
             if(ids.Length==0)return;
@@ -181,8 +181,8 @@ sealed class SortWindow : FluentForm {
             using(var dialog=new MarkerWindow(initial,false,draft.Base,ids.Length,mixed)){
                 if(dialog.ShowDialog(this)!=DialogResult.OK)return;
                 if(dialog.WholeSession){
-                    if(draft.HasCustom&&MessageBox.Show(this,"Remplacer tous les repères personnalisés de cette session ?",
-                        "Repères de la session",MessageBoxButtons.YesNo,MessageBoxIcon.Question,MessageBoxDefaultButton.Button2)!=DialogResult.Yes)return;
+                    if(draft.HasCustom&&MessageBox.Show(this,I18n.T("Remplacer tous les repères personnalisés de cette session ?"),
+                        I18n.T("Repères de la session"),MessageBoxButtons.YesNo,MessageBoxIcon.Question,MessageBoxDefaultButton.Button2)!=DialogResult.Yes)return;
                     draft=new MarkerPlan(dialog.Result);targeted=false;
                 }
                 else{
@@ -212,15 +212,15 @@ sealed class SortWindow : FluentForm {
         if(updating||working||session==null||markers==null)return;
         int n=SelectedMarkers().Length;
         markers.Enabled=n>0;
-        markerSummary.Text=n==0?"Sélectionnez une ligne à garder.":n==1?"1 capture sélectionnée":n+" captures sélectionnées";
+        markerSummary.Text=n==0?I18n.T("Sélectionnez une ligne à garder."):n==1?I18n.T("1 capture sélectionnée"):n+I18n.T(" captures sélectionnées");
     }
     bool CanDiscardMasks(){
         return masks==null||(!masks.Any(m=>m!=null)&&!session.ChoicesChanged&&draft.Same(session.Markers))||MessageBox.Show(this,
-            "Les repères, zones et choix de profils en attente ne sont pas enregistrés. Pour les conserver, choisissez « Créer une copie triée » ou « Appliquer le tri ».\n\nAbandonner les modifications ?",
-            "Modifications non enregistrées",MessageBoxButtons.YesNo,MessageBoxIcon.Warning,MessageBoxDefaultButton.Button2)==DialogResult.Yes;
+            I18n.T("Les repères, zones et choix de profils en attente ne sont pas enregistrés. Pour les conserver, choisissez « Créer une copie triée » ou « Appliquer le tri ».\n\nAbandonner les modifications ?"),
+            I18n.T("Modifications non enregistrées"),MessageBoxButtons.YesNo,MessageBoxIcon.Warning,MessageBoxDefaultButton.Button2)==DialogResult.Yes;
     }
     public static string Choose(IWin32Window owner,string start){
-        using(var dialog=new FolderBrowserDialog{Description="Choisissez la session contenant Etapes.csv, ou son dossier Annotes ou Originaux.",
+        using(var dialog=new FolderBrowserDialog{Description=I18n.T("Choisissez la session contenant Etapes.csv, ou son dossier Annotes ou Originaux."),
             ShowNewFolderButton=false,SelectedPath=Directory.Exists(start)?start:""}){
             return dialog.ShowDialog(owner)==DialogResult.OK?dialog.SelectedPath:null;
         }
@@ -236,18 +236,18 @@ sealed class SortWindow : FluentForm {
             crops=new CropPlan[numbers.Length];problems=new string[numbers.Length];visible=new Rectangle?[numbers.Length];
             grid.Rows.Clear();
             foreach(var r in session.Rows){
-                int i=grid.Rows.Add(r.Present,r.Number.ToString("D4"),"",r.Present?r.ActionName:"Incomplète");
+                int i=grid.Rows.Add(r.Present,r.Number.ToString("D4"),"",r.Present?r.ActionName:I18n.T("Incomplète"));
                 grid.Rows[i].Height=Math.Max(Font.Height,grid.Font.Height)+12;
                 if(!r.Present){
                     grid.Rows[i].ReadOnly=true;
-                    grid.Rows[i].Cells[0].ToolTipText="Original ou annotation absent. Étape exclue.";
+                    grid.Rows[i].Cells[0].ToolTipText=I18n.T("Original ou annotation absent. Étape exclue.");
                 }
             }
             int first=session.Rows.FindIndex(r=>r.Present);
             grid.CurrentCell=grid.Rows[Math.Max(0,first)].Cells[0];
             updating=false;Renumber();return true;
         }catch(Exception e){
-            MessageBox.Show(owner,e.Message,"Ouverture impossible",MessageBoxButtons.OK,MessageBoxIcon.Warning);return false;
+            MessageBox.Show(owner,e.Message,I18n.T("Ouverture impossible"),MessageBoxButtons.OK,MessageBoxIcon.Warning);return false;
         }finally{updating=false;}
     }
     void SelectAll(bool all){
@@ -268,18 +268,18 @@ sealed class SortWindow : FluentForm {
             var capture=session.Rows[i];
             bool individual=draft.Custom(capture.Number);
             row.Cells[3].Value=capture.ActionName+(individual?"  ◆":"");
-            row.Cells[3].ToolTipText=individual?"Repère personnalisé":"Style de la session";
+            row.Cells[3].ToolTipText=individual?I18n.T("Repère personnalisé"):I18n.T("Style de la session");
             row.Cells[2].Value=keep?n.ToString("D4"):"—";
             row.DefaultCellStyle.BackColor=keep?Fluent.Card:Fluent.DangerFill;
             row.DefaultCellStyle.ForeColor=keep?Ink:Fluent.Danger;
             row.Cells[2].ToolTipText="";
             if(keep&&masks[i]!=null){
-                masked++;row.Cells[2].ToolTipText="Masque ou texte fictif prévu";
+                masked++;row.Cells[2].ToolTipText=I18n.T("Masque ou texte fictif prévu");
                 row.DefaultCellStyle.ForeColor=Teal;
             }
             if(keep && crops[i]!=null){
                 framed++;
-                row.Cells[2].ToolTipText=masks[i]==null?"Recadrage prévu":"Recadrage et zones prévus";
+                row.Cells[2].ToolTipText=masks[i]==null?I18n.T("Recadrage prévu"):I18n.T("Recadrage et zones prévus");
                 row.DefaultCellStyle.ForeColor=Teal;
                 if(problems[i]!=null){
                     conflicts++;
@@ -291,20 +291,20 @@ sealed class SortWindow : FluentForm {
             }
         }
         Count=n;UpdateSelection();
-        summary.Text="  "+n+" à garder   ·   "+(numbers.Length-n)+" à retirer"+(missing>0?" dont "+missing+" incomplètes":"");
+        summary.Text="  "+n+I18n.T(" à garder   ·   ")+(numbers.Length-n)+I18n.T(" à retirer")+(missing>0?I18n.T(" dont ")+missing+I18n.T(" incomplètes"):"");
         apply.Enabled=n>0&&!session.HasOtherFiles&&conflicts==0;copy.Enabled=n>0&&conflicts==0;
         clearCrops.Enabled=crops.Any(c=>c!=null);
         clearCrops.BackColor=clearCrops.Enabled?Gray:Fluent.Active;
         cropInfo.ForeColor=conflicts>0?Fluent.Danger:Ink;
-        cropInfo.Text=conflicts>0?"  "+conflicts+" cadre(s) à ajuster. Vérifiez les lignes « ! ».":
-            framed+masked>0?"  Recadrage sur "+framed+" / "+n+"   •   Zones sur "+masked+" / "+n:
-            "  Modifiez une seule capture ou toute la session.";
-        hint.Text=n==0?"Conservez au moins une capture complète.":session.ChoicesUnreadable?
-            "Choix de profils illisibles. Vérifiez l’OCR avant de créer une copie.":session.HasOtherFiles?
-            "Des fichiers supplémentaires sont présents. Seule la copie triée est disponible.":
-            PreserveOthers?"◆ Repère personnalisé. Les autres vues sans clic conservent leur numérotation sauf si vous modifiez la case ci-dessus.":
-            session.ChoicesChanged?"Les choix de profils seront enregistrés avec les captures conservées lors du tri.":
-            "Appliquer le tri remplace la session et conserve une sauvegarde complète à côté du dossier initial.";
+        cropInfo.Text=conflicts>0?"  "+conflicts+I18n.T(" cadre(s) à ajuster. Vérifiez les lignes « ! »."):
+            framed+masked>0?I18n.T("  Recadrage sur ")+framed+" / "+n+I18n.T("   •   Zones sur ")+masked+" / "+n:
+            I18n.T("  Modifiez une seule capture ou toute la session.");
+        hint.Text=n==0?I18n.T("Conservez au moins une capture complète."):session.ChoicesUnreadable?
+            I18n.T("Choix de profils illisibles. Vérifiez l’OCR avant de créer une copie."):session.HasOtherFiles?
+            I18n.T("Des fichiers supplémentaires sont présents. Seule la copie triée est disponible."):
+            PreserveOthers?I18n.T("◆ Repère personnalisé. Les autres vues sans clic conservent leur numérotation sauf si vous modifiez la case ci-dessus."):
+            session.ChoicesChanged?I18n.T("Les choix de profils seront enregistrés avec les captures conservées lors du tri."):
+            I18n.T("Appliquer le tri remplace la session et conserve une sauvegarde complète à côté du dossier initial.");
         Preview();
     }
     void ShowImage(Image b){
@@ -317,7 +317,7 @@ sealed class SortWindow : FluentForm {
     }
     async Task Detect(){
         if(working||session==null)return;
-        Working(true);info.Text="Détection OCR…";
+        Working(true);info.Text=I18n.T("Détection OCR…");
         await previewGate.WaitAsync();
         try{
             using(var dialog=new OcrWindow(session,masks,profiles)){
@@ -328,8 +328,8 @@ sealed class SortWindow : FluentForm {
                 if(first>=0&&numbers[first]>0)grid.CurrentCell=grid.Rows[first].Cells[0];
             }
         }catch(Exception){
-            MessageBox.Show(this,"L’analyse OCR n’a pas pu aboutir. Vérifiez le moteur OCR Windows et les fichiers de la session.",
-                "Détection OCR",MessageBoxButtons.OK,MessageBoxIcon.Warning);
+            MessageBox.Show(this,I18n.T("L’analyse OCR n’a pas pu aboutir. Vérifiez le moteur OCR Windows et les fichiers de la session."),
+                I18n.T("Détection OCR"),MessageBoxButtons.OK,MessageBoxIcon.Warning);
         }finally{
             previewGate.Release();Working(false);Renumber();
         }
@@ -338,7 +338,7 @@ sealed class SortWindow : FluentForm {
         if(working||grid.CurrentRow==null)return;
         int i=grid.CurrentRow.Index;
         if(numbers[i]==0)return;
-        Working(true);info.Text="Chargement des zones…";
+        Working(true);info.Text=I18n.T("Chargement des zones…");
         await previewGate.WaitAsync();
         try{
             var row=session.Rows[i];
@@ -355,10 +355,10 @@ sealed class SortWindow : FluentForm {
                         return;
                     }
                     if(masks.Any(m=>m!=null)){
-                        string question=dialog.Result==null?"Retirer les masques et textes fictifs manuels en attente de toute la session ?":
-                            "Remplacer les zones manuelles sur toutes les captures par celles de cette image ?";
-                        if(masks.Any(m=>m!=null&&m.HasOcr))question+=" Les zones OCR des autres captures resteront à leurs propres positions.";
-                        if(MessageBox.Show(this,question,"Zones de toute la session",MessageBoxButtons.YesNo,
+                        string question=dialog.Result==null?I18n.T("Retirer les masques et textes fictifs manuels en attente de toute la session ?"):
+                            I18n.T("Remplacer les zones manuelles sur toutes les captures par celles de cette image ?");
+                        if(masks.Any(m=>m!=null&&m.HasOcr))question+=I18n.T(" Les zones OCR des autres captures resteront à leurs propres positions.");
+                        if(MessageBox.Show(this,question,I18n.T("Zones de toute la session"),MessageBoxButtons.YesNo,
                             MessageBoxIcon.Warning,MessageBoxDefaultButton.Button2)!=DialogResult.Yes)return;
                     }
                     for(int j=0;j<masks.Length;j++)if(session.Rows[j].Present)
@@ -366,7 +366,7 @@ sealed class SortWindow : FluentForm {
                 }
             }
         }catch(Exception e){
-            MessageBox.Show(this,e.Message,"Modification des zones impossible",MessageBoxButtons.OK,MessageBoxIcon.Warning);
+            MessageBox.Show(this,e.Message,I18n.T("Modification des zones impossible"),MessageBoxButtons.OK,MessageBoxIcon.Warning);
         }finally{
             previewGate.Release();Working(false);Renumber();
         }
@@ -375,7 +375,7 @@ sealed class SortWindow : FluentForm {
         if(working||grid.CurrentRow==null)return;
         int i=grid.CurrentRow.Index;
         if(numbers[i]==0)return;
-        Working(true);info.Text="Chargement du cadre…";
+        Working(true);info.Text=I18n.T("Chargement du cadre…");
         await previewGate.WaitAsync();
         try{
             var row=session.Rows[i];
@@ -387,7 +387,7 @@ sealed class SortWindow : FluentForm {
                 await SetCrop(i,dialog.Result,dialog.ForAll);
             }
         }catch(Exception e){
-            MessageBox.Show(this,e.Message,"Recadrage impossible",MessageBoxButtons.OK,MessageBoxIcon.Warning);
+            MessageBox.Show(this,e.Message,I18n.T("Recadrage impossible"),MessageBoxButtons.OK,MessageBoxIcon.Warning);
         }finally{
             previewGate.Release();Working(false);Renumber();
         }
@@ -405,7 +405,7 @@ sealed class SortWindow : FluentForm {
             var row=rows[i];
             try{
                 if(!visible[i].HasValue){
-                    info.Text="Contrôle des repères   •   "+(i+1)+" / "+rows.Count;
+                    info.Text=I18n.T("Contrôle des repères   •   ")+(i+1)+" / "+rows.Count;
                     visible[i]=await Task.Run(()=>{using(var shot=row.Clean())return shot.Area;});
                 }
                 plan.Validate(visible[i].Value,row.Click);
@@ -427,8 +427,8 @@ sealed class SortWindow : FluentForm {
         var zones=masks[i];
         mask.Enabled=id>0;mask.BackColor=mask.Enabled?Teal:Fluent.Active;
         crop.Enabled=id>0;crop.BackColor=crop.Enabled?Blue:Fluent.Active;
-        ShowImage(null);info.Text="Chargement…";
-        if(!row.Present){info.ForeColor=Fluent.Danger;info.Text="Fichier manquant. Cette étape sera retirée du CSV.";return;}
+        ShowImage(null);info.Text=I18n.T("Chargement…");
+        if(!row.Present){info.ForeColor=Fluent.Danger;info.Text=I18n.T("Fichier manquant. Cette étape sera retirée du CSV.");return;}
         await Task.Delay(70);
         if(key!=request)return;
         await previewGate.WaitAsync();
@@ -444,9 +444,9 @@ sealed class SortWindow : FluentForm {
             if(key!=request){image.Dispose();return;}
             ShowImage(image);
             info.ForeColor=id==0||error!=null?Fluent.Danger:Ink;
-            info.Text=id==0?"À retirer   •   "+row.Name:error!=null?"Avant recadrage   •   "+error:
-                (plan==null?"Aperçu":"Recadrée")+"   •   "+row.FileName(id)+"   •   "+image.Width+" × "+image.Height+" px"+
-                (zones==null?"":"   •   "+zones.Count+(zones.Count>1?" zones":" zone")+(zones.TextCount==0?"":" dont "+zones.TextCount+(zones.TextCount>1?" textes":" texte")));
+            info.Text=id==0?I18n.T("À retirer   •   ")+row.Name:error!=null?I18n.T("Avant recadrage   •   ")+error:
+                (plan==null?I18n.T("Aperçu"):I18n.T("Recadrée"))+"   •   "+row.FileName(id)+"   •   "+image.Width+" × "+image.Height+" px"+
+                (zones==null?"":"   •   "+zones.Count+(zones.Count>1?I18n.T(" zones"):I18n.T(" zone"))+(zones.TextCount==0?"":I18n.T(" dont ")+zones.TextCount+(zones.TextCount>1?I18n.T(" textes"):I18n.T(" texte"))));
         }catch(Exception e){if(key==request){info.ForeColor=Fluent.Danger;info.Text=e.Message;}}
         finally{previewGate.Release();}
     }
@@ -455,29 +455,29 @@ sealed class SortWindow : FluentForm {
         int removed=numbers.Length-Count;
         int framed=crops.Where((plan,i)=>plan!=null&&numbers[i]>0).Count();
         int masked=masks.Where((plan,i)=>plan!=null&&numbers[i]>0).Count();
-        string message=Count+" capture(s) conservée(s), "+removed+" retirée(s), "+framed+" recadrée(s).\n\n"+
-            (asCopy?"Créer une nouvelle session triée à côté de la session actuelle ? La session initiale restera intacte.":
-            "Remplacer la session et renuméroter les fichiers, les repères et le CSV ?\n\nUne sauvegarde complète, y compris les captures retirées, restera dans un dossier voisin.");
-        if(!draft.Same(session.Markers))message+="\n\nLes styles des repères seront enregistrés avec les captures conservées.";
-        if(session.ChoicesChanged)message+="\n\nLes choix manuels de profils seront enregistrés dans la session de sortie. Les associations automatiques resteront inchangées.";
-        if(masked>0)message+="\n\nMasques ou textes fictifs sur "+masked+" / "+Count+" captures dans Originaux et Annotes. Vérifiez chaque image avant diffusion. "+
-            (asCopy?"La session initiale":"La sauvegarde")+" conserve les données avant modification.";
-        if(MessageBox.Show(this,message,"Confirmer le tri",MessageBoxButtons.YesNo,MessageBoxIcon.Question,MessageBoxDefaultButton.Button2)!=DialogResult.Yes)return;
+        string message=Count+I18n.T(" capture(s) conservée(s), ")+removed+I18n.T(" retirée(s), ")+framed+I18n.T(" recadrée(s).\n\n")+
+            (asCopy?I18n.T("Créer une nouvelle session triée à côté de la session actuelle ? La session initiale restera intacte."):
+            I18n.T("Remplacer la session et renuméroter les fichiers, les repères et le CSV ?\n\nUne sauvegarde complète, y compris les captures retirées, restera dans un dossier voisin."));
+        if(!draft.Same(session.Markers))message+=I18n.T("\n\nLes styles des repères seront enregistrés avec les captures conservées.");
+        if(session.ChoicesChanged)message+=I18n.T("\n\nLes choix manuels de profils seront enregistrés dans la session de sortie. Les associations automatiques resteront inchangées.");
+        if(masked>0)message+=I18n.T("\n\nMasques ou textes fictifs sur ")+masked+" / "+Count+I18n.T(" captures dans Originaux et Annotes. Vérifiez chaque image avant diffusion. ")+
+            (asCopy?I18n.T("La session initiale"):I18n.T("La sauvegarde"))+I18n.T(" conserve les données avant modification.");
+        if(MessageBox.Show(this,message,I18n.T("Confirmer le tri"),MessageBoxButtons.YesNo,MessageBoxIcon.Question,MessageBoxDefaultButton.Button2)!=DialogResult.Yes)return;
         bool[] keep=numbers.Select(v=>v>0).ToArray();
         bool add=badges.Checked,preserve=PreserveOthers;
         var outputPlan=draft.Copy();
-        Working(true);info.Text="Préparation des fichiers…";
+        Working(true);info.Text=I18n.T("Préparation des fichiers…");
         await previewGate.WaitAsync();
         try{
-            Output=await Task.Run(()=>session.ApplyMarkers(keep,add,asCopy,(n,total)=>BeginInvoke(new Action(()=>info.Text="Traitement   •   "+n+" / "+total)),crops,masks,outputPlan,preserve));
+            Output=await Task.Run(()=>session.ApplyMarkers(keep,add,asCopy,(n,total)=>BeginInvoke(new Action(()=>info.Text=I18n.T("Traitement   •   ")+n+" / "+total)),crops,masks,outputPlan,preserve));
         }catch(Exception e){
-            MessageBox.Show(this,e.Message,"Tri interrompu",MessageBoxButtons.OK,MessageBoxIcon.Warning);
+            MessageBox.Show(this,e.Message,I18n.T("Tri interrompu"),MessageBoxButtons.OK,MessageBoxIcon.Warning);
         }finally{
             Working(false);previewGate.Release();
         }
         if(Output==null){Renumber();return;}
-        MessageBox.Show(this,"Session triée\n"+Output+(asCopy?"":"\n\nSauvegarde de la session initiale\n"+session.Backup),
-            "Tri terminé",MessageBoxButtons.OK,MessageBoxIcon.Information);
+        MessageBox.Show(this,I18n.T("Session triée\n")+Output+(asCopy?"":I18n.T("\n\nSauvegarde de la session initiale\n")+session.Backup),
+            I18n.T("Tri terminé"),MessageBoxButtons.OK,MessageBoxIcon.Information);
         DialogResult=DialogResult.OK;
     }
 }
