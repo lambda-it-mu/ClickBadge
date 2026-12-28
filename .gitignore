@@ -27,7 +27,7 @@
 /tests/*
 !/tests/*.cs
 !/tests/Verifier-Dependances.ps1
-!/lambda-it-mu_Dependances_ClickBadge_v1.43.0.json
+!/lambda-it-mu_Dependances_ClickBadge_v1.44.0.json
 
 !/Apercu-masquage.png
 !/Apercu-OCR.png
@@ -65,6 +65,7 @@
 !/Partage-export.png
 !/Partage-import.png
 !/Profil-creation.png
+!/Langue-profil.png
 !/Profil-defaut.png
 !/Profil-OCR.png
 !/Raccourcis.png
@@ -114,6 +115,7 @@
 !/en-US-Partage-import.png
 !/en-US-Profil-OCR.png
 !/en-US-Profil-creation.png
+!/en-US-Langue-profil.png
 !/en-US-Profil-defaut.png
 !/en-US-Raccourcis.png
 !/en-US-Recadrage.png
@@ -163,6 +165,7 @@
 !/es-ES-Partage-import.png
 !/es-ES-Profil-OCR.png
 !/es-ES-Profil-creation.png
+!/es-ES-Langue-profil.png
 !/es-ES-Profil-defaut.png
 !/es-ES-Raccourcis.png
 !/es-ES-Recadrage.png
@@ -212,6 +215,7 @@
 !/de-DE-Partage-import.png
 !/de-DE-Profil-OCR.png
 !/de-DE-Profil-creation.png
+!/de-DE-Langue-profil.png
 !/de-DE-Profil-defaut.png
 !/de-DE-Raccourcis.png
 !/de-DE-Recadrage.png
@@ -261,6 +265,7 @@
 !/pt-PT-Partage-import.png
 !/pt-PT-Profil-OCR.png
 !/pt-PT-Profil-creation.png
+!/pt-PT-Langue-profil.png
 !/pt-PT-Profil-defaut.png
 !/pt-PT-Raccourcis.png
 !/pt-PT-Recadrage.png

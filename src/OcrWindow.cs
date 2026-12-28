@@ -12,7 +12,7 @@ sealed partial class OcrWindow : FluentForm {
     static Color Gray {get{return Fluent.Subtle;}}
     readonly CaptureSession session;
     readonly MaskPlan[] prior;
-    readonly OcrReport report;
+    OcrReport report;
     readonly CancellationTokenSource cancellation=new CancellationTokenSource();
     readonly DataGridView grid=new DataGridView();
     readonly TextBox terms=new TextBox{Anchor=AnchorStyles.Left|AnchorStyles.Right,MaxLength=512,AccessibleName=I18n.T("Textes complémentaires séparés par un point-virgule"),Enabled=false};
@@ -119,13 +119,26 @@ sealed partial class OcrWindow : FluentForm {
         if(key==Keys.Escape&&!grid.IsCurrentCellInEditMode){Close();return true;}
         return base.ProcessCmdKey(ref msg,key);
     }
+    Task<OcrReport> RecognizeProfiles(PageProfile[] choices){
+        IProgress<string> progress=new Progress<string>(message=>{
+            if(scanning&&!cancellation.IsCancellationRequested)status.Text=message;
+        });
+        return report.ForProfiles(session,choices,cancellation.Token,(n,total)=>
+            progress.Report(I18n.T("Lecture locale des captures   •   ")+n+" / "+total));
+    }
+    void Reading(bool busy){
+        scanning=busy;
+        grid.Enabled=terms.Enabled=wholeWord.Enabled=matchCase.Enabled=search.Enabled=reveal.Enabled=!busy;
+        selector.Enabled=!busy&&selector.Items.Count>0;
+        if(busy){accept.Enabled=false;ProfileActions(true);}
+        else UpdateActions();
+    }
     async Task Scan(){
         try{
-            var progress=new Progress<string>(message=>{if(scanning&&!cancellation.IsCancellationRequested)status.Text=message;});
-            await Task.Run(()=>report.Scan(session,cancellation.Token,(n,total)=>
-                ((IProgress<string>)progress).Report(I18n.T("Lecture locale des captures   •   ")+n+" / "+total)));
+            var choices=ResolvePages();
+            report=await RecognizeProfiles(choices);
             cancellation.Token.ThrowIfCancellationRequested();
-            await ApplyDefault();
+            await ApplyDefault(choices);
             cancellation.Token.ThrowIfCancellationRequested();
             scanning=false;terms.Enabled=wholeWord.Enabled=matchCase.Enabled=search.Enabled=reveal.Enabled=true;
             Display();
@@ -161,12 +174,13 @@ sealed partial class OcrWindow : FluentForm {
         }
         ShowOriginals();
         int hits=report.Groups.Sum(g=>g.Hits.Count);
-        if(report.LanguageFallback)status.ForeColor=Fluent.Danger;
-        status.Text=(report.LanguageFallback?I18n.T("Langue OCR indisponible. Repli sur "):I18n.T("OCR Windows   •   "))+report.Language+"   /   "+report.Scanned+(report.Scanned>1?I18n.T(" captures lues"):I18n.T(" capture lue"))+
+        status.ForeColor=report.LanguageFallback?Fluent.Danger:Teal;
+        status.Text=(report.LanguageFallback?I18n.T("Repli OCR • "):I18n.T("OCR Windows   •   "))+report.Language+"   /   "+report.Scanned+(report.Scanned>1?I18n.T(" captures lues"):I18n.T(" capture lue"))+
             "   /   "+report.Groups.Count+(report.Groups.Count>1?I18n.T(" valeurs"):I18n.T(" valeur"))+"   /   "+hits+(hits>1?I18n.T(" occurrences"):I18n.T(" occurrence"));
         UpdateActions();
     }
     void UpdateActions(){
+        if(scanning)return;
         bool pending=SearchPending;
         ProfileActions(pending);
         bool changed=!manual.SequenceEqual(session.Choices);
@@ -200,7 +214,7 @@ sealed partial class OcrWindow : FluentForm {
         }
     }
     void AcceptChanges(){
-        if(!accept.Enabled)return;
+        if(scanning||!accept.Enabled)return;
         ReadEdits();
         if(MissingChoices())return;
         if(report.ReusesOriginal()){

@@ -31,6 +31,14 @@ O modo Windows reconhece variantes regionais de francês, inglês, espanhol, ale
 
 **Automático** dá prioridade ao francês, depois ao inglês e por fim ao primeiro idioma disponível. Se o idioma escolhido deixar de estar disponível, o ClickBadge mantém a preferência e avisa que está a usar outro idioma. A janela de deteção e `-check` indicam o idioma utilizado. Sem motor de OCR, use máscaras manuais.
 
+### Idioma do OCR por perfil
+
+Abra **Perfis e regras OCR…** e selecione um perfil. Escolha um **Idioma do OCR** instalado no Windows e clique em **Guardar perfil**. Selecione **Definição geral** para seguir a configuração da aplicação, tal como nos perfis sem idioma associado.
+
+O ClickBadge seleciona o perfil de cada captura antes de ler o texto. Por exemplo, pode combinar francês e inglês britânico na mesma sessão. Ao mudar de perfil, apenas as capturas cujo idioma de reconhecimento mudou são lidas de novo. Sem perfil, aplica-se a definição geral.
+
+Se o idioma não estiver disponível, o ClickBadge avisa e usa a definição geral sem alterar o perfil. O idioma mantém-se ao mudar o nome, duplicar ou partilhar o perfil cifrado. A fusão conserva a escolha do perfil inicial. Para abrir perfis com um idioma explícito, use o ClickBadge 1.44.0 ou posterior.
+
 ## **Atalhos de teclado**
 
 - **Alt + Q** para capturar a área (janela ou separador).
@@ -59,7 +67,7 @@ Use uma opção de cada vez. `-check` verifica os requisitos locais, `-version` 
 
 ## Compilação e testes
 
-Feche o ClickBadge e execute estes comandos na raiz do projeto com o PowerShell 7.2 ou posterior. O compilador usa o .NET Framework e os metadados do Windows. As traduções estão incorporadas no executável. O programa e os guias funcionam offline. Consulte o [inventário de dependências](lambda-it-mu_Dependances_ClickBadge_v1.43.0.json).
+Feche o ClickBadge e execute estes comandos na raiz do projeto com o PowerShell 7.2 ou posterior. O compilador usa o .NET Framework e os metadados do Windows. As traduções estão incorporadas no executável. O programa e os guias funcionam offline. Consulte o [inventário de dependências](lambda-it-mu_Dependances_ClickBadge_v1.44.0.json).
 
 ```powershell
 .\src\Compiler.cmd

@@ -103,39 +103,13 @@ partial class Dashboard {
         return card;
     }
 
-    sealed class RecognitionChoice {
-        internal readonly string Tag;
-        readonly string title;
-        internal RecognitionChoice(string tag,string label){Tag=tag;title=label;}
-        public override string ToString(){return title;}
-    }
     readonly ComboBox ocrChoice=new FluentComboBox{
         Name="OcrLanguage",DropDownStyle=ComboBoxStyle.DropDownList,
         Anchor=AnchorStyles.Left|AnchorStyles.Right,Font=new Font("Segoe UI",10)
     };
 
     void RefreshOcrLanguages(){
-        var installed=OcrLanguage.Installed();
-        var preferred=OcrLanguage.Load();
-        string first=installed.Select(l=>l.LanguageTag).OrderBy(tag=>OcrLanguage.Priority(tag,OcrLanguage.Auto)).FirstOrDefault();
-        ocrChoice.BeginUpdate();
-        try{
-            ocrChoice.Items.Clear();
-            ocrChoice.Enabled=first!=null;
-            ocrChoice.Items.Add(new RecognitionChoice(OcrLanguage.Auto,first==null?I18n.T("Aucune langue OCR installée"):
-                I18n.T("Automatique")+" ("+first+")"));
-            int index=0;
-            foreach(var language in installed.OrderBy(l=>l.NativeName)){
-                string tag=language.LanguageTag;
-                int item=ocrChoice.Items.Add(new RecognitionChoice(tag,language.NativeName+" • "+tag));
-                if(OcrLanguage.Same(tag,preferred))index=item;
-            }
-            if(first!=null&&index==0&&!OcrLanguage.Automatic(preferred))
-                index=ocrChoice.Items.Add(new RecognitionChoice(null,I18n.T("Choix indisponible")+" → "+first));
-            ocrChoice.SelectedIndex=index;
-            ocrChoice.DropDownWidth=Math.Max(ocrChoice.Width,ocrChoice.Items.Cast<RecognitionChoice>()
-                .Max(item=>TextRenderer.MeasureText(item.ToString(),ocrChoice.Font).Width)+48);
-        }finally{ocrChoice.EndUpdate();}
+        RecognitionChoice.Fill(ocrChoice,OcrLanguage.Load(),false);
     }
 
     internal void ChangeLanguage(string choice){
@@ -168,4 +142,35 @@ partial class Dashboard {
             languageChoice.Focus();
         };
     }
+}
+
+sealed class RecognitionChoice {
+    internal readonly string Tag;
+    readonly string title;
+    internal RecognitionChoice(string tag,string label){Tag=tag;title=label;}
+    public override string ToString(){return title;}
+    internal static void Fill(ComboBox ocrChoice,string preferred,bool profile){
+        var installed=OcrLanguage.Installed();
+        string first=installed.Select(l=>l.LanguageTag).OrderBy(tag=>OcrLanguage.Priority(tag,OcrLanguage.Auto)).FirstOrDefault();
+        ocrChoice.BeginUpdate();
+        try{
+            ocrChoice.Items.Clear();
+            ocrChoice.Enabled=first!=null||profile&&preferred!="";
+            if(profile)ocrChoice.Items.Add(new RecognitionChoice("",I18n.T("Réglage général")));
+            else ocrChoice.Items.Add(new RecognitionChoice(OcrLanguage.Auto,first==null?I18n.T("Aucune langue OCR installée"):
+                I18n.T("Automatique")+" ("+first+")"));
+            int index=0;
+            foreach(var language in installed.OrderBy(l=>l.NativeName)){
+                string tag=language.LanguageTag;
+                int item=ocrChoice.Items.Add(new RecognitionChoice(tag,language.NativeName+" • "+tag));
+                if(OcrLanguage.Same(tag,preferred))index=item;
+            }
+            if((profile||first!=null)&&index==0&&!OcrLanguage.Automatic(preferred))
+                index=ocrChoice.Items.Add(new RecognitionChoice(null,I18n.T("Choix indisponible")+(profile?" • "+preferred:" → "+first)));
+            ocrChoice.SelectedIndex=index;
+            ocrChoice.DropDownWidth=Math.Max(ocrChoice.Width,ocrChoice.Items.Cast<RecognitionChoice>()
+                .Max(item=>TextRenderer.MeasureText(item.ToString(),ocrChoice.Font).Width)+48);
+        }finally{ocrChoice.EndUpdate();}
+    }
+
 }

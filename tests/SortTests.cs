@@ -1624,7 +1624,8 @@ class SortTests {
             try{
                 if(args[0]=="homeui"||args[0]=="allui")await OcrTests.HomeVisual(host);
                 if(args[0]=="placement"||args[0]=="allui")await PlacementVisual(host);
-                if(args[0]=="zoneui")await AreaVisual();
+                if(args[0]=="profileui")await OcrTests.ProfileLanguageVisual(host);
+                else if(args[0]=="zoneui")await AreaVisual();
                 else if(args[0]=="triui")await Visual(host);
                 else if(args[0]=="resetui")await OcrTests.ResetWindowsVisual(host);
                 else if(args[0]=="savewindows"||args[0]=="openwindows")await OcrTests.SecondaryVisual(host,args[0]=="savewindows");

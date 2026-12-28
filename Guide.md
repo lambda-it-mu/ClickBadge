@@ -1,6 +1,6 @@
 # <img src="ClickBadge.svg" width="48" height="48" align="middle" alt=""> ClickBadge — Guide utilisateur
 
-WINDOWS 64 BITS / VERSION 1.43.0
+WINDOWS 64 BITS / VERSION 1.44.0
 
 Créez une série de captures pour illustrer une procédure. Chaque clic détecté donne une image originale et une copie avec un cercle numéroté.
 
@@ -385,6 +385,18 @@ Pour enregistrer, choisissez **Créer une copie triée** ou **Appliquer le tri**
 
 ## Réutiliser les règles OCR d’une session à l’autre
 
+### Langue de reconnaissance par profil
+
+Dans **Profils et règles OCR…**, sélectionnez un profil. Choisissez une **Langue de reconnaissance OCR** installée dans Windows puis cliquez sur **Enregistrer le profil**. Sélectionnez **Réglage général** pour suivre les paramètres de l’application, comme le font les profils sans langue associée.
+
+ClickBadge détermine le profil de chaque capture avant de lire son texte. Par exemple, un profil peut utiliser le français et un autre l’anglais britannique dans la même session. Un changement de profil relance la lecture des seules images dont la langue change. Sans profil, le réglage général s’applique.
+
+[![Langue de reconnaissance par profil](Langue-profil.png)](Langue-profil.png)
+
+_Langue de reconnaissance par profil_
+
+Si la langue manque sur ce poste, ClickBadge signale le repli et utilise le réglage général sans modifier le profil. La langue suit les renommages, les copies et les échanges chiffrés. Une fusion conserve celle du profil de départ. Utilisez ClickBadge 1.44.0 ou une version ultérieure pour ouvrir un profil comportant une langue explicite.
+
 Un profil permet de conserver la même identité fictive dans plusieurs procédures. Par exemple, si un nom est remplacé par « Contact 01 », le profil propose de nouveau « Contact 01 » quand l’OCR retrouve ce nom, même dans une autre fenêtre ou à une position différente.
 
 ### Créer un profil
@@ -485,7 +497,7 @@ Ce réglage est disponible pour toutes les sessions, même si elles concernent u
 2. Sélectionnez une ligne ou maintenez <kbd>Ctrl</kbd> pour sélectionner plusieurs captures. Utilisez <kbd>Maj</kbd> pour une plage ou <kbd>Ctrl</kbd> + <kbd>A</kbd> pour toutes les lignes. Les captures incomplètes sont ignorées.
 3. Choisissez le profil dans la liste puis cliquez sur **Affecter à la sélection**. Pour conserver uniquement les détections standard et les recherches saisies dans la fenêtre, choisissez **Sans profil**.
 4. Comparez les colonnes **Profil retenu** et **Profil automatique**. Vous pouvez affecter un autre profil à un deuxième groupe. Pour retirer un choix manuel, sélectionnez les lignes concernées puis cliquez sur **Rétablir l’automatique**.
-5. Cliquez sur **Valider les choix** pour recalculer les propositions à partir du texte déjà lu. **Annuler** abandonne les changements de cette fenêtre.
+5. Cliquez sur **Valider les choix** pour recalculer les propositions. ClickBadge relit uniquement les images dont la langue de reconnaissance change. **Annuler** abandonne les changements de cette fenêtre.
 
 [![Les captures 0001 et 0003 sont sélectionnées et utilisent le profil Formation. La capture 0002 conserve le profil Support.](OCR-choix.png)](OCR-choix.png)
 
@@ -623,7 +635,7 @@ Pour abandonner les changements en attente, cliquez sur **Recharger** et confirm
 
 ## Partager un profil OCR avec un collègue
 
-Le partage utilise un fichier `.cgocrx` protégé par mot de passe. Il est accessible depuis l’accueil, sans ouvrir de session. Utilisez ClickBadge sur les deux postes. Les fichiers d’échange de Capture Guide 1.7 à 1.26 et de ClickBadge 1.26.0 restent compatibles. Les règles de mot entier nécessitent ClickBadge 1.28.0 ou supérieur. Sinon, si au moins une règle respecte la casse, tous les destinataires doivent utiliser ClickBadge 1.27.0 ou une version ultérieure. Le bouton **Partager…** de la fenêtre **Détection OCR** donne accès aux mêmes commandes.
+Le partage utilise un fichier `.cgocrx` protégé par mot de passe. Il est accessible depuis l’accueil, sans ouvrir de session. Utilisez ClickBadge sur les deux postes. Les fichiers d’échange de Capture Guide 1.7 à 1.26 et de ClickBadge 1.26.0 restent compatibles. Un profil avec une langue explicite nécessite ClickBadge 1.44.0 ou supérieur. Avec **Réglage général**, la version minimale est 1.28.0 pour une règle de mot entier ou 1.27.0 pour une règle sensible à la casse sans option de mot entier. Le bouton **Partager…** de la fenêtre **Détection OCR** donne accès aux mêmes commandes.
 
 ### Exporter un profil
 
@@ -905,4 +917,4 @@ _Le texte de la licence est intégré à ClickBadge._
 
 ---
 
-ClickBadge 1.43.0 · © 2026 lambda-it-mu · Windows 11 x64 avec .NET Framework 4.8 · Aucune installation ni extension requise. L’outil ne transmet pas les fichiers, n’enregistre pas les touches saisies et ne produit pas de vidéo. Le mode fenêtre utilise Windows Graphics Capture. Les captures sont enregistrées en clair.
+ClickBadge 1.44.0 · © 2026 lambda-it-mu · Windows 11 x64 avec .NET Framework 4.8 · Aucune installation ni extension requise. L’outil ne transmet pas les fichiers, n’enregistre pas les touches saisies et ne produit pas de vidéo. Le mode fenêtre utilise Windows Graphics Capture. Les captures sont enregistrées en clair.

@@ -1,6 +1,6 @@
 # <img src="ClickBadge.svg" width="48" height="48" align="middle" alt=""> ClickBadge — User guide
 
-WINDOWS 64-BIT / VERSION 1.43.0
+WINDOWS 64-BIT / VERSION 1.44.0
 
 Capture a procedure, mark the clicks and remove sensitive information before sharing the screenshots.
 
@@ -297,6 +297,18 @@ _Prepare replacements. Open the image for a larger view._
 
 ## OCR profiles and rules
 
+### OCR language by profile
+
+Open **OCR profiles and rules…** and select a profile. Choose an **OCR language** installed in Windows and click **Save profile**. Choose **General setting** to follow the app preference, as profiles without an assigned language do.
+
+ClickBadge selects the profile for each screenshot before reading its text. For example, one profile can use French and another British English in the same session. Switching profiles only rescans screenshots whose recognition language changes. Screenshots without a profile use the general setting.
+
+[![OCR language by profile](en-US-Langue-profil.png)](en-US-Langue-profil.png)
+
+_OCR language by profile_
+
+If the language is unavailable, ClickBadge warns you and uses the general setting without changing the profile. Renaming, copying and encrypted sharing preserve the language. Merging keeps the starting profile’s choice. Use ClickBadge 1.44.0 or later to open profiles with an explicit language.
+
 ### Create a profile after analysis
 
 Select **New profile…**. Give it a non-sensitive name and save the checked rules. Your Windows account protects the local profile. Its name remains visible.
@@ -491,4 +503,4 @@ _View the license. Open the image for a larger view._
 
 ---
 
-ClickBadge 1.43.0 · © 2026 lambda-it-mu · Windows 11 x64 · Local processing
+ClickBadge 1.44.0 · © 2026 lambda-it-mu · Windows 11 x64 · Local processing

@@ -31,6 +31,14 @@ Der Windows-Modus erkennt regionale Varianten von Französisch, Englisch, Spanis
 
 **Automatisch** bevorzugt Französisch, dann Englisch und danach die erste andere verfügbare Sprache. Ist Ihre Auswahl nicht mehr verfügbar, behält ClickBadge die Einstellung bei und weist auf die Ersatzsprache hin. Das Erkennungsfenster und `-check` zeigen die verwendete Sprache an. Ohne OCR können Sie Bereiche manuell maskieren.
 
+### OCR-Sprache pro Profil
+
+Öffnen Sie **OCR-Profile und Regeln…** und wählen Sie ein Profil aus. Wählen Sie eine unter Windows installierte **OCR-Sprache** und klicken Sie auf **Profil speichern**. Mit **Allgemeine Einstellung** gilt die Sprache aus den App-Einstellungen, wie bei Profilen ohne Sprachzuordnung.
+
+ClickBadge wählt vor der Texterkennung für jede Aufnahme ein Profil aus. So können Sie Französisch und britisches Englisch in derselben Sitzung verwenden. Bei einem Profilwechsel werden nur Aufnahmen mit geänderter OCR-Sprache erneut gelesen. Ohne Profil gilt die allgemeine Einstellung.
+
+Fehlt die Sprache, weist ClickBadge darauf hin und verwendet die allgemeine Einstellung, ohne das Profil zu ändern. Beim Umbenennen, Duplizieren und verschlüsselten Austausch bleibt die Sprache erhalten. Beim Zusammenführen gilt die Auswahl des Ausgangsprofils. Profile mit eigener Sprache erfordern ClickBadge 1.44.0 oder höher.
+
 ## **Tastenkürzel**
 
 - **Alt + Q** drücken, um den Bereich (Fenster oder Tab) aufzunehmen.
@@ -59,7 +67,7 @@ Verwenden Sie eine Option pro Aufruf. `-check` prüft die lokalen Voraussetzunge
 
 ## Kompilieren und testen
 
-Schließen Sie ClickBadge und führen Sie diese Befehle in PowerShell ab 7.2 im Projektordner aus. Der Compiler verwendet .NET Framework und Windows-Metadaten. Die Übersetzungen sind im Programm enthalten. Anwendung und Anleitung funktionieren offline. Siehe [Abhängigkeiten](lambda-it-mu_Dependances_ClickBadge_v1.43.0.json).
+Schließen Sie ClickBadge und führen Sie diese Befehle in PowerShell ab 7.2 im Projektordner aus. Der Compiler verwendet .NET Framework und Windows-Metadaten. Die Übersetzungen sind im Programm enthalten. Anwendung und Anleitung funktionieren offline. Siehe [Abhängigkeiten](lambda-it-mu_Dependances_ClickBadge_v1.44.0.json).
 
 ```powershell
 .\src\Compiler.cmd

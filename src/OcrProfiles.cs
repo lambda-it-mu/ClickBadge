@@ -30,12 +30,18 @@ sealed class ProfileRule {
 }
 
 sealed class OcrProfile {
-    const int Version=2, LocalVersion=3, CaseExchange=4, CaseLocal=5, WholeExchange=6, WholeLocal=7, MaxRules=20000, MaxBytes=16*1024*1024;
+    const int Version=2, LocalVersion=3, CaseExchange=4, CaseLocal=5, WholeExchange=6, WholeLocal=7, LanguageExchange=8, LanguageLocal=9, MaxRules=20000, MaxBytes=16*1024*1024;
     static readonly byte[] Purpose=Encoding.UTF8.GetBytes("CaptureGuide.OCR.profile.v1");
     readonly byte[] secret;
     readonly Dictionary<string,ProfileRule> rules=new Dictionary<string,ProfileRule>();
     readonly Dictionary<string,byte[]> scopes=new Dictionary<string,byte[]>();
     public readonly string Name;
+    internal string Recognition {get;private set;}
+    static string ValidateLanguage(string tag){
+        if(tag==null||OcrLanguage.Same(tag,OcrLanguage.Auto)||tag.Length>85||tag!=""&&!Regex.IsMatch(tag,@"\A[A-Za-z]{2,8}(?:-[a-zA-Z0-9]{1,8})*\z"))
+            throw new InvalidDataException();
+        return tag;
+    }
     // The local identity belongs to this copy, not its name, rules or export.
     internal string LocalToken {get;private set;}
     internal bool LegacyStorage {get;private set;}
@@ -47,7 +53,7 @@ sealed class OcrProfile {
     public IEnumerable<string> Aliases {get{return Rules.Select(r=>r.Value);}}
     public IEnumerable<string> Terms {get{return Rules.Where(r=>r.Term.Length!=0).GroupBy(r=>OcrReport.CustomKey(r.Term,r.MatchCase,r.WholeWord)).Select(g=>g.First().Term);}}
     OcrProfile(string name,byte[] key){
-        Name=name;secret=key;
+        Name=name;secret=key;Recognition="";
         LocalToken=SourceLink.Token(Guid.NewGuid().ToString("N"));
     }
     static string Id(byte[] scope,string key){
@@ -74,16 +80,16 @@ sealed class OcrProfile {
         return new ProfileRule(Convert.ToBase64String(secret),Id(secret,source.Key),source.Kind,
             ProfileRule.CompareTag(source.Key),OcrReport.IsLiteral(source.Kind)?source.Original:"",value);
     }
-    internal OcrProfile Edited(IEnumerable<ProfileRule> items,string name=null){
-        var result=new OcrProfile(name??Name,secret);
+    internal OcrProfile Edited(IEnumerable<ProfileRule> items,string name=null,string recognition=null){
+        var result=new OcrProfile(name??Name,secret){Recognition=ValidateLanguage(recognition??Recognition)};
         if(name==null)result.LocalToken=LocalToken; // Explicit name means a new duplicate.
         foreach(var rule in items)result.Add(rule);
         return result;
     }
-    public static OcrProfile FromRules(string name,IEnumerable<ProfileRule> items){
+    public static OcrProfile FromRules(string name,IEnumerable<ProfileRule> items,string recognition=""){
         var key=new byte[32];
         using(var rng=RandomNumberGenerator.Create())rng.GetBytes(key);
-        var profile=new OcrProfile(name,key);
+        var profile=new OcrProfile(name,key){Recognition=ValidateLanguage(recognition)};
         foreach(var item in items)profile.Add(item);
         return profile;
     }
@@ -92,7 +98,7 @@ sealed class OcrProfile {
         if(previous==null){using(var rng=RandomNumberGenerator.Create())rng.GetBytes(key);}
         else Array.Copy(previous.secret,key,key.Length);
         var result=new OcrProfile(name,key);
-        if(previous!=null)result.LocalToken=previous.LocalToken;
+        if(previous!=null){result.LocalToken=previous.LocalToken;result.Recognition=previous.Recognition;}
         var keep=previous==null?new Dictionary<string,ProfileRule>():previous.Rules.ToDictionary(r=>r.Address);
         foreach(var group in groups){
             var existing=previous==null?new ProfileRule[0]:previous.Matches(group).ToArray();
@@ -109,16 +115,17 @@ sealed class OcrProfile {
         if(result.Count<1)throw new InvalidDataException();
         return result;
     }
-    // Keep the existing format unless the profile needs case-sensitive literals.
+    // Use the earliest format that represents all rules and the optional recognition language.
     // Only local files carry the stable token. Older readers must reject unsupported rules.
     internal byte[] Serialize(bool local=false){
         using(var data=new MemoryStream())
         using(var writer=new BinaryWriter(data,Encoding.UTF8)){
             try{
                 bool exact=Rules.Any(r=>r.MatchCase);
-                writer.Write(Rules.Any(r=>r.WholeWord)?(local?WholeLocal:WholeExchange):exact?(local?CaseLocal:CaseExchange):(local?LocalVersion:Version));
+                writer.Write(Recognition!=""?(local?LanguageLocal:LanguageExchange):Rules.Any(r=>r.WholeWord)?(local?WholeLocal:WholeExchange):exact?(local?CaseLocal:CaseExchange):(local?LocalVersion:Version));
                 writer.Write(Revision.ToByteArray());writer.Write(secret);
                 if(local)writer.Write(Convert.FromBase64String(LocalToken));
+                if(Recognition!="")writer.Write(Recognition);
                 writer.Write(Count);
                 foreach(var rule in Rules){
                     writer.Write(rule.Id);writer.Write(rule.Value);writer.Write(rule.Term);
@@ -149,17 +156,20 @@ sealed class OcrProfile {
             using(var data=new MemoryStream(plain,false))
             using(var reader=new BinaryReader(data,new UTF8Encoding(false,true))){
                 int version=reader.ReadInt32();
-                bool wholeFormat=version==WholeExchange||version==WholeLocal;
-                bool hasToken=version==WholeLocal||version==LocalVersion||version==CaseLocal;
+                bool hasLanguage=version==LanguageLocal||version==LanguageExchange;
+                bool wholeFormat=hasLanguage||version==WholeExchange||version==WholeLocal;
+                bool hasToken=version==LanguageLocal||version==WholeLocal||version==LocalVersion||version==CaseLocal;
                 bool caseFormat=wholeFormat||version==CaseLocal||version==CaseExchange;
-                if(version!=1&&version!=Version&&version!=CaseExchange&&version!=WholeExchange&&!(hasToken&&!imported))throw new InvalidDataException();
+                if(version!=1&&version!=Version&&version!=CaseExchange&&version!=WholeExchange&&version!=LanguageExchange&&!(hasToken&&!imported))throw new InvalidDataException();
                 var revision=new Guid(reader.ReadBytes(16));
                 var key=reader.ReadBytes(32);
                 var token=hasToken?reader.ReadBytes(32):null;
                 if(token!=null&&token.Length!=32)throw new InvalidDataException();
+                string language=hasLanguage?ValidateLanguage(reader.ReadString()):"";
+                if(hasLanguage&&language=="")throw new InvalidDataException();
                 int count=reader.ReadInt32();
                 if(key.Length!=32||count<0||(count==0&&(imported||version==1))||count>MaxRules)throw new InvalidDataException();
-                var profile=new OcrProfile(name,key,imported?Guid.NewGuid():revision);
+                var profile=new OcrProfile(name,key,imported?Guid.NewGuid():revision){Recognition=language};
                 if(!imported){
                     // A profile without a stored token uses the uppercase name as its identity source.
                     profile.LegacyStorage=token==null;
@@ -269,9 +279,11 @@ sealed partial class ProfileStore {
         }catch(CryptographicException){return false;}
         catch(InvalidDataException){return false;}
     }
-    public OcrProfile Save(string name,OcrProfile previous,IEnumerable<OcrGroup> groups){
+    public OcrProfile Save(string name,OcrProfile previous,IEnumerable<OcrGroup> groups,string recognition=""){
         if(previous!=null&&previous.Name!=name)throw new ArgumentException();
-        return Store(OcrProfile.Collect(name,previous,groups),previous);
+        var result=OcrProfile.Collect(name,previous,groups);
+        if(previous==null&&recognition!="")result=result.Edited(result.Rules,null,recognition);
+        return Store(result,previous);
     }
     public OcrProfile Import(string path,string password,string name){
         if(!ValidName(name)||ProfileStore.ReservedName(name))throw new ArgumentException();

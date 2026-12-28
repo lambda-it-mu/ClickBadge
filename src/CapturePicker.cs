@@ -46,8 +46,8 @@ sealed partial class OcrWindow {
             table.DefaultCellStyle.Padding=new Padding(5,0,5,0);
             table.DefaultCellStyle.SelectionBackColor=Fluent.Selected;
             table.DefaultCellStyle.SelectionForeColor=Ink;table.GridColor=Fluent.Border;
-            string[] headings={I18n.T("Capture"),I18n.T("Profil retenu"),I18n.T("Profil automatique"),I18n.T("Origine du choix"),I18n.T("À vérifier")};
-            int[] weights={11,23,23,22,23};
+            string[] headings={I18n.T("Capture"),I18n.T("Profil retenu"),I18n.T("Profil automatique"),I18n.T("Origine du choix"),I18n.T("À vérifier"),I18n.T("Langue OCR")};
+            int[] weights={11,21,21,20,20,17};
             for(int j=0;j<headings.Length;j++)table.Columns.Add(new DataGridViewTextBoxColumn{
                 HeaderText=headings[j],FillWeight=weights[j],SortMode=DataGridViewColumnSortMode.NotSortable});
             page.Controls.Add(table,0,2);
@@ -102,13 +102,18 @@ sealed partial class OcrWindow {
         }
         void RefreshDraft(){
             var effective=CaptureProfiles.Resolve(store,automatic,Draft);
+            var installed=OcrLanguage.Installed();
             for(int i=0;i<effective.Length;i++){
                 var row=table.Rows[i];
                 var profile=effective[i];
                 row.Cells[1].Value=profile.Name;
+                string tag=profile.Profile==null?"":profile.Profile.Recognition;
+                bool missing=tag!=""&&!installed.Any(l=>OcrLanguage.Same(l.LanguageTag,tag));
+                row.Cells[5].Value=tag==""?I18n.T("Réglage général"):tag;
+                if(missing)row.Cells[5].Value=tag+" • "+I18n.T("Choix indisponible");
                 row.Cells[3].Value=profile.Reason;
                 row.Cells[4].Value=session.Rows[i].Present?profile.Warning:I18n.T("Image absente");
-                row.DefaultCellStyle.ForeColor=!session.Rows[i].Present||profile.Warning!=""?Fluent.Danger:
+                row.DefaultCellStyle.ForeColor=!session.Rows[i].Present||missing||profile.Warning!=""?Fluent.Danger:
                     Draft[i]==""?Ink:Teal;
                 row.Cells[1].Style.BackColor=Draft[i]==""?Fluent.Card:Fluent.Positive;
             }

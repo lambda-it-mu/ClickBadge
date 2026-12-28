@@ -1,5 +1,11 @@
 # ClickBadge — Historique des versions
 
+## 1.44.0
+
+- Chaque profil OCR peut choisir une langue de reconnaissance Windows ou suivre le réglage général.
+- Les sessions multisites utilisent la langue du profil de chaque capture. Après un changement de profil, seules les images dont la langue change sont relues.
+- La langue est conservée à la duplication et au partage. Si elle est indisponible sur le poste, ClickBadge signale le repli vers le réglage général.
+
 ## 1.43.0
 
 - Dans les paramètres, choisissez la langue de reconnaissance OCR parmi celles installées dans Windows, indépendamment de la langue de l’interface.

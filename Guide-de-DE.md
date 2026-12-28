@@ -1,6 +1,6 @@
 # <img src="ClickBadge.svg" width="48" height="48" align="middle" alt=""> ClickBadge — Benutzerhandbuch
 
-WINDOWS 64-BIT / VERSION 1.43.0
+WINDOWS 64-BIT / VERSION 1.44.0
 
 Dokumentieren Sie Abläufe, markieren Sie Klicks und verbergen Sie vertrauliche Daten vor der Weitergabe.
 
@@ -295,6 +295,18 @@ _Ersetzungen vorbereiten · Bild vergrößern_
 
 ## OCR-Profile und Regeln
 
+### OCR-Sprache pro Profil
+
+Öffnen Sie **OCR-Profile und Regeln…** und wählen Sie ein Profil aus. Wählen Sie eine unter Windows installierte **OCR-Sprache** und klicken Sie auf **Profil speichern**. Mit **Allgemeine Einstellung** gilt die Sprache aus den App-Einstellungen, wie bei Profilen ohne Sprachzuordnung.
+
+ClickBadge wählt vor der Texterkennung für jede Aufnahme ein Profil aus. So können Sie Französisch und britisches Englisch in derselben Sitzung verwenden. Bei einem Profilwechsel werden nur Aufnahmen mit geänderter OCR-Sprache erneut gelesen. Ohne Profil gilt die allgemeine Einstellung.
+
+[![OCR-Sprache pro Profil](de-DE-Langue-profil.png)](de-DE-Langue-profil.png)
+
+_OCR-Sprache pro Profil_
+
+Fehlt die Sprache, weist ClickBadge darauf hin und verwendet die allgemeine Einstellung, ohne das Profil zu ändern. Beim Umbenennen, Duplizieren und verschlüsselten Austausch bleibt die Sprache erhalten. Beim Zusammenführen gilt die Auswahl des Ausgangsprofils. Profile mit eigener Sprache erfordern ClickBadge 1.44.0 oder höher.
+
 ### Neues Profil
 
 Markieren Sie nach der Analyse die gewünschten Zeilen und wählen Sie **Neues Profil**. Verwenden Sie einen neutralen Namen. Er bleibt sichtbar, obwohl Ihr Windows-Konto die Regeln schützt.
@@ -490,4 +502,4 @@ _GPLv3-Lizenz · Bild vergrößern_
 
 ---
 
-ClickBadge 1.43.0 · © 2026 lambda-it-mu · Windows 11 x64
+ClickBadge 1.44.0 · © 2026 lambda-it-mu · Windows 11 x64

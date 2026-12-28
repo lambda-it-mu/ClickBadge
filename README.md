@@ -24,6 +24,14 @@ Le fichier local `language.txt` mémorise le choix du compte Windows avec la val
 
 Le mode **Automatique** privilégie le français, puis l’anglais, puis la première autre langue disponible. Si la langue choisie devient indisponible, ClickBadge conserve votre préférence et signale le repli. La fenêtre de détection et `-check` indiquent la langue utilisée. Sans moteur OCR, utilisez les zones manuelles.
 
+### Langue de reconnaissance par profil
+
+Dans **Profils et règles OCR…**, sélectionnez un profil. Choisissez une **Langue de reconnaissance OCR** installée dans Windows puis cliquez sur **Enregistrer le profil**. Sélectionnez **Réglage général** pour suivre les paramètres de l’application, comme le font les profils sans langue associée.
+
+ClickBadge détermine le profil de chaque capture avant de lire son texte. Par exemple, un profil peut utiliser le français et un autre l’anglais britannique dans la même session. Un changement de profil relance la lecture des seules images dont la langue change. Sans profil, le réglage général s’applique.
+
+Si la langue manque sur ce poste, ClickBadge signale le repli et utilise le réglage général sans modifier le profil. La langue suit les renommages, les copies et les échanges chiffrés. Une fusion conserve celle du profil de départ. Utilisez ClickBadge 1.44.0 ou une version ultérieure pour ouvrir un profil comportant une langue explicite.
+
 ## Consulter le guide
 
 - **Sur GitHub**, ouvrez le [guide utilisateur](Guide.md). Le sommaire donne accès aux rubriques et chaque illustration peut être agrandie.
@@ -212,7 +220,7 @@ La sélection par site nécessite une session contenant les empreintes des sites
 
 Dans **Profils par capture…**, sélectionnez une ou plusieurs captures avec Ctrl ou Maj. Choisissez un profil ou **Sans profil**, cliquez sur **Affecter à la sélection** puis sur **Valider les choix**. **Rétablir l’automatique** retire le choix manuel des seules lignes sélectionnées. Ces commandes restent disponibles sans association et sans fichier de source.
 
-La validation recalcule les propositions sur le texte déjà lu. Les corrections restent groupées par profil et valeur reconnue. **Préparer les remplacements** transmet les choix et les zones à l’éditeur. Seul le tri les enregistre sur disque. Un profil global choisi pour une analyse laisse les affectations individuelles intactes.
+La validation recalcule les propositions. ClickBadge réutilise le texte déjà lu si la langue reste la même et relit les autres images. Les corrections restent groupées par profil et valeur reconnue. **Préparer les remplacements** transmet les choix et les zones à l’éditeur. Seul le tri les enregistre sur disque. Un profil global choisi pour une analyse laisse les affectations individuelles intactes.
 
 - Le fichier `Profils.cgsel` est indépendant de `Source.cgsrc`, des associations et des préférences. Il est créé dans la sortie du tri uniquement pour les captures conservées ayant au moins un choix manuel.
 - Il contient une empreinte du CSV et, pour chaque ligne, le choix automatique, le choix explicite sans profil ou deux empreintes identifiant le profil. Le compte Windows protège ces données avec DPAPI. Le fichier ne contient ni texte lu, ni nom de profil en clair, ni règle.
@@ -224,7 +232,7 @@ La validation recalcule les propositions sur le texte déjà lu. Les corrections
 Dans **Profils et règles OCR…**, sélectionnez le profil et utilisez **Renommer…**. Les affectations enregistrées suivent son nouveau nom, y compris après plusieurs renommages ou une modification de ses règles. Les sessions fermées restent intactes. Dupliquer un profil ou importer un fichier crée une identité indépendante.
 
 - Le profil local chiffré contient un identifiant stable propre à cette copie. Pour les profils sans identifiant stable, ClickBadge conserve l’identifiant associé au nom initial lors de la première modification ou du premier renommage. Le fichier de session reste inchangé. Si un lien est rompu, sélectionnez de nouveau le profil et enregistrez le tri.
-- ClickBadge lit les profils existants sans conversion préalable. Une règle de mot entier exige ClickBadge 1.28.0 ou supérieur (format local v7, échange v6). Sans cette option ni règle sensible à la casse, le format local reste en v3 et le contenu du fichier d’échange protégé `.cgocrx` en v2. En l’absence de règle de mot entier, les profils avec au moins une règle sensible à la casse exigent ClickBadge 1.27.0 ou supérieur (format local v5, contenu d’échange v4). Le fichier d’échange exclut l’identifiant local. Les choix manuels restent propres au compte Windows et au poste.
+- ClickBadge lit les profils existants sans conversion préalable. Un profil avec langue explicite nécessite ClickBadge 1.44.0 ou supérieur (format local v9, échange v8). Avec **Réglage général**, le format dépend des règles. Une règle de mot entier exige ClickBadge 1.28.0 ou supérieur (v7 et v6). Sans mot entier, une règle sensible à la casse exige ClickBadge 1.27.0 ou supérieur (v5 et v4). Sinon, les formats sont v3 en local et v2 pour le contenu du fichier d’échange protégé `.cgocrx`. Le fichier d’échange exclut l’identifiant local. Les choix manuels restent propres au compte Windows et au poste.
 - Un profil dont le fichier a été copié à l’identique en dehors du gestionnaire peut devenir ambigu. Dans ce cas, le logiciel signale le choix comme indisponible. Utilisez **Dupliquer…** pour créer une copie indépendante.
 
 ## Accueil et navigation
@@ -275,7 +283,7 @@ Le fichier local `%LOCALAPPDATA%\ClickBadge\theme.txt` ne contient que le choix 
 
 ## Dépendances et fonctionnement hors ligne
 
-L’[inventaire des dépendances directes](lambda-it-mu_Dependances_ClickBadge_v1.43.0.json) est produit à partir des métadonnées de l’exécutable, des références du compilateur et des ressources HTML. Il ne recense pas les dépendances internes de Windows. Les numéros des références WinRT et .NET sont ceux des contrats du binaire. Les mises à jour des composants sont gérées sur le poste.
+L’[inventaire des dépendances directes](lambda-it-mu_Dependances_ClickBadge_v1.44.0.json) est produit à partir des métadonnées de l’exécutable, des références du compilateur et des ressources HTML. Il ne recense pas les dépendances internes de Windows. Les numéros des références WinRT et .NET sont ceux des contrats du binaire. Les mises à jour des composants sont gérées sur le poste.
 
 | Composant | Usage |
 | --- | --- |
@@ -325,7 +333,7 @@ try {
 }
 ```
 
-Dans des dossiers vierges distincts, `& $tests en-US` et `& $tests en-US ocr` exécutent les contrôles en anglais américain. Remplacez `en-US` par `es-ES`, `de-DE` ou `pt-PT` pour les autres traductions. `& $tests language` vérifie la sélection de langue, sa mémorisation et le changement de langue depuis les paramètres. `& $tests ocrlanguage` vérifie les moteurs OCR installés, le choix régional et le repli. `.\tests\Verifier-Langues.ps1` contrôle les traductions et les paramètres de format.
+Dans des dossiers vierges distincts, `& $tests en-US` et `& $tests en-US ocr` exécutent les contrôles en anglais américain. Remplacez `en-US` par `es-ES`, `de-DE` ou `pt-PT` pour les autres traductions. `& $tests language` vérifie la sélection de langue, sa mémorisation et le changement de langue depuis les paramètres. `& $tests ocrlanguage` vérifie les moteurs OCR installés, le choix régional et le repli. `& $tests profileui` contrôle l’association d’une langue à un profil et la reconnaissance multisite sur un bureau interactif. `.\tests\Verifier-Langues.ps1` contrôle les traductions et les paramètres de format.
 
 Les options `zoneui` et `triui` testent respectivement la capture de deux fenêtres de démonstration superposées et l’éditeur de tri. Utilisez un répertoire vierge pour chaque série.
 

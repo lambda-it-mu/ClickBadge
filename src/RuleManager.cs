@@ -11,6 +11,8 @@ sealed partial class RuleManager : FluentForm {
     static Color Off {get{return Fluent.Active;}}
     readonly ProfileStore store;
     readonly ComboBox profiles=new FluentComboBox{DropDownStyle=ComboBoxStyle.DropDownList,AccessibleName=I18n.T("Profil OCR"),Anchor=AnchorStyles.Left|AnchorStyles.Right};
+    readonly ComboBox recognition=new FluentComboBox{DropDownStyle=ComboBoxStyle.DropDownList,
+        AccessibleName=I18n.T("Langue de reconnaissance OCR"),Anchor=AnchorStyles.Left|AnchorStyles.Right};
     readonly TextBox filter=new TextBox{MaxLength=512,AccessibleName=I18n.T("Filtrer les règles"),Anchor=AnchorStyles.Left|AnchorStyles.Right};
     readonly CheckBox exact=Toggle(I18n.T("Source exacte")),reveal=Toggle(I18n.T("Afficher les recherches libres"));
     readonly DataGridView grid=new DataGridView();
@@ -62,7 +64,7 @@ sealed partial class RuleManager : FluentForm {
     public RuleManager(ProfileStore storage) : base(WindowRole.Profils){
         store=storage;
         Setup(this,I18n.T("Profils et règles OCR"),new Size(1024,674));
-        var page=LayoutFor(905,554,48,48,44,44,32,0,37,48,37,49);
+        var page=LayoutFor(905,594,48,48,40,44,44,32,0,37,48,37,49);
         var title=Caption(I18n.T("Profils et règles OCR"),true);title.Font=new Font("Segoe UI",17,FontStyle.Bold);
         create=ActionFor(I18n.T("Nouveau profil…"),Blue,(s,e)=>NameProfile(ProfileAction.Create));
         rename=ActionFor(I18n.T("Renommer…"),Blue,(s,e)=>NameProfile(ProfileAction.Rename));
@@ -77,14 +79,22 @@ sealed partial class RuleManager : FluentForm {
         var bar=Line(profileLabel,profiles,associations,reload);
         bar.ColumnStyles[0].SizeType=SizeType.Absolute;bar.ColumnStyles[0].Width=113;
         page.Controls.Add(bar,0,1);
+        var languageBar=Line(Caption(recognition.AccessibleName,true),recognition,Caption(I18n.T("Prioritaire pour les captures de ce profil.")));
+        languageBar.ColumnStyles[0].SizeType=SizeType.Absolute;languageBar.ColumnStyles[0].Width=245;
+        page.Controls.Add(languageBar,0,2);
+        recognition.SelectionChangeCommitted+=(s,e)=>{
+            var choice=recognition.SelectedItem as RecognitionChoice;
+            if(book==null||choice==null||choice.Tag==null)return;
+            book.SetRecognition(choice.Tag);RefreshRecognition();Fill(Current);
+        };
         setDefault=ActionFor(I18n.T("Définir par défaut"),Teal,(s,e)=>ChangeDefault(false));
         clearDefault=ActionFor(I18n.T("Retirer le choix par défaut"),Gray,(s,e)=>ChangeDefault(true));
-        page.Controls.Add(Line(defaultLabel,setDefault,clearDefault),0,2);
+        page.Controls.Add(Line(defaultLabel,setDefault,clearDefault),0,3);
         var filterLabel=Caption(I18n.T("Filtrer"),true);
         var search=Line(filterLabel,filter,exact,reveal);
         search.ColumnStyles[0].SizeType=SizeType.Absolute;search.ColumnStyles[0].Width=113;
-        page.Controls.Add(search,0,3);
-        help.ForeColor=Gray;page.Controls.Add(help,0,4);
+        page.Controls.Add(search,0,4);
+        help.ForeColor=Gray;page.Controls.Add(help,0,5);
         grid.Dock=DockStyle.Fill;grid.BackgroundColor=Color.White;grid.BorderStyle=BorderStyle.None;
         grid.AllowUserToAddRows=grid.AllowUserToDeleteRows=grid.AllowUserToResizeRows=grid.RowHeadersVisible=false;
         grid.MultiSelect=false;grid.SelectionMode=DataGridViewSelectionMode.FullRowSelect;grid.ReadOnly=true;
@@ -102,20 +112,20 @@ sealed partial class RuleManager : FluentForm {
         grid.Columns[4].ToolTipText=I18n.T("Respecter la casse pour cette recherche littérale");
         grid.Columns[2].DefaultCellStyle.BackColor=Fluent.Positive;
         grid.Columns[2].DefaultCellStyle.ForeColor=Teal;
-        page.Controls.Add(grid,0,5);
-        info.ForeColor=Gray;page.Controls.Add(info,0,6);
+        page.Controls.Add(grid,0,6);
+        info.ForeColor=Gray;page.Controls.Add(info,0,7);
         add=ActionFor(I18n.T("Ajouter…"),Blue,(s,e)=>EditRule(null));
         edit=ActionFor(I18n.T("Modifier…"),Blue,(s,e)=>{if(Current!=null)EditRule(Current);});
         remove=ActionFor(I18n.T("Supprimer la règle"),Red,(s,e)=>{
             if(Current==null)return;
             book.Remove(Current);Fill(null);
         });
-        undo=ActionFor(I18n.T("Annuler le geste"),Gray,(s,e)=>{book.Undo();ClearSearch();Fill(null);});
-        page.Controls.Add(Line(add,edit,remove,Caption(""),undo),0,7);
-        page.Controls.Add(Caption(I18n.T("Les modifications des règles restent en attente jusqu’à l’enregistrement du profil. Les captures restent inchangées.")),0,8);
+        undo=ActionFor(I18n.T("Annuler le geste"),Gray,(s,e)=>{book.Undo();RefreshRecognition();ClearSearch();Fill(null);});
+        page.Controls.Add(Line(add,edit,remove,Caption(""),undo),0,8);
+        page.Controls.Add(Caption(I18n.T("Les règles et la langue sont appliquées après enregistrement du profil. Les captures restent inchangées.")),0,9);
         save=ActionFor(I18n.T("Enregistrer le profil"),Teal,(s,e)=>Commit());
         var close=ActionFor(I18n.T("Fermer"),Gray,(s,e)=>Close());
-        page.Controls.Add(Line(status,close,save),0,9);
+        page.Controls.Add(Line(status,close,save),0,10);
         Controls.Add(page);
         profiles.SelectedIndexChanged+=(s,e)=>Switch();
         exact.CheckedChanged+=(s,e)=>{filter.Clear();filter.UseSystemPasswordChar=exact.Checked;Fill(null);filter.Focus();};
@@ -190,10 +200,15 @@ sealed partial class RuleManager : FluentForm {
         }
         ActivateBook(next);
     }
+    void RefreshRecognition(){
+        if(book==null){recognition.Items.Clear();recognition.Enabled=false;}
+        else RecognitionChoice.Fill(recognition,book.Draft.Recognition,true);
+    }
     void ActivateBook(RuleBook next){
         listing=true;
         if(book!=null&&book.NewProfile)profiles.Items.Remove(book.Draft.Name);
         book=next;
+        RefreshRecognition();
         if(next!=null){
             if(next.NewProfile)profiles.Items.Add(next.Draft.Name);
             profiles.SelectedItem=next.Draft.Name;

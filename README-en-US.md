@@ -29,6 +29,14 @@ Windows mode maps French, English, Spanish, German and Portuguese variants to fr
 
 **Automatic** prefers French, then English, then the first other available language. If your choice becomes unavailable, ClickBadge keeps your preference and warns you about the fallback. The detection window and `-check` show the language in use. Without an OCR engine, draw masks manually.
 
+### OCR language by profile
+
+Open **OCR profiles and rules…** and select a profile. Choose an **OCR language** installed in Windows and click **Save profile**. Choose **General setting** to follow the app preference, as profiles without an assigned language do.
+
+ClickBadge selects the profile for each screenshot before reading its text. For example, one profile can use French and another British English in the same session. Switching profiles only rescans screenshots whose recognition language changes. Screenshots without a profile use the general setting.
+
+If the language is unavailable, ClickBadge warns you and uses the general setting without changing the profile. Renaming, copying and encrypted sharing preserve the language. Merging keeps the starting profile’s choice. Use ClickBadge 1.44.0 or later to open profiles with an explicit language.
+
 ## Default shortcuts
 
 | Keys | Action |
@@ -48,7 +56,7 @@ Check the suggested replacements, especially when text moves or is hard to read.
 
 Protect the originals and backups. They may retain unmasked data. Local profiles use Windows account protection. A password-protected export can include sensitive search terms. Send its password separately. Marker style files and import history are separate from OCR profiles.
 
-The [dependency inventory](lambda-it-mu_Dependances_ClickBadge_v1.43.0.json) lists direct references, native imports and local resources. The application, translations, practice pages and guides work offline.
+The [dependency inventory](lambda-it-mu_Dependances_ClickBadge_v1.44.0.json) lists direct references, native imports and local resources. The application, translations, practice pages and guides work offline.
 
 ## Command line
 

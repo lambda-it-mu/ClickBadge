@@ -45,23 +45,56 @@ sealed class OcrReport {
     public string Language {get;private set;}
     public bool LanguageFallback {get;private set;}
     public OcrReport(int count){
+        requests=new string[count];languages=new string[count];fallbacks=new bool[count];
         pages=new List<ReadLine>[count];sizes=new Size[count];Groups=new List<OcrGroup>();
     }
     internal void SetPage(int index,Size size,List<ReadLine> lines){sizes[index]=size;pages[index]=lines;}
+    readonly string[] requests,languages;
+    readonly bool[] fallbacks;
+    internal string LanguageAt(int index){return languages[index];}
+    internal bool FallbackAt(int index){return fallbacks[index];}
     public async Task Scan(CaptureSession session,CancellationToken cancel,Action<int,int> progress){
-        var reader=new LocalReader();Language=reader.Language;LanguageFallback=reader.Fallback;
+        await Recognize(session,null,null,cancel,progress);
+        Find("");
+    }
+    static string Request(PageProfile[] choices,int i){
+        return choices==null||choices[i].Profile==null?"":choices[i].Profile.Recognition;
+    }
+    // A replacement report shares immutable transcripts until an engine change requires a new read.
+    internal Task<OcrReport> ForProfiles(CaptureSession session,PageProfile[] choices,CancellationToken cancel,Action<int,int> progress){
+        if(choices.Length!=pages.Length)throw new ArgumentException();
+        if(!session.Rows.Where((row,i)=>row.Present&&requests[i]!=Request(choices,i)).Any())
+            return Task.FromResult(this);
+        return Task.Run(async ()=>{
+            var next=new OcrReport(pages.Length){Groups=Groups};
+            await next.Recognize(session,choices,this,cancel,progress);
+            return next;
+        },cancel);
+    }
+    async Task Recognize(CaptureSession session,PageProfile[] choices,OcrReport previous,CancellationToken cancel,Action<int,int> progress){
+        string general=OcrLanguage.Load();
+        var readers=new Dictionary<string,LocalReader>(StringComparer.OrdinalIgnoreCase);
         int n=0,total=session.Rows.Count(r=>r.Present);
         for(int i=0;i<pages.Length;i++){
             cancel.ThrowIfCancellationRequested();
             var row=session.Rows[i];if(!row.Present)continue;
+            string request=requests[i]=Request(choices,i);
+            LocalReader reader;
+            if(!readers.TryGetValue(request,out reader))
+                readers[request]=reader=new LocalReader(request,general);
+            languages[i]=reader.Language;fallbacks[i]=reader.Fallback;
             progress(++n,total);
+            if(previous!=null&&previous.languages[i]==languages[i]&&previous.pages[i]!=null){
+                SetPage(i,previous.sizes[i],previous.pages[i]);continue;
+            }
             using(var shot=row.Clean()){
                 var lines=await reader.Read(shot.Image,cancel);
                 SetPage(i,shot.Image.Size,lines);
             }
         }
         cancel.ThrowIfCancellationRequested();
-        Find("");
+        Language=String.Join(", ",languages.Where(l=>l!=null).Distinct(StringComparer.OrdinalIgnoreCase));
+        LanguageFallback=fallbacks.Any(f=>f);
     }
     static Regex Pattern(string expression,bool matchCase=false){
         return new Regex(expression,(matchCase?RegexOptions.None:RegexOptions.IgnoreCase)|RegexOptions.CultureInvariant,TimeSpan.FromMilliseconds(350));

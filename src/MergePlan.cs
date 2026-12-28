@@ -63,6 +63,6 @@ sealed class MergePlan {
     public OcrProfile Build(string name){
         if(Pending!=0)throw new InvalidOperationException(I18n.T("Choisissez une valeur pour chaque conflit."));
         if(Items.Any(i=>i.Choice.Length>512||i.Choice.Any(Char.IsControl)))throw new InvalidDataException();
-        return OcrProfile.FromRules(name,Items.Select(i=>i.Rule.WithValue(i.Choice)));
+        return OcrProfile.FromRules(name,Items.Select(i=>i.Rule.WithValue(i.Choice)),Local.Recognition);
     }
 }

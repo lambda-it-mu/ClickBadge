@@ -1,6 +1,7 @@
 using System;
 using System.Drawing;
 using System.Linq;
+using System.Threading.Tasks;
 using System.Windows.Forms;
 
 sealed partial class OcrWindow {
@@ -43,11 +44,25 @@ sealed partial class OcrWindow {
             (assigned>0?"   •   "+assigned+(assigned>1?I18n.T(" choix manuels"):I18n.T(" choix manuel")):"")+
             (warnings>0?"   •   "+warnings+I18n.T(" à vérifier"):HasManual?"":I18n.T("   •   Corrections limitées à la session.")),warnings>0||none>0);
     }
-    internal void ShowDetails(){
+    async Task Recalculate(OcrProfile profile,PageProfile[] choices,bool reset){
+        var pages=choices??Enumerable.Repeat(new PageProfile(profile,""),session.Rows.Count).ToArray();
+        string before=status.Text;
+        try{
+            Reading(true);
+            var candidate=await RecognizeProfiles(pages);
+            cancellation.Token.ThrowIfCancellationRequested();
+            candidate.FindPages(terms.Text,pages,reset,matchCase.Checked,wholeWord.Checked);
+            report=candidate;
+        }finally{
+            status.Text=before;Reading(false);
+            if(cancellation.IsCancellationRequested)BeginInvoke(new Action(Close));
+        }
+    }
+    internal async void ShowDetails(){
         if(scanning||SearchPending)return;
         if(global){
-            selector.SelectedItem=PerCapture;
-            if(global)return;
+            await SwitchProfile(selector.Items.IndexOf(PerCapture));
+            if(global||cancellation.IsCancellationRequested)return;
         }
         try{
             var defaults=AutomaticPages();
@@ -55,7 +70,7 @@ sealed partial class OcrWindow {
                 if(dialog.ShowDialog(this)!=DialogResult.OK)return;
                 ReadEdits();
                 var next=CaptureProfiles.Resolve(profiles,defaults,dialog.Draft);
-                report.FindPages(searched,next,false,searchedCase,searchedWhole);
+                await Recalculate(null,next,false);
                 manual=dialog.Draft;
                 active=null;byPage=next;
                 LoadProfileNames();Display();ShowSelection();
@@ -89,17 +104,17 @@ sealed partial class OcrWindow {
         var feedback=Line(profileStatus,details);
         feedback.ColumnStyles[1].SizeType=SizeType.AutoSize;
         page.Controls.Add(feedback,0,3);
-        selector.SelectedIndexChanged+=(s,e)=>{if(!listing&&!scanning)SwitchProfile();};
+        selector.SelectedIndexChanged+=async(s,e)=>{if(!listing&&!scanning)await SwitchProfile(selector.SelectedIndex);};
     }
     void MessageForProfile(string text,bool error=false){
         profileStatus.ForeColor=error?Fluent.Danger:Teal;profileStatus.Text=text;
     }
     // A session draft is committed to the editor only on acceptance of the OCR results.
-    async System.Threading.Tasks.Task ApplyDefault(){
+    async Task ApplyDefault(PageProfile[] choices){
         LoadProfileNames();
         selector.Enabled=false;
+        bool failed=false;
         try{
-            var choices=ResolvePages();
             if(HasManual||session.Source!=null&&session.Source.Mixed){
                 if(!selector.Items.Contains(PerCapture))throw new InvalidOperationException();
                 status.Text=I18n.T("Application des profils par capture…");
@@ -113,6 +128,7 @@ sealed partial class OcrWindow {
             selectionReason=(choice.Warning==""?"":choice.Warning+"   •   ")+choice.Reason;
             if(session.SourceUnreadable)selectionReason=I18n.T("Source illisible   •   ")+(profile==null?I18n.T("Sans profil"):I18n.T("Profil par défaut"));
             if(profile==null){
+                await Task.Run(()=>report.Find(""));
                 if(selectionWarning||session.Source!=null)MessageForProfile(selectionReason+I18n.T(". Vérifiez le profil avant de valider."),true);
                 return;
             }
@@ -122,10 +138,15 @@ sealed partial class OcrWindow {
             await System.Threading.Tasks.Task.Run(()=>report.Find("",profile,true));
             active=profile;
             listing=true;selector.SelectedIndex=index;
-        }catch(Exception){
+        }catch(Exception){failed=true;}
+        finally{listing=false;selector.Enabled=selector.Items.Count>0;}
+        if(failed){
+            selector.Enabled=false;
+            var plain=Enumerable.Repeat(new PageProfile(null,""),session.Rows.Count).ToArray();
+            report=await RecognizeProfiles(plain);
+            report.Find("");
+            selector.Enabled=selector.Items.Count>0;
             MessageForProfile(I18n.T("Profil automatique indisponible. Analyse sans profil. Vérifiez « Profils et règles OCR… »."),true);
-        }finally{
-            listing=false;selector.Enabled=selector.Items.Count>0;
         }
     }
     void ShowMatches(bool automatic){
@@ -192,18 +213,16 @@ sealed partial class OcrWindow {
         note.Text=I18n.T("Cliquez sur « Choisir… » pour résoudre chaque conflit entre anciennes règles.");
         return true;
     }
-    void SwitchProfile(){
-        if(selector.SelectedIndex<0)return;
-        int previous=CurrentIndex;
-        if(selector.SelectedIndex==previous)return;
+    async Task SwitchProfile(int index){
+        if(scanning||index<0||index==CurrentIndex)return;
         try{
             grid.EndEdit();
             if(edited&&MessageBox.Show(this,I18n.T("Changer de profil recalcule les propositions et abandonne les corrections du tableau non enregistrées. Continuer ?"),
                 I18n.T("Changer de profil"),MessageBoxButtons.YesNo,MessageBoxIcon.Question,MessageBoxDefaultButton.Button2)!=DialogResult.Yes)return;
-            var choices=selector.SelectedItem.ToString()==PerCapture?ResolvePages():null;
-            var next=choices!=null||selector.SelectedIndex==0?null:profiles.Load(selector.SelectedItem.ToString());
-            if(choices!=null)report.FindPages(terms.Text,choices,true,matchCase.Checked,wholeWord.Checked);
-            else report.Find(terms.Text,next,true,matchCase.Checked,wholeWord.Checked);
+            string name=selector.Items[index].ToString();
+            var choices=name==PerCapture?ResolvePages():null;
+            var next=choices!=null||index==0?null:profiles.Load(name);
+            await Recalculate(next,choices,true);
             global=choices==null;active=next;byPage=choices;searched=terms.Text;searchedCase=matchCase.Checked;searchedWhole=wholeWord.Checked;edited=false;
             Display();
             if(byPage!=null)ShowSelection();
@@ -266,19 +285,27 @@ sealed partial class OcrWindow {
             name=NewName(count);if(name==null)return;
         }
         try{
-            active=profiles.Save(name,merge?active:null,report.Groups);
+            active=profiles.Save(name,merge?active:null,report.Groups,active==null?"":active.Recognition);
             global=true;edited=false;LoadProfileNames();Display();
             MessageForProfile(I18n.T("Profil enregistré pour votre compte Windows   •   ")+active.Count+(active.Count>1?I18n.T(" règles."):I18n.T(" règle."))+I18n.T(" Les captures restent inchangées."));
         }catch(Exception){
             MessageForProfile(I18n.T("Enregistrement impossible. Vérifiez le compte Windows, le nom et les droits du dossier, ou rechargez le profil."),true);
         }
     }
-    void RemoveProfile(){
+    async void RemoveProfile(){
         if(active==null)return;
         if(MessageBox.Show(this,I18n.T("Supprimer définitivement le profil « ")+active.Name+I18n.T(" », ses associations et ses ")+active.Count+I18n.T(" règle(s) ? Les propositions seront recalculées sans profil. Les PNG déjà enregistrés resteront inchangés."),
             I18n.T("Supprimer le profil OCR"),MessageBoxButtons.YesNo,MessageBoxIcon.Warning,MessageBoxDefaultButton.Button2)!=DialogResult.Yes)return;
         try{
+            var plain=Enumerable.Repeat(new PageProfile(null,""),session.Rows.Count).ToArray();
+            OcrReport candidate;
+            try{
+                Reading(true);
+                candidate=await RecognizeProfiles(plain);
+                cancellation.Token.ThrowIfCancellationRequested();
+            }finally{Reading(false);if(cancellation.IsCancellationRequested)BeginInvoke(new Action(Close));}
             profiles.Delete(active);
+            report=candidate;
             active=null;global=true;edited=false;
             LoadProfileNames();report.Find(searched,null,true,searchedCase,searchedWhole);Display();
             MessageForProfile(I18n.T("Profil supprimé. Les propositions ont été recalculées sans profil."));

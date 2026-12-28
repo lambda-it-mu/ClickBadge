@@ -73,6 +73,11 @@ sealed class RuleBook {
         if(rule==null||!Draft.Rules.Contains(rule))throw new ArgumentException(I18n.T("Sélectionnez la règle à supprimer."));
         Apply(Draft.Rules.Where(r=>r!=rule));
     }
+    internal void SetRecognition(string tag){
+        if(Draft.Recognition==tag)return;
+        var next=Draft.Edited(Draft.Rules,null,tag);
+        history.Push(Draft);Draft=next;
+    }
     public void Undo(){
         if(Dirty)Draft=history.Pop();
     }

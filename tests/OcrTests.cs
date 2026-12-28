@@ -419,6 +419,96 @@ static class OcrTests {
         picker.table.ClearSelection();
         foreach(int i in indices)picker.table.Rows[i].Selected=true;
     }
+    static async Task<OcrReport> WaitRecognition(OcrWindow window){
+        for(int i=0;i<600&&Field<bool>(window,"scanning");i++)await Task.Delay(100);
+        var report=Field<OcrReport>(window,"report");
+        Check(!Field<bool>(window,"scanning")&&report.Scanned==3&&Field<ComboBox>(window,"selector").Enabled,
+            "lecture terminée et sélecteur accessible");
+        return report;
+    }
+    public static async Task ProfileLanguageVisual(Form parent){
+        ProfileStore store;
+        var session=MixedSample(out store);
+        string first=new LocalReader().Language;
+        string second=OcrLanguage.Installed().Select(l=>l.LanguageTag).FirstOrDefault(t=>t!=first)??first;
+        string original=OcrLanguage.Load(),ui=I18n.Choice;
+        var profile=store.Load("Support");
+        var key=CaptureProfiles.Key(profile);
+        Check(profile.Recognition==""&&BitConverter.ToInt32(profile.Serialize(true),0)==3,"profil sans langue compatible");
+        store.SetDefault(profile);
+        using(var manager=new RuleManager(store)){
+            manager.Show(parent);await Task.Delay(250);
+            var choice=Field<ComboBox>(manager,"recognition");
+            var book=Field<RuleBook>(manager,"book");
+            Check(choice.Visible&&choice.Enabled&&choice.SelectedIndex==0&&book.Draft.Name=="Support","langue du profil initiale");
+            Action<string> select=tag=>{
+                choice.SelectedItem=choice.Items.Cast<RecognitionChoice>().Single(item=>item.Tag==tag);
+                typeof(ComboBox).GetMethod("OnSelectionChangeCommitted",BindingFlags.Instance|BindingFlags.NonPublic)
+                    .Invoke(choice,new object[]{EventArgs.Empty});
+            };
+            select(second);
+            Check(book.Dirty&&book.Draft.Recognition==second&&store.Load("Support").Recognition=="","langue dans le brouillon uniquement");
+            Field<Button>(manager,"undo").PerformClick();
+            Check(!book.Dirty&&choice.SelectedIndex==0,"annulation de la langue");
+            select(second);
+            Field<Button>(manager,"save").PerformClick();
+            profile=store.LoadDefault();
+            Check(profile.Recognition==second&&CaptureProfiles.Key(profile)==key&&!book.Dirty,"langue mémorisée et identité stable");
+            await Task.Delay(350);
+            using(var image=await new Source(Target.Demo(manager.Handle),false).Take(true,null,false))
+                image.Image.Save("langue-profil.png",ImageFormat.Png);
+            manager.Close();
+        }
+        Check(BitConverter.ToInt32(profile.Serialize(),0)==8&&BitConverter.ToInt32(profile.Serialize(true),0)==9,
+            "langue dans les formats local et partagé");
+        string password=Guid.NewGuid().ToString("N");
+        string export=Path.GetFullPath("test-"+Guid.NewGuid().ToString("N")+".cgocrx");
+        ProfileExchange.Export(profile,export,password);
+        var imported=store.Import(export,password,"Import");
+        Check(imported.Recognition==second&&CaptureProfiles.Key(imported)!=key,"partage chiffré sans identité locale");
+        var copy=store.Duplicate(imported,"Copie");
+        store.Rename(copy,"Test");
+        var book2=new RuleBook(store,"Test",false);
+        Check(book2.Draft.Recognition==second,"copie et renommage");
+        book2.Set(null,"Dossier Démo","Exemple",true,true,true);book2.Save();
+        Check(store.Load("Test").Recognition==second&&store.Load("Test").Rules.Any(r=>r.MatchCase&&r.WholeWord),
+            "la modification des règles conserve la langue");
+        book2.SetRecognition("");book2.Save();
+        Check(store.Load("Test").Recognition==""&&BitConverter.ToInt32(book2.Draft.Serialize(true),0)==7,"retour au réglage général");
+        var plan=new MergePlan(profile,book2.Draft,true);
+        Check(plan.Build("Fusion").Recognition==second,"langue du profil de départ à la fusion");
+        var stale=profile.Edited(profile.Rules,null,"zz-ZZ");
+        var stalePages=Enumerable.Repeat(new PageProfile(stale,""),3).ToArray();
+        var missing=await new OcrReport(3).ForProfiles(session,stalePages,CancellationToken.None,(n,total)=>{});
+        Check(missing.Language==first&&missing.LanguageFallback&&missing.FallbackAt(0)&&stale.Recognition=="zz-ZZ",
+            "repli en cas de langue absente sans modifier le profil");
+        using(var window=new OcrWindow(session,new MaskPlan[3],store)){
+            window.Show(parent);
+            var report=await WaitRecognition(window);
+            var selector=Field<ComboBox>(window,"selector");int auto=selector.SelectedIndex;
+            Check(report.LanguageAt(0)==first&&report.LanguageAt(1)==second&&report.LanguageAt(2)==first,
+                "moteurs des sites A, B, A dès la première lecture");
+            var data=Field<System.Collections.Generic.List<ReadLine>[]>(report,"pages");
+            selector.SelectedItem="Support";
+            report=await WaitRecognition(window);
+            Check(report.Language==second&&Object.ReferenceEquals(data[1],Field<System.Collections.Generic.List<ReadLine>[]>(report,"pages")[1]),
+                "choix global et réutilisation de la capture déjà lue dans cette langue");
+            selector.SelectedIndex=0;
+            report=await WaitRecognition(window);
+            Check(report.Language==first,"sans profil reprend la préférence générale");
+            selector.SelectedIndex=auto;
+            report=await WaitRecognition(window);
+            Check(report.LanguageAt(1)==second,"retour aux profils automatiques");
+            EditChoices(window,d=>{
+                SelectRows(d,0);d.choice.SelectedItem="Support";d.assign.PerformClick();
+                Check(d.table.Rows[0].Cells[5].Value.ToString()==second,"langue indiquée dans la sélection");
+            },true,true);
+            report=await WaitRecognition(window);
+            Check(report.LanguageAt(0)==second&&report.LanguageAt(2)==first,"changement du moteur pour une seule capture");
+            window.Close();
+        }
+        Check(OcrLanguage.Load()==original&&I18n.Choice==ui,"réglages généraux inchangés");
+    }
     public static async Task MixedVisual(Form parent){
         ProfileStore store;
         var session=MixedSample(out store);

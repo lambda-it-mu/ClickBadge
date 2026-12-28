@@ -71,9 +71,11 @@ sealed class LocalReader {
     readonly OcrEngine engine;
     public string Language {get{return engine.RecognizerLanguage.LanguageTag;}}
     internal readonly bool Fallback;
-    public LocalReader(){
-        string preferred=OcrLanguage.Load();
-        foreach(var chosen in OcrLanguage.Installed().OrderBy(l=>OcrLanguage.Priority(l.LanguageTag,preferred))){
+    public LocalReader():this("",OcrLanguage.Load()){}
+    internal LocalReader(string profile,string general){
+        string preferred=String.IsNullOrEmpty(profile)?general:profile;
+        foreach(var chosen in OcrLanguage.Installed().OrderBy(l=>OcrLanguage.Same(l.LanguageTag,preferred)?-1:
+            OcrLanguage.Priority(l.LanguageTag,general))){
             try{engine=OcrEngine.TryCreateFromLanguage(chosen);}
             catch(System.Runtime.InteropServices.COMException){continue;}
             if(engine!=null)break;
