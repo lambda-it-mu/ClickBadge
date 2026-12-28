@@ -1,5 +1,5 @@
 {
-  "Application": "ClickBadge 1.44.0",
+  "Application": "ClickBadge 1.46.0",
   "Plateforme": "Windows 11 x64, .NET Framework 4.8 ou compatible",
   "ReferencesDirectes": [
     "mscorlib 4.0.0.0",
@@ -118,6 +118,8 @@
     "de-DE-Styles-conflits.png",
     "de-DE-Styles-export.png",
     "de-DE-Styles-import.png",
+    "de-DE-Texte.png",
+    "de-DE-Titre.png",
     "de-DE-Tri.png",
     "de-DE-Zone-ecran.png",
     "Duplication-profil.png",
@@ -164,6 +166,8 @@
     "en-US-Styles-conflits.png",
     "en-US-Styles-export.png",
     "en-US-Styles-import.png",
+    "en-US-Texte.png",
+    "en-US-Titre.png",
     "en-US-Tri.png",
     "en-US-Zone-ecran.png",
     "es-ES-Annotations.png",
@@ -209,6 +213,8 @@
     "es-ES-Styles-conflits.png",
     "es-ES-Styles-export.png",
     "es-ES-Styles-import.png",
+    "es-ES-Texte.png",
+    "es-ES-Titre.png",
     "es-ES-Tri.png",
     "es-ES-Zone-ecran.png",
     "Essai-de-DE.html",
@@ -288,6 +294,8 @@
     "pt-PT-Styles-conflits.png",
     "pt-PT-Styles-export.png",
     "pt-PT-Styles-import.png",
+    "pt-PT-Texte.png",
+    "pt-PT-Titre.png",
     "pt-PT-Tri.png",
     "pt-PT-Zone-ecran.png",
     "Raccourcis.png",
@@ -304,6 +312,8 @@
     "Styles-conflits.png",
     "Styles-export.png",
     "Styles-import.png",
+    "Texte.png",
+    "Titre.png",
     "Tri.png",
     "Zone-ecran.png"
   ],
@@ -311,6 +321,14 @@
     "Segoe UI",
     "Segoe UI Semibold",
     "Segoe Fluent Icons"
+  ],
+  "PolicesAnnotations": [
+    "Segoe UI",
+    "Arial",
+    "Calibri",
+    "Consolas",
+    "Georgia",
+    "Times New Roman"
   ],
   "PrerequisOCR": "Au moins une langue Windows OCR installée pour la détection",
   "Portee": "Dépendances directes. Voir README.md pour les prérequis, les vérifications et leurs limites."

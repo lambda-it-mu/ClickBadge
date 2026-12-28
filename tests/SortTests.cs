@@ -555,7 +555,154 @@ class SortTests {
         try{CommandLine.CanStore(guide,false);Check(false,"fichier à la place du dossier");}
         catch(IOException){Check(true,"dossier invalide détecté");}
     }
+    static void NoteTests(){
+        string folder=Sample(Path.GetFullPath("demo-notes-"+Guid.NewGuid().ToString("N")),false);
+        var s=new CaptureSession(folder);
+        var before=Fingerprint(folder);
+        var keep=s.Rows.Select((r,i)=>i>0&&i<5).ToArray();
+        Check(s.Rows.All(r=>r.Notes.Count==0&&!r.NotesChanged),"session sans annotations compatible");
+        var first=new TextNote{Text="Étape | 1",Position=new Point(300,72),Arrow=true,Tip=new Point(162,262)};
+        var second=new TextNote{Text="東京",Position=new Point(392,250),Border=false,Transparent=true,Face=3,Size=24,Ink=Color.Navy};
+        s.Rows[0].Notes.Add(first);
+        s.Rows[2].Notes.Add(first);s.Rows[2].Notes.Add(second);
+        s.Rows[2].Title="Choisir la langue";
+        s.Rows[3].Notes.Add(second);
+        var crops=new CropPlan[keep.Length];
+        crops[2]=new CropPlan(new Size(710,405),new Rectangle(10,10,660,350),false);
+        var masks=new MaskPlan[keep.Length];
+        masks[2]=new MaskPlan(new Size(710,405),new[]{new Rectangle(50,90,120,40)});
+        var saved=new CaptureSession(s.Apply(keep,false,true,null,crops,masks));
+        Check(!saved.HasOtherFiles&&saved.Rows.Sum(row=>row.Notes.Count)==3,"annotations des seules captures retenues");
+        var r2=saved.Rows[1];var manual=saved.Rows[2];
+        Check(r2.Title==s.Rows[2].Title&&r2.Notes[0].Encode()==first.Move(-10,-10).Encode()&&
+              r2.Notes[1].Encode()==second.Move(-10,-10).Encode(),"texte et flèche déplacés après recadrage avec titre et masque");
+        Check(File.ReadAllBytes(manual.Raw).SequenceEqual(File.ReadAllBytes(s.Rows[3].Raw))&&
+            !File.ReadAllBytes(manual.Raw).SequenceEqual(File.ReadAllBytes(manual.Marked)),"original intact et annotation visible sans clic");
+        using(var raw=r2.Clean())Check(raw.Image.GetPixel(70,100).ToArgb()==Color.Black.ToArgb(),"masque conservé sous les annotations");
+        using(var raw=manual.Clean())Check(!raw.HasBadge,"annotation indépendante du badge");
+        var all=saved.Rows.Select(r=>true).ToArray();
+        r2.Notes[0].Text="Autre";r2.Notes.RemoveAt(1);
+        manual.Notes.Clear();
+        var changed=new CaptureSession(saved.Apply(all,true,true,null));
+        Check(changed.Rows[1].Notes.Single().Text=="Autre"&&changed.Rows[2].Notes.Count==0,"édition et suppression indépendantes après réouverture");
+        using(var raw=changed.Rows[1].Clean())Check(raw.HasBadge,"relecture après modification");
+        changed.Rows[1].Notes.Clear();
+        var clean=new CaptureSession(changed.Apply(all,false,true,null));
+        Check(!File.Exists(Path.Combine(clean.Folder,TextNote.FileName)),"suppression de la dernière annotation");
+        crops[2]=new CropPlan(new Size(710,405),new Rectangle(180,100,390,250),false);
+        ExpectFailure(()=>s.Apply(keep,false,true,null,crops),"annotation exclue du recadrage signalée");
+        Check(before==Fingerprint(folder),"session de départ inchangée");
+        using(var image=new Bitmap(660,350))image.Save(r2.Marked,ImageFormat.Png);
+        ExpectFailure(()=>saved.Apply(all,true,true,null),"retouche externe protégée malgré les annotations");
+        File.AppendAllText(Path.Combine(saved.Folder,TextNote.FileName),"1|invalide\n");
+        ExpectFailure(()=>new CaptureSession(saved.Folder),"fichier d’annotations invalide refusé");
+    }
+    static async Task NoteVisual(Form parent){
+        var s=new CaptureSession(Sample(Path.GetFullPath("demo-notes-ui-"+Guid.NewGuid().ToString("N")),false));
+        using(var shot=s.Rows[0].Clean()){
+            CaptureRow.Draw(shot.Image,shot.Click,1,true);
+            using(var dialog=new NoteWindow(shot,new TextNote[0])){
+                dialog.Show(parent);await Task.Delay(350);
+                var input=Field<TextBox>(dialog,"text");
+                var canvas=Field<NoteCanvas>(dialog,"canvas");
+                var v=canvas.View;
+                Func<int,int,Point> at=(x,y)=>Point.Round(new PointF(v.Left+x*v.Width/710,v.Top+y*v.Height/405));
+                Action<Point,Point> drag=(a,b)=>{Mouse(canvas,"OnMouseDown",a);Mouse(canvas,"OnMouseMove",b);Mouse(canvas,"OnMouseUp",b);};
+                Check(!Field<Button>(dialog,"ok").Enabled,"annotation vide bloquée");
+                input.Text=UiSample.In("Choisir la langue","Choose a language","Elegir el idioma","Sprache wählen","Escolher o idioma");
+                drag(at(24,25),at(420,80));
+                Check(Math.Abs(canvas.Current.Position.X-412)<3,"déplacement de la légende");
+                Field<CheckBox>(dialog,"arrow").Checked=true;
+                drag(at(476,187),at(476,187));
+                Check(Math.Abs(canvas.Current.Tip.X-476)<3,"visée à la souris");
+                Field<Button>(dialog,"add").PerformClick();
+                input.Text=I18n.T("Enregistrer");
+                Field<ColorField>(dialog,"paper").Value=Color.LightCyan;
+                Field<NumericUpDown>(dialog,"size").Value=22;
+                drag(at(40,64),at(380,288));
+                Field<CheckBox>(dialog,"arrow").Checked=true;
+                drag(at(258,311),at(258,311));
+                Check(dialog.Result.Count==2&&Field<Button>(dialog,"ok").Enabled,"deux légendes valides");
+                canvas.Focus();await Task.Delay(320);
+                using(var image=await new Source(Target.Demo(dialog.Handle),false).Take(true,null,false))image.Image.Save("texte.png",ImageFormat.Png);
+                Field<Button>(dialog,"remove").PerformClick();
+                Check(dialog.Result.Count==1,"suppression dans l’éditeur");
+                dialog.Close();
+            }
+        }
+    }
+    static void TitleTests(){
+        string folder=Sample(Path.GetFullPath("demo-title-"+Guid.NewGuid().ToString("N")),false);
+        var s=new CaptureSession(folder);
+        var before=Fingerprint(folder);
+        Check(!s.TitlesChanged&&s.Rows.All(r=>r.Title==""),"titres vides dans les sessions à sept colonnes");
+        string title="Étape « 東京 » ; \"✓\"";
+        foreach(string value in new[]{title,"=A1","'test","-1","@1","+1","",new string('x',200)})
+            Check(CaptureTitle.Parse(CaptureTitle.Csv(value))==value,"titre Unicode et champ CSV réversible");
+        Check(CaptureTitle.Csv("=A1")=="\"'=A1\"","formule neutralisée");
+        try{CaptureTitle.Csv("A\nB");throw new Exception();}catch(InvalidDataException){Check(true,"titre multiligne refusé");}
+        var keep=s.Rows.Select((r,i)=>i>0).ToArray();
+        s.Rows[2].Title=s.Rows[4].Title=title;
+        var crops=new CropPlan[keep.Length];
+        crops[2]=new CropPlan(new Size(710,405),new Rectangle(10,10,660,350),false);
+        var copy=new CaptureSession(s.Apply(keep,false,true,null,crops));
+        Check(!copy.HasOtherFiles&&copy.Rows[1].Title==title&&copy.Rows[3].Title==title&&copy.Rows.Count(r=>r.Title!="")==2,"titres conservés après tri et recadrage");
+        var row=copy.Rows[1];
+        foreach(string path in new[]{row.Raw,row.Marked})
+            Check(System.Text.Encoding.UTF8.GetString(File.ReadAllBytes(path)).Contains("iTXtTitle\0\0\0\0\0"+title),"titre iTXt");
+        using(var clean=row.Clean())Check(clean.Image.Width==660&&clean.Click.Value.X==215,"repère préservé");
+        copy.StripMetadata=true;
+        var clear=new CaptureSession(copy.Apply(copy.Rows.Select(r=>true).ToArray(),false,true,null));
+        Check(clear.Rows.All(r=>r.Title=="")&&File.ReadLines(Path.Combine(clear.Folder,"Etapes.csv")).First().Split(';').Length==7,"retour aux sept colonnes");
+        Check(clear.Rows.All(r=>new[]{r.Raw,r.Marked}.All(path=>!System.Text.Encoding.UTF8.GetString(File.ReadAllBytes(path)).Contains("iTXtTitle"))),"titres PNG supprimés");
+        Check(before==Fingerprint(folder),"session source intacte");
+    }
+    static async Task TitleVisual(Form parent){
+        var folder=Sample(Path.GetFullPath("demo-title-ui-"+Guid.NewGuid().ToString("N")),false);
+        using(var window=new SortWindow()){
+            if(!window.LoadSession(folder,parent))throw new Exception();
+            window.Show(parent);await Task.Delay(350);
+            var session=Field<CaptureSession>(window,"session");
+            var grid=Field<DataGridView>(window,"grid");
+            grid.ClearSelection();grid.Rows[1].Selected=true;grid.Rows[3].Selected=true;
+            using(var timer=new System.Windows.Forms.Timer{Interval=140}){
+                timer.Tick+=(sender,e)=>{
+                    var edit=Application.OpenForms.OfType<TitleWindow>().FirstOrDefault();
+                    if(edit==null)return;
+                    timer.Stop();Field<TextBox>(edit,"value").Text="Guide";edit.DialogResult=DialogResult.OK;
+                };
+                timer.Start();Field<Button>(window,"titles").PerformClick();
+            }
+            Check(session.Rows.Count(r=>r.Title=="Guide")==2&&session.Rows[1].Title=="Guide"&&session.Rows[3].Title=="Guide","titre limité à la sélection disjointe");
+            grid.CurrentCell=grid.Rows[2].Cells[1];await Task.Delay(250);
+            using(var timer=new System.Windows.Forms.Timer{Interval=140}){
+                timer.Tick+=(sender,e)=>{
+                    var edit=Application.OpenForms.OfType<NoteWindow>().FirstOrDefault();
+                    if(edit==null)return;
+                    timer.Stop();Field<TextBox>(edit,"text").Text="Guide";edit.DialogResult=DialogResult.OK;
+                };
+                timer.Start();Field<Button>(window,"notes").PerformClick();
+                for(int pass=0;pass<150&&(timer.Enabled||Field<bool>(window,"working"));pass++)await Task.Delay(60);
+            }
+            Check(session.Rows[2].Notes.Count==1&&session.Rows.Sum(r=>r.Notes.Count)==1,"texte limité à la capture active");
+            var crop=new CropPlan(new Size(710,405),new Rectangle(100,50,550,300),false);
+            await window.SetCrop(2,crop,false);
+            Check(Field<string[]>(window,"problems")[2]!=null,"cadre excluant le texte signalé dans la grille");
+            session.Rows[2].Notes.Clear();session.Rows[1].Title=session.Rows[3].Title="";window.Close();
+        }
+        using(var dialog=new TitleWindow("",2,false)){
+            dialog.Show(parent);
+            Field<TextBox>(dialog,"value").Text=UiSample.In("Enregistrer les préférences","Save preferences","Guardar preferencias","Einstellungen speichern","Guardar preferências");
+            await Task.Delay(350);
+            Check(dialog.Result.Length>0&&!dialog.Strip,"titre facultatif modifiable");
+            using(var image=await new Source(Target.Demo(dialog.Handle),false).Take(true,null,false))image.Image.Save("titre.png",ImageFormat.Png);
+            Field<CheckBox>(dialog,"strip").Checked=true;
+            Check(dialog.Strip&&!Field<TextBox>(dialog,"value").Enabled,"suppression globale des métadonnées");
+            dialog.Close();
+        }
+    }
     static void Run(){
+        NoteTests();TitleTests();
         TestCommands();
         string account=Path.GetFullPath("demo-account-"+Guid.NewGuid().ToString("N"));
         string current=Path.Combine(account,"ClickBadge"),compatible=Path.Combine(account,"CaptureGuide");
@@ -1573,6 +1720,20 @@ class SortTests {
         }
         Application.EnableVisualStyles();
         Application.SetCompatibleTextRenderingDefault(false);
+        if(args.Length==2&&args[0]=="session"){
+            var legacy=new CaptureSession(args[1]);
+            var before=Fingerprint(legacy.Folder);
+            var all=legacy.Rows.Select(r=>true).ToArray();
+            var first=legacy.Rows.First();
+            first.Notes.Add(new TextNote{Position=new Point(24,18),Text="Guide"});
+            var edited=new CaptureSession(legacy.ApplyMarkers(all,false,true,null,null,null,legacy.Markers,true));
+            Check(edited.Rows.Count==legacy.Rows.Count&&edited.Markers.Same(legacy.Markers)&&edited.Choices.SequenceEqual(legacy.Choices),"session et réglages conservés");
+            Check(edited.Rows.Select(r=>r.Title).SequenceEqual(legacy.Rows.Select(r=>r.Title)),"titres conservés");
+            Check(edited.Rows[0].Notes.Single().Text=="Guide","annotation sur session existante");
+            foreach(var r in edited.Rows)using(var shot=r.Clean())Check(shot.Image!=null,"relecture des pixels");
+            Check(Fingerprint(legacy.Folder)==before,"aucune écriture dans la session héritée");
+            return;
+        }
         if(args.Length==1&&args[0]=="ocrlanguage"){OcrLanguageTests();return;}
         if(args.Length==1&&args[0]=="language"){LanguageTests();return;}
         if(args.Length==2&&args[0]=="history"){
@@ -1626,6 +1787,8 @@ class SortTests {
                 if(args[0]=="placement"||args[0]=="allui")await PlacementVisual(host);
                 if(args[0]=="profileui")await OcrTests.ProfileLanguageVisual(host);
                 else if(args[0]=="zoneui")await AreaVisual();
+                else if(args[0]=="noteui")await NoteVisual(host);
+                else if(args[0]=="titleui")await TitleVisual(host);
                 else if(args[0]=="triui")await Visual(host);
                 else if(args[0]=="resetui")await OcrTests.ResetWindowsVisual(host);
                 else if(args[0]=="savewindows"||args[0]=="openwindows")await OcrTests.SecondaryVisual(host,args[0]=="savewindows");

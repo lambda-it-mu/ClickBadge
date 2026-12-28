@@ -15,6 +15,16 @@ ClickBadge records steps on Windows 11 x64. Capture a window, an active tab or a
 
 See the [offline user guide](Guide-en-US.html) for capture modes, cropping, marker styles, OCR rules, profile exchange and troubleshooting. A screen area records everything visible inside its rectangle, including other windows and notifications. Protected applications and remote sessions may prevent capture.
 
+## Text annotations
+
+In Edit screenshots, activate a row to keep and choose Text…. Enter a single line, set the font, size and colors, then drag the text. You can add a border, a transparent background and an arrow. Click the target or drag the arrow tip. Use Add for up to 32 annotations per screenshot. Select an annotation to edit or delete it. Apply and create a sorted copy. Only PNGs in Annotes display the text. Keep Annotations.txt with the session for editing. It contains the labels in plain text. Use a mask for sensitive data. If cropping cuts off the text or arrow tip, move them or enlarge the frame.
+
+Open sessions with titles in ClickBadge 1.45 or later. To edit annotations, use version 1.46 or later with the same fonts. Sorting is blocked if the rendered image differs from the saved PNG, to preserve manual edits.
+
+## Screenshot title
+
+In Edit screenshots, select rows to keep with Ctrl or Shift and click Title…. Enter up to 200 characters and click Apply. Titles follow screenshots when sorted or cropped. Create a sorted copy saves the Titre column in Etapes.csv and Title metadata in both PNGs without drawing on the image. To share a copy without titles, select the removal option in Title…. It also removes PNG text, EXIF and time fields. Review visible content and other files separately. Sessions without titles use seven columns.
+
 ## Display language
 
 Open **Settings → App language** or **Paramètres → Langue de l’application**. Choose **Use Windows display language**, **Français**, **English (United States)**, **Español (España)**, **Deutsch (Deutschland)** or **Português (Portugal)**. Stop recording first. The main window reopens automatically. Check the preview again before recording.
@@ -35,7 +45,7 @@ Open **OCR profiles and rules…** and select a profile. Choose an **OCR languag
 
 ClickBadge selects the profile for each screenshot before reading its text. For example, one profile can use French and another British English in the same session. Switching profiles only rescans screenshots whose recognition language changes. Screenshots without a profile use the general setting.
 
-If the language is unavailable, ClickBadge warns you and uses the general setting without changing the profile. Renaming, copying and encrypted sharing preserve the language. Merging keeps the starting profile’s choice. Use ClickBadge 1.44.0 or later to open profiles with an explicit language.
+If the language is unavailable, ClickBadge warns you and uses the general setting without changing the profile. Renaming, copying and encrypted sharing preserve the language. Merging keeps the starting profile’s choice. Use ClickBadge 1.46.0 or later to open profiles with an explicit language.
 
 ## Default shortcuts
 
@@ -56,7 +66,7 @@ Check the suggested replacements, especially when text moves or is hard to read.
 
 Protect the originals and backups. They may retain unmasked data. Local profiles use Windows account protection. A password-protected export can include sensitive search terms. Send its password separately. Marker style files and import history are separate from OCR profiles.
 
-The [dependency inventory](lambda-it-mu_Dependances_ClickBadge_v1.44.0.json) lists direct references, native imports and local resources. The application, translations, practice pages and guides work offline.
+The [dependency inventory](lambda-it-mu_Dependances_ClickBadge_v1.46.0.json) lists direct references, native imports and local resources. The application, translations, practice pages and guides work offline.
 
 ## Command line
 

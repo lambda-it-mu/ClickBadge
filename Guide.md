@@ -1,6 +1,6 @@
 # <img src="ClickBadge.svg" width="48" height="48" align="middle" alt=""> ClickBadge — Guide utilisateur
 
-WINDOWS 64 BITS / VERSION 1.44.0
+WINDOWS 64 BITS / VERSION 1.46.0
 
 Créez une série de captures pour illustrer une procédure. Chaque clic détecté donne une image originale et une copie avec un cercle numéroté.
 
@@ -139,9 +139,9 @@ Les modes d’export, d’import et de préparation de la fusion partagent la fe
 2. Dans la rubrique **Fenêtres**, cliquez sur **Réinitialiser…**.
 3. Cliquez sur **Confirmer**. Pour abandonner, cliquez sur **Annuler** ou appuyez sur <kbd>Échap</kbd>.
 
-L’accueil quitte le mode maximisé et se recentre sur l’écran principal. Les 18 fenêtres secondaires retrouvent leur taille initiale et se centrent sur leur fenêtre parente à la prochaine ouverture.
+L’accueil quitte le mode maximisé et se recentre sur l’écran principal. Les 20 fenêtres secondaires retrouvent leur taille initiale et se centrent sur leur fenêtre parente à la prochaine ouverture.
 
-[![Confirmation de la réinitialisation des 19 fenêtres dans les paramètres de ClickBadge](Reinitialisation.png)](Reinitialisation.png)
+[![Confirmation de la réinitialisation des 21 fenêtres dans les paramètres de ClickBadge](Reinitialisation.png)](Reinitialisation.png)
 
 _La commande conserve le thème, les profils OCR, les associations et les captures._
 
@@ -316,6 +316,24 @@ Les fichiers des deux sous-dossiers et les lignes du CSV suivent le même ordre 
 - Une retouche, un redimensionnement ou une différence de rendu du repère peut empêcher cette vérification. Pour préserver les masquages, le tri s’interrompt si la ligne est conservée. Triez de préférence avant toute retouche.
 - Si le dossier contient des fichiers supplémentaires, seule la création d’une copie triée est proposée. Fermez les fichiers ouverts dans d’autres applications avant le tri. Pour démarrer une nouvelle sélection sur une autre session, validez d’abord le tri en cours si vous souhaitez le conserver.
 
+### Titre de la capture
+
+Dans « Modifier les captures », sélectionnez une ou plusieurs lignes à garder avec Ctrl ou Maj puis cliquez sur « Titre… ». Saisissez jusqu’à 200 caractères et cliquez sur « Appliquer ». Le titre accompagne la capture lors du tri et du recadrage. « Créer une copie triée » enregistre la colonne Titre dans Etapes.csv et la métadonnée Title dans les PNG des deux dossiers, sans écrire sur l’image. Pour partager une copie sans titres, cochez le retrait des métadonnées dans « Titre… ». Cette option retire aussi les champs texte, EXIF et date des PNG. Vérifiez séparément le contenu visible et les autres fichiers. Les sessions sans titre utilisent sept colonnes.
+
+[![Titre de la capture](Titre.png)](Titre.png)
+
+_Titre de la capture_
+
+### Annotations textuelles
+
+Dans « Modifier les captures », activez une ligne à garder puis choisissez « Texte… ». Saisissez une légende sur une ligne, ajustez la police, la taille et les couleurs, puis déplacez le texte à la souris. Vous pouvez choisir une bordure, un fond transparent et une flèche. Cliquez sur sa cible ou faites glisser sa pointe. « Ajouter » permet de placer jusqu’à 32 légendes par capture. Sélectionnez une légende pour la modifier ou la supprimer. Validez puis créez une copie triée. Seuls les PNG du dossier Annotes affichent le texte. Conservez Annotations.txt avec la session pour le modifier. Il contient les légendes en clair. Utilisez un masque pour les données sensibles. Si un recadrage coupe le texte ou la pointe, déplacez-les ou élargissez le cadre.
+
+Pour rouvrir une session avec titres, utilisez ClickBadge 1.45 ou ultérieur. Pour modifier des légendes, utilisez au moins la version 1.46 et les mêmes polices. Si le rendu diffère du PNG enregistré, le tri est bloqué afin de préserver les retouches.
+
+[![Annotations textuelles](Texte.png)](Texte.png)
+
+_Annotations textuelles_
+
 <a name="recadrer"></a>
 
 ## Recadrer une image ou toute la session
@@ -395,7 +413,7 @@ ClickBadge détermine le profil de chaque capture avant de lire son texte. Par e
 
 _Langue de reconnaissance par profil_
 
-Si la langue manque sur ce poste, ClickBadge signale le repli et utilise le réglage général sans modifier le profil. La langue suit les renommages, les copies et les échanges chiffrés. Une fusion conserve celle du profil de départ. Utilisez ClickBadge 1.44.0 ou une version ultérieure pour ouvrir un profil comportant une langue explicite.
+Si la langue manque sur ce poste, ClickBadge signale le repli et utilise le réglage général sans modifier le profil. La langue suit les renommages, les copies et les échanges chiffrés. Une fusion conserve celle du profil de départ. Utilisez ClickBadge 1.46.0 ou une version ultérieure pour ouvrir un profil comportant une langue explicite.
 
 Un profil permet de conserver la même identité fictive dans plusieurs procédures. Par exemple, si un nom est remplacé par « Contact 01 », le profil propose de nouveau « Contact 01 » quand l’OCR retrouve ce nom, même dans une autre fenêtre ou à une position différente.
 
@@ -635,7 +653,7 @@ Pour abandonner les changements en attente, cliquez sur **Recharger** et confirm
 
 ## Partager un profil OCR avec un collègue
 
-Le partage utilise un fichier `.cgocrx` protégé par mot de passe. Il est accessible depuis l’accueil, sans ouvrir de session. Utilisez ClickBadge sur les deux postes. Les fichiers d’échange de Capture Guide 1.7 à 1.26 et de ClickBadge 1.26.0 restent compatibles. Un profil avec une langue explicite nécessite ClickBadge 1.44.0 ou supérieur. Avec **Réglage général**, la version minimale est 1.28.0 pour une règle de mot entier ou 1.27.0 pour une règle sensible à la casse sans option de mot entier. Le bouton **Partager…** de la fenêtre **Détection OCR** donne accès aux mêmes commandes.
+Le partage utilise un fichier `.cgocrx` protégé par mot de passe. Il est accessible depuis l’accueil, sans ouvrir de session. Utilisez ClickBadge sur les deux postes. Les fichiers d’échange de Capture Guide 1.7 à 1.26 et de ClickBadge 1.26.0 restent compatibles. Un profil avec une langue explicite nécessite ClickBadge 1.46.0 ou supérieur. Avec **Réglage général**, la version minimale est 1.28.0 pour une règle de mot entier ou 1.27.0 pour une règle sensible à la casse sans option de mot entier. Le bouton **Partager…** de la fenêtre **Détection OCR** donne accès aux mêmes commandes.
 
 ### Exporter un profil
 
@@ -917,4 +935,4 @@ _Le texte de la licence est intégré à ClickBadge._
 
 ---
 
-ClickBadge 1.44.0 · © 2026 lambda-it-mu · Windows 11 x64 avec .NET Framework 4.8 · Aucune installation ni extension requise. L’outil ne transmet pas les fichiers, n’enregistre pas les touches saisies et ne produit pas de vidéo. Le mode fenêtre utilise Windows Graphics Capture. Les captures sont enregistrées en clair.
+ClickBadge 1.46.0 · © 2026 lambda-it-mu · Windows 11 x64 avec .NET Framework 4.8 · Aucune installation ni extension requise. L’outil ne transmet pas les fichiers, n’enregistre pas les touches saisies et ne produit pas de vidéo. Le mode fenêtre utilise Windows Graphics Capture. Les captures sont enregistrées en clair.

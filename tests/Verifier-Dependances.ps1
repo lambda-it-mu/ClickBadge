@@ -88,6 +88,7 @@ $inventory = [ordered]@{
     ReferencesCompilation = @($refs | Sort-Object -Unique)
     PagesEtRessourcesLocales = @(($pages) + @($assets) | Sort-Object -Unique)
     PolicesInterface = @('Segoe UI','Segoe UI Semibold','Segoe Fluent Icons')
+    PolicesAnnotations = @('Segoe UI','Arial','Calibri','Consolas','Georgia','Times New Roman')
     PrerequisOCR = 'Au moins une langue Windows OCR installée pour la détection'
     Portee = 'Dépendances directes. Voir README.md pour les prérequis, les vérifications et leurs limites.'
 }

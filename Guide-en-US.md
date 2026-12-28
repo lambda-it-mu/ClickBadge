@@ -1,6 +1,6 @@
 # <img src="ClickBadge.svg" width="48" height="48" align="middle" alt=""> ClickBadge — User guide
 
-WINDOWS 64-BIT / VERSION 1.44.0
+WINDOWS 64-BIT / VERSION 1.46.0
 
 Capture a procedure, mark the clicks and remove sensitive information before sharing the screenshots.
 
@@ -161,6 +161,24 @@ The click center must remain inside a crop of at least 120 × 64 pixels. Correct
 
 _Check the cropped image. Open the image for a larger view._
 
+### Screenshot title
+
+In Edit screenshots, select rows to keep with Ctrl or Shift and click Title…. Enter up to 200 characters and click Apply. Titles follow screenshots when sorted or cropped. Create a sorted copy saves the Titre column in Etapes.csv and Title metadata in both PNGs without drawing on the image. To share a copy without titles, select the removal option in Title…. It also removes PNG text, EXIF and time fields. Review visible content and other files separately. Sessions without titles use seven columns.
+
+[![Screenshot title](en-US-Titre.png)](en-US-Titre.png)
+
+_Screenshot title_
+
+### Text annotations
+
+In Edit screenshots, activate a row to keep and choose Text…. Enter a single line, set the font, size and colors, then drag the text. You can add a border, a transparent background and an arrow. Click the target or drag the arrow tip. Use Add for up to 32 annotations per screenshot. Select an annotation to edit or delete it. Apply and create a sorted copy. Only PNGs in Annotes display the text. Keep Annotations.txt with the session for editing. It contains the labels in plain text. Use a mask for sensitive data. If cropping cuts off the text or arrow tip, move them or enlarge the frame.
+
+Open sessions with titles in ClickBadge 1.45 or later. To edit annotations, use version 1.46 or later with the same fonts. Sorting is blocked if the rendered image differs from the saved PNG, to preserve manual edits.
+
+[![Text annotations](en-US-Texte.png)](en-US-Texte.png)
+
+_Text annotations_
+
 <a name="markers"></a>
 
 ## Markers and colors
@@ -307,7 +325,7 @@ ClickBadge selects the profile for each screenshot before reading its text. For 
 
 _OCR language by profile_
 
-If the language is unavailable, ClickBadge warns you and uses the general setting without changing the profile. Renaming, copying and encrypted sharing preserve the language. Merging keeps the starting profile’s choice. Use ClickBadge 1.44.0 or later to open profiles with an explicit language.
+If the language is unavailable, ClickBadge warns you and uses the general setting without changing the profile. Renaming, copying and encrypted sharing preserve the language. Merging keeps the starting profile’s choice. Use ClickBadge 1.46.0 or later to open profiles with an explicit language.
 
 ### Create a profile after analysis
 
@@ -503,4 +521,4 @@ _View the license. Open the image for a larger view._
 
 ---
 
-ClickBadge 1.44.0 · © 2026 lambda-it-mu · Windows 11 x64 · Local processing
+ClickBadge 1.46.0 · © 2026 lambda-it-mu · Windows 11 x64 · Local processing

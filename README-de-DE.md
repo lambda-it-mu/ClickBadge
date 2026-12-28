@@ -17,6 +17,16 @@ Dokumentieren Sie Abläufe, markieren Sie Klicks und verbergen Sie vertrauliche 
 
 **Nur aktiver Tab** erfasst den Inhalt unterstützter Anwendungen. **Bildschirmbereich** erfasst alles Sichtbare im Rechteck, einschließlich Benachrichtigungen und Teilen anderer Fenster. Citrix, RDP und andere Apps können Aufnahmen einschränken. Siehe [Anleitung](Guide-de-DE.md#sources).
 
+## Textanmerkungen
+
+Aktivieren Sie unter Aufnahmen bearbeiten eine Zeile und wählen Sie „Text…“. Geben Sie eine Zeile ein, wählen Sie Schriftart, Größe und Farben und ziehen Sie den Text an die gewünschte Stelle. Rahmen, transparenter Hintergrund und Pfeil sind optional. Klicken Sie auf das Ziel oder ziehen Sie die Pfeilspitze. Mit „Hinzufügen“ sind bis zu 32 Anmerkungen pro Aufnahme möglich. Wählen Sie eine Anmerkung zum Ändern oder Löschen. Übernehmen Sie die Änderungen und erstellen Sie eine sortierte Kopie. Nur die PNGs in Annotes zeigen den Text. Bewahren Sie Annotations.txt zur Bearbeitung mit der Sitzung auf. Die Datei enthält die Texte im Klartext. Maskieren Sie sensible Daten. Verschieben Sie Text oder Pfeilspitze, wenn sie außerhalb des Zuschnitts liegen.
+
+Öffnen Sie Sitzungen mit Titeln ab ClickBadge 1.45. Für Textanmerkungen benötigen Sie mindestens Version 1.46 und dieselben Schriftarten. Weicht die Darstellung vom gespeicherten PNG ab, wird die Sortierung zum Schutz manueller Änderungen blockiert.
+
+## Titel der Aufnahme
+
+Wählen Sie unter Aufnahmen bearbeiten mit Strg oder Umschalt die gewünschten Zeilen und klicken Sie auf „Titel…“. Geben Sie bis zu 200 Zeichen ein und klicken Sie auf „Anwenden“. Der Titel bleibt beim Sortieren und Zuschneiden erhalten. Eine sortierte Kopie speichert die Spalte Titre in Etapes.csv und das Metadatenfeld Title in beiden PNGs, ohne den Titel ins Bild zu zeichnen. Für eine Kopie ohne Titel wählen Sie die Option zum Entfernen unter „Titel…“. Auch Text-, EXIF- und Zeitangaben der PNGs werden entfernt. Prüfen Sie sichtbare Inhalte und andere Dateien separat. Sitzungen ohne Titel verwenden sieben Spalten.
+
 ## **App-Sprache**
 
 Öffnen Sie vor oder nach der Aufnahme **Einstellungen** → **App-Sprache**. In der französischen Oberfläche wählen Sie **Paramètres → Langue de l’application → Deutsch (Deutschland)**. Nach der Sprachwahl öffnet sich das Fenster erneut. Prüfen Sie die Vorschau noch einmal.
@@ -37,7 +47,7 @@ Der Windows-Modus erkennt regionale Varianten von Französisch, Englisch, Spanis
 
 ClickBadge wählt vor der Texterkennung für jede Aufnahme ein Profil aus. So können Sie Französisch und britisches Englisch in derselben Sitzung verwenden. Bei einem Profilwechsel werden nur Aufnahmen mit geänderter OCR-Sprache erneut gelesen. Ohne Profil gilt die allgemeine Einstellung.
 
-Fehlt die Sprache, weist ClickBadge darauf hin und verwendet die allgemeine Einstellung, ohne das Profil zu ändern. Beim Umbenennen, Duplizieren und verschlüsselten Austausch bleibt die Sprache erhalten. Beim Zusammenführen gilt die Auswahl des Ausgangsprofils. Profile mit eigener Sprache erfordern ClickBadge 1.44.0 oder höher.
+Fehlt die Sprache, weist ClickBadge darauf hin und verwendet die allgemeine Einstellung, ohne das Profil zu ändern. Beim Umbenennen, Duplizieren und verschlüsselten Austausch bleibt die Sprache erhalten. Beim Zusammenführen gilt die Auswahl des Ausgangsprofils. Profile mit eigener Sprache erfordern ClickBadge 1.46.0 oder höher.
 
 ## **Tastenkürzel**
 
@@ -67,7 +77,7 @@ Verwenden Sie eine Option pro Aufruf. `-check` prüft die lokalen Voraussetzunge
 
 ## Kompilieren und testen
 
-Schließen Sie ClickBadge und führen Sie diese Befehle in PowerShell ab 7.2 im Projektordner aus. Der Compiler verwendet .NET Framework und Windows-Metadaten. Die Übersetzungen sind im Programm enthalten. Anwendung und Anleitung funktionieren offline. Siehe [Abhängigkeiten](lambda-it-mu_Dependances_ClickBadge_v1.44.0.json).
+Schließen Sie ClickBadge und führen Sie diese Befehle in PowerShell ab 7.2 im Projektordner aus. Der Compiler verwendet .NET Framework und Windows-Metadaten. Die Übersetzungen sind im Programm enthalten. Anwendung und Anleitung funktionieren offline. Siehe [Abhängigkeiten](lambda-it-mu_Dependances_ClickBadge_v1.46.0.json).
 
 ```powershell
 .\src\Compiler.cmd

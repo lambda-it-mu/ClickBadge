@@ -250,7 +250,7 @@ partial class Dashboard {
         resetWindows.Text=confirm?I18n.T("Confirmer"):I18n.T("Réinitialiser…");
         resetWindows.AccessibleName=confirm?I18n.T("Confirmer la réinitialisation"):I18n.T("Réinitialiser la taille et la position de toutes les fenêtres");
         resetWindows.BackColor=confirm?Fluent.Danger:Fluent.Input;
-        placementTitle.Text=confirm?I18n.T("Réinitialiser les 19 fenêtres ?"):I18n.T("Taille et position");
+        placementTitle.Text=confirm?string.Format(I18n.T("Réinitialiser les {0} fenêtres ?"),Enum.GetValues(typeof(WindowRole)).Length):I18n.T("Taille et position");
         placementHint.ForeColor=Gray;
         placementHint.Text=confirm?I18n.T("Le thème, les profils et les captures seront conservés."):
             I18n.T("Rétablir les dimensions et la position d’origine de toutes les fenêtres.");

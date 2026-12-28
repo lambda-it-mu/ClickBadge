@@ -17,6 +17,16 @@ Documente un procedimiento, marque los clics y oculte los datos sensibles antes 
 
 **Solo pestaña activa** permite aislar el contenido en aplicaciones compatibles. **Zona de pantalla** registra todo lo visible dentro del rectángulo, incluidas notificaciones y partes de otras ventanas. Citrix, RDP y otras aplicaciones pueden limitar la captura. Consulte la [guía ilustrada](Guide-es-ES.md#sources).
 
+## Anotaciones de texto
+
+En Editar capturas, activa una fila que quieras conservar y elige Texto…. Escribe una línea, elige fuente, tamaño y colores y arrastra el texto. Puedes añadir borde, fondo transparente y flecha. Haz clic en el destino o arrastra la punta. Añadir permite hasta 32 anotaciones por captura. Selecciona una para editarla o eliminarla. Aplica los cambios y crea una copia ordenada. Solo los PNG de Annotes muestran el texto. Conserva Annotations.txt con la sesión para editarlo. Contiene las anotaciones en texto claro. Usa una máscara para los datos sensibles. Si el recorte corta el texto o la punta, muévelos o amplía el marco.
+
+Abre las sesiones con títulos en ClickBadge 1.45 o posterior. Para editar anotaciones, usa la versión 1.46 o posterior con las mismas fuentes. Si el resultado difiere del PNG guardado, se bloquea la ordenación para proteger los retoques.
+
+## Título de la captura
+
+En Editar capturas, selecciona las filas que quieras conservar con Ctrl o Mayús y pulsa Título…. Introduce hasta 200 caracteres y pulsa Aplicar. El título se conserva al ordenar y recortar. Al crear una copia ordenada se guarda la columna Titre en Etapes.csv y el metadato Title en ambos PNG sin escribir sobre la imagen. Para compartir una copia sin títulos, marca la opción de eliminación en Título…. También elimina los campos de texto, EXIF y fecha de los PNG. Revisa por separado el contenido visible y los demás archivos. Las sesiones sin títulos usan siete columnas.
+
 ## **Idioma de la aplicación**
 
 Abra **Configuración** → **Idioma de la aplicación** antes o después de grabar. En francés, elija **Paramètres → Langue de l’application → Español (España)**. Al cambiar de idioma, la ventana se vuelve a abrir. Compruebe de nuevo la vista previa.
@@ -37,7 +47,7 @@ Abra **Perfiles y reglas OCR…** y seleccione un perfil. Elija un **Idioma del 
 
 ClickBadge selecciona el perfil de cada captura antes de leer el texto. Por ejemplo, puede combinar francés e inglés británico en una sesión. Al cambiar de perfil, solo se vuelven a leer las capturas cuyo idioma de reconocimiento cambia. Sin perfil se aplica el ajuste general.
 
-Si falta el idioma, ClickBadge avisa y utiliza el ajuste general sin cambiar el perfil. El idioma se conserva al renombrar, duplicar o compartir el perfil cifrado. Al fusionar se mantiene la elección del perfil inicial. Para abrir perfiles con un idioma explícito, use ClickBadge 1.44.0 o posterior.
+Si falta el idioma, ClickBadge avisa y utiliza el ajuste general sin cambiar el perfil. El idioma se conserva al renombrar, duplicar o compartir el perfil cifrado. Al fusionar se mantiene la elección del perfil inicial. Para abrir perfiles con un idioma explícito, use ClickBadge 1.46.0 o posterior.
 
 ## **Atajos de teclado**
 
@@ -67,7 +77,7 @@ Use una opción por ejecución. `-check` comprueba los requisitos locales, `-ver
 
 ## Compilación y pruebas
 
-Cierre ClickBadge y ejecute estas órdenes en PowerShell 7.2 o posterior desde la raíz del proyecto. El compilador usa .NET Framework y los metadatos de Windows. Las traducciones se integran en el ejecutable. El programa y las guías funcionan sin conexión. Consulte el [inventario de dependencias](lambda-it-mu_Dependances_ClickBadge_v1.44.0.json).
+Cierre ClickBadge y ejecute estas órdenes en PowerShell 7.2 o posterior desde la raíz del proyecto. El compilador usa .NET Framework y los metadatos de Windows. Las traducciones se integran en el ejecutable. El programa y las guías funcionan sin conexión. Consulte el [inventario de dependencias](lambda-it-mu_Dependances_ClickBadge_v1.46.0.json).
 
 ```powershell
 .\src\Compiler.cmd

@@ -18,6 +18,16 @@ Le fichier local `language.txt` mémorise le choix du compte Windows avec la val
 
 [Language.cs](src/Language.cs) résout la langue au démarrage. Les textes français passés à `I18n.T` servent de clés aux dictionnaires intégrés [anglais](src/English.cs), [espagnol](src/Spanish.cs), [allemand](src/German.cs) et [portugais](src/Portuguese.cs). Conservez les espaces et les paramètres de format dans chaque traduction. Les valeurs enregistrées restent indépendantes des libellés affichés.
 
+## Annotations textuelles
+
+Dans « Modifier les captures », activez une ligne à garder puis choisissez « Texte… ». Saisissez une légende sur une ligne, ajustez la police, la taille et les couleurs, puis déplacez le texte à la souris. Vous pouvez choisir une bordure, un fond transparent et une flèche. Cliquez sur sa cible ou faites glisser sa pointe. « Ajouter » permet de placer jusqu’à 32 légendes par capture. Sélectionnez une légende pour la modifier ou la supprimer. Validez puis créez une copie triée. Seuls les PNG du dossier Annotes affichent le texte. Conservez Annotations.txt avec la session pour le modifier. Il contient les légendes en clair. Utilisez un masque pour les données sensibles. Si un recadrage coupe le texte ou la pointe, déplacez-les ou élargissez le cadre.
+
+Pour rouvrir une session avec titres, utilisez ClickBadge 1.45 ou ultérieur. Pour modifier des légendes, utilisez au moins la version 1.46 et les mêmes polices. Si le rendu diffère du PNG enregistré, le tri est bloqué afin de préserver les retouches.
+
+## Titre de la capture
+
+Dans « Modifier les captures », sélectionnez une ou plusieurs lignes à garder avec Ctrl ou Maj puis cliquez sur « Titre… ». Saisissez jusqu’à 200 caractères et cliquez sur « Appliquer ». Le titre accompagne la capture lors du tri et du recadrage. « Créer une copie triée » enregistre la colonne Titre dans Etapes.csv et la métadonnée Title dans les PNG des deux dossiers, sans écrire sur l’image. Pour partager une copie sans titres, cochez le retrait des métadonnées dans « Titre… ». Cette option retire aussi les champs texte, EXIF et date des PNG. Vérifiez séparément le contenu visible et les autres fichiers. Les sessions sans titre utilisent sept colonnes.
+
 ## Langue de reconnaissance OCR
 
 **Paramètres → Langue de reconnaissance OCR** · Choisissez une langue parmi les moteurs OCR installés dans Windows. Vous pouvez, par exemple, conserver l’interface française et lire des captures en anglais britannique (en-GB). Le choix est enregistré pour votre compte et s’applique à la prochaine analyse, sans redémarrage. (`ocr-language.txt`)
@@ -30,7 +40,7 @@ Dans **Profils et règles OCR…**, sélectionnez un profil. Choisissez une **La
 
 ClickBadge détermine le profil de chaque capture avant de lire son texte. Par exemple, un profil peut utiliser le français et un autre l’anglais britannique dans la même session. Un changement de profil relance la lecture des seules images dont la langue change. Sans profil, le réglage général s’applique.
 
-Si la langue manque sur ce poste, ClickBadge signale le repli et utilise le réglage général sans modifier le profil. La langue suit les renommages, les copies et les échanges chiffrés. Une fusion conserve celle du profil de départ. Utilisez ClickBadge 1.44.0 ou une version ultérieure pour ouvrir un profil comportant une langue explicite.
+Si la langue manque sur ce poste, ClickBadge signale le repli et utilise le réglage général sans modifier le profil. La langue suit les renommages, les copies et les échanges chiffrés. Une fusion conserve celle du profil de départ. Utilisez ClickBadge 1.46.0 ou une version ultérieure pour ouvrir un profil comportant une langue explicite.
 
 ## Consulter le guide
 
@@ -232,7 +242,7 @@ La validation recalcule les propositions. ClickBadge réutilise le texte déjà 
 Dans **Profils et règles OCR…**, sélectionnez le profil et utilisez **Renommer…**. Les affectations enregistrées suivent son nouveau nom, y compris après plusieurs renommages ou une modification de ses règles. Les sessions fermées restent intactes. Dupliquer un profil ou importer un fichier crée une identité indépendante.
 
 - Le profil local chiffré contient un identifiant stable propre à cette copie. Pour les profils sans identifiant stable, ClickBadge conserve l’identifiant associé au nom initial lors de la première modification ou du premier renommage. Le fichier de session reste inchangé. Si un lien est rompu, sélectionnez de nouveau le profil et enregistrez le tri.
-- ClickBadge lit les profils existants sans conversion préalable. Un profil avec langue explicite nécessite ClickBadge 1.44.0 ou supérieur (format local v9, échange v8). Avec **Réglage général**, le format dépend des règles. Une règle de mot entier exige ClickBadge 1.28.0 ou supérieur (v7 et v6). Sans mot entier, une règle sensible à la casse exige ClickBadge 1.27.0 ou supérieur (v5 et v4). Sinon, les formats sont v3 en local et v2 pour le contenu du fichier d’échange protégé `.cgocrx`. Le fichier d’échange exclut l’identifiant local. Les choix manuels restent propres au compte Windows et au poste.
+- ClickBadge lit les profils existants sans conversion préalable. Un profil avec langue explicite nécessite ClickBadge 1.46.0 ou supérieur (format local v9, échange v8). Avec **Réglage général**, le format dépend des règles. Une règle de mot entier exige ClickBadge 1.28.0 ou supérieur (v7 et v6). Sans mot entier, une règle sensible à la casse exige ClickBadge 1.27.0 ou supérieur (v5 et v4). Sinon, les formats sont v3 en local et v2 pour le contenu du fichier d’échange protégé `.cgocrx`. Le fichier d’échange exclut l’identifiant local. Les choix manuels restent propres au compte Windows et au poste.
 - Un profil dont le fichier a été copié à l’identique en dehors du gestionnaire peut devenir ambigu. Dans ce cas, le logiciel signale le choix comme indisponible. Utilisez **Dupliquer…** pour créer une copie indépendante.
 
 ## Accueil et navigation
@@ -251,7 +261,7 @@ La dernière fermeture remplace la disposition précédente. Pour réinitialiser
 
 ### Fenêtres secondaires
 
-Les 18 fenêtres secondaires de ClickBadge suivent les mêmes règles que l’accueil. Chaque usage possède un identifiant fixe défini dans [WindowMemory.cs](src/WindowMemory.cs). Le nom de fichier dépend uniquement de cet identifiant. Les noms de profils, les chemins de sessions, le contenu des champs et les mots de passe ne sont pas enregistrés dans la disposition.
+Les 20 fenêtres secondaires de ClickBadge suivent les mêmes règles que l’accueil. Chaque usage possède un identifiant fixe défini dans [WindowMemory.cs](src/WindowMemory.cs). Le nom de fichier dépend uniquement de cet identifiant. Les noms de profils, les chemins de sessions, le contenu des champs et les mots de passe ne sont pas enregistrés dans la disposition.
 
 Les fichiers se trouvent dans `%LOCALAPPDATA%\ClickBadge`. Pour réinitialiser une seule fenêtre, fermez ClickBadge puis renommez son fichier.
 
@@ -269,9 +279,9 @@ Une fermeture effective, même par annulation du formulaire, mémorise la dispos
 
 ### Réinitialisation de toutes les fenêtres
 
-Dans **Paramètres → Fenêtres**, cliquez sur **Réinitialiser…**, puis sur **Confirmer**. **Annuler**, **Échap** ou la sortie de la page abandonnent la confirmation. L’accueil reprend sa taille initiale de 820 × 550 pixels logiques hors bordures, limitée à l’espace disponible sur l’écran principal. Il reste sur la page des paramètres. Les 18 fenêtres secondaires utilisent leur disposition par défaut à la prochaine ouverture.
+Dans **Paramètres → Fenêtres**, cliquez sur **Réinitialiser…**, puis sur **Confirmer**. **Annuler**, **Échap** ou la sortie de la page abandonnent la confirmation. L’accueil reprend sa taille initiale de 820 × 550 pixels logiques hors bordures, limitée à l’espace disponible sur l’écran principal. Il reste sur la page des paramètres. Les 20 fenêtres secondaires utilisent leur disposition par défaut à la prochaine ouverture.
 
-La commande cible exclusivement les 19 noms définis par `WindowMemory.FileFor`. Elle ignore les fichiers absents et signale les échecs sans interrompre les autres réinitialisations. Elle ne parcourt pas le contenu du dossier. Les liens, les dossiers, les autres fichiers, le thème, les profils et les sessions sont préservés. Un nouvel essai peut compléter une réinitialisation partielle.
+La commande cible exclusivement les 21 noms définis par `WindowMemory.FileFor`. Elle ignore les fichiers absents et signale les échecs sans interrompre les autres réinitialisations. Elle ne parcourt pas le contenu du dossier. Les liens, les dossiers, les autres fichiers, le thème, les profils et les sessions sont préservés. Un nouvel essai peut compléter une réinitialisation partielle.
 
 La mémorisation des déplacements reste active. Une simple fermeture de l’accueil à sa position réinitialisée ne réécrit pas sa préférence. Une autre instance encore ouverte peut réenregistrer sa propre disposition à sa fermeture.
 
@@ -283,7 +293,7 @@ Le fichier local `%LOCALAPPDATA%\ClickBadge\theme.txt` ne contient que le choix 
 
 ## Dépendances et fonctionnement hors ligne
 
-L’[inventaire des dépendances directes](lambda-it-mu_Dependances_ClickBadge_v1.44.0.json) est produit à partir des métadonnées de l’exécutable, des références du compilateur et des ressources HTML. Il ne recense pas les dépendances internes de Windows. Les numéros des références WinRT et .NET sont ceux des contrats du binaire. Les mises à jour des composants sont gérées sur le poste.
+L’[inventaire des dépendances directes](lambda-it-mu_Dependances_ClickBadge_v1.46.0.json) est produit à partir des métadonnées de l’exécutable, des références du compilateur et des ressources HTML. Il ne recense pas les dépendances internes de Windows. Les numéros des références WinRT et .NET sont ceux des contrats du binaire. Les mises à jour des composants sont gérées sur le poste.
 
 | Composant | Usage |
 | --- | --- |

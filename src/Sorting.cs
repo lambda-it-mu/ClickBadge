@@ -37,9 +37,18 @@ sealed class CaptureRow {
     public string Name {get{return FileName(Number);}}
     public string FileName(int id){return id.ToString("D4",CultureInfo.InvariantCulture)+"_"+Kind+".png";}
     readonly MarkerStyle originalStyle;
-    public CaptureRow(string folder,string line,MarkerPlan markers){
-        string[] f=line.Split(';');
-        if(f.Length!=7)throw new FormatException(I18n.T("Ligne incomplète dans Etapes.csv."));
+    internal readonly string SavedTitle;
+    internal string Title;
+    internal readonly List<TextNote> SavedNotes=new List<TextNote>();
+    internal List<TextNote> Notes=new List<TextNote>();
+    internal bool NotesChanged {get{return !Notes.Select(n=>n.Encode()).SequenceEqual(SavedNotes.Select(n=>n.Encode()));}}
+    internal List<TextNote> InFrame(Rectangle box){
+        return Notes.Select(n=>n.Move(-box.X,-box.Y)).ToList();
+    }
+    public CaptureRow(string folder,string line,MarkerPlan markers,bool titled=false){
+        string[] f=line.Split(new[]{';'},8);
+        if(f.Length!=(titled?8:7))throw new FormatException(I18n.T("Ligne incomplète dans Etapes.csv."));
+        Title=SavedTitle=titled?CaptureTitle.Parse(f[7]):"";
         Number=Positive(f[0]);originalStyle=markers.For(Number);Time=f[1];Kind=f[2];
         DateTimeOffset.ParseExact(Time,"yyyy-MM-dd HH:mm:ss.fff zzz",CultureInfo.InvariantCulture);
         if(!new[]{"gauche","droit","repere","manuel","resultat"}.Contains(Kind))
@@ -157,11 +166,18 @@ sealed class CaptureRow {
             var marked=annotated.Image;
             int[] p=Pixels(marked);
             Rectangle? region=null;
-            if(!Click.HasValue)region=Locate(raw,p,marked.Width,marked.Height);
+            if(!Click.HasValue){
+                if(SavedNotes.Count==0)region=Locate(raw,p,marked.Width,marked.Height);
+                else using(var plain=raw.Clone(new Rectangle(Point.Empty,raw.Size),PixelFormat.Format32bppRgb)){
+                    TextNote.Render(plain,SavedNotes);
+                    region=Locate(plain,p,marked.Width,marked.Height);
+                }
+            }
             bool numbered=!region.HasValue;
             if(!region.HasValue){
                 using(var expected=raw.Clone(new Rectangle(Point.Empty,raw.Size),PixelFormat.Format32bppRgb)){
                     Draw(expected,Click,Number,true,originalStyle);
+                    if(SavedNotes.Count!=0)TextNote.Render(expected,SavedNotes);
                     region=Locate(expected,p,marked.Width,marked.Height);
                 }
             }
@@ -186,29 +202,38 @@ sealed class CaptureRow {
         if(point.HasValue)Album.Mark(image,point.Value,number,style);
         else if(badges)Badge(image,number,style);
     }
-    public void Write(string stage,int id,bool? badges,StreamWriter csv,CropPlan crop,MaskPlan masks,MarkerStyle style){
+    public void Write(string stage,int id,bool? badges,StreamWriter csv,CropPlan crop,MaskPlan masks,MarkerStyle style,bool titles,bool strip,List<string> lines){
         using(var s=Clean(crop,masks)){
             var b=s.Image;
             string name=FileName(id);
             if(masks==null&&b.Width==Width&&b.Height==Height)File.Copy(Raw,Path.Combine(stage,"Originaux",name));
             else b.Save(Path.Combine(stage,"Originaux",name),ImageFormat.Png);
             bool add=badges??s.HasBadge;
-            if(id==Number&&crop==null&&masks==null&&b.Width==Width&&b.Height==Height&&
+            var notes=InFrame(s.Area);
+            foreach(var note in notes)lines.Add(id.ToString(CultureInfo.InvariantCulture)+"|"+note.Encode());
+            if(!NotesChanged&&id==Number&&crop==null&&masks==null&&b.Width==Width&&b.Height==Height&&
                style.Encode()==originalStyle.Encode()&&(s.Click.HasValue||add==s.HasBadge))
                 File.Copy(Marked,Path.Combine(stage,"Annotes",name));
-            else if(!s.Click.HasValue&&!add)
+            else if(notes.Count==0&&!s.Click.HasValue&&!add)
                 File.Copy(Path.Combine(stage,"Originaux",name),Path.Combine(stage,"Annotes",name));
             else{
                 Draw(b,s.Click,id,add,style);
+                if(notes.Count!=0)TextNote.Render(b,notes);
                 b.Save(Path.Combine(stage,"Annotes",name),ImageFormat.Png);
             }
+            if(strip||Title.Length!=0||Title!=SavedTitle){
+                foreach(string folder in new[]{"Originaux","Annotes"})
+                    CaptureTitle.Update(Path.Combine(stage,folder,name),strip?"":Title,strip);
+            }
             string coords=s.Click.HasValue?s.Click.Value.X+";"+s.Click.Value.Y:";";
-            csv.WriteLine("{0};{1};{2};{3};{4};{5}",id,Time,Kind,coords,b.Width,b.Height);
+            csv.WriteLine("{0};{1};{2};{3};{4};{5}{6}",id,Time,Kind,coords,b.Width,b.Height,titles?";"+CaptureTitle.Csv(Title):"");
         }
     }
 }
 
 sealed class CaptureSession {
+    internal bool StripMetadata;
+    internal bool TitlesChanged {get{return StripMetadata||Rows.Any(r=>r.Title!=r.SavedTitle);}}
     const string Header="Numero;HeureLocale;Action;X;Y;Largeur;Hauteur";
     public readonly string Folder;
     public readonly List<CaptureRow> Rows=new List<CaptureRow>();
@@ -245,12 +270,13 @@ sealed class CaptureSession {
         string csv=Path.Combine(Folder,"Etapes.csv");
         if(new FileInfo(csv).Length>16L*1024*1024)throw new IOException(I18n.T("Etapes.csv dépasse 16 Mio."));
         string[] lines=File.ReadAllLines(csv,Encoding.UTF8);
-        if(lines.Length<2||lines[0]!=Header)throw new FormatException(I18n.T("Session vide ou format CSV non reconnu."));
+        bool titled=lines.Length>0&&lines[0]==Header+";Titre";
+        if(lines.Length<2||(!titled&&lines[0]!=Header))throw new FormatException(I18n.T("Session vide ou format CSV non reconnu."));
         var stored=MarkerPlan.Read(Folder,lines.Length-1);
         Markers=stored??new MarkerPlan(MarkerStyle.Standard);
         int last=0;
         foreach(string line in lines.Skip(1)){
-            var row=new CaptureRow(Folder,line,Markers);
+            var row=new CaptureRow(Folder,line,Markers,titled);
             if(row.Number<=last)throw new FormatException(I18n.T("Numéro dupliqué ou ordre incohérent dans Etapes.csv."));
             Rows.Add(row);last=row.Number;
         }
@@ -263,7 +289,8 @@ sealed class CaptureSession {
         catch(Exception){ChoicesUnreadable=true;}
         savedChoices=recorded??Enumerable.Repeat("",Rows.Count).ToArray();
         SetChoices(savedChoices);
-        HasOtherFiles=Directory.GetFileSystemEntries(Folder).Length!=3+(stored==null?0:1)+(Source==null?0:1)+(recorded==null?0:1);
+        bool notes=TextNote.Read(Folder,Rows);
+        HasOtherFiles=Directory.GetFileSystemEntries(Folder).Length!=3+(notes?1:0)+(stored==null?0:1)+(Source==null?0:1)+(recorded==null?0:1);
         foreach(string sub in new[]{"Originaux","Annotes"})
             foreach(string item in Directory.EnumerateFileSystemEntries(Path.Combine(Folder,sub))){
                 Ordinary(item);
@@ -310,23 +337,30 @@ sealed class CaptureSession {
         Directory.CreateDirectory(stage);
         try{
             foreach(string sub in new[]{"Originaux","Annotes"})Directory.CreateDirectory(Path.Combine(stage,sub));
+            var lines=new List<string>();
             using(var csv=new StreamWriter(Path.Combine(stage,"Etapes.csv"),false,new UTF8Encoding(true))){
-                csv.WriteLine(Header);
+                bool titles=!StripMetadata&&Rows.Where((row,index)=>keep[index]).Any(row=>row.Title.Length!=0);
+                csv.WriteLine(Header+(titles?";Titre":""));
                 for(int i=0;i<Rows.Count;i++)if(keep[i]){
                     var row=Rows[i];
                     var style=markers.For(row.Number);
                     if(markers.Custom(row.Number))outputMarkers.Set(id+1,style);
                     bool? add=preserveOthers&&style.Encode()==Markers.For(row.Number).Encode()?(bool?)null:badges;
-                    try{row.Write(stage,++id,add,csv,crops==null?null:crops[i],masks==null?null:masks[i],style);}
+                    try{row.Write(stage,++id,add,csv,crops==null?null:crops[i],masks==null?null:masks[i],style,titles,StripMetadata,lines);}
                     catch(Exception ex){throw new IOException(I18n.T("Étape ")+row.Number+" • "+ex.Message,ex);}
                     if(progress!=null)progress(id,total);
                 }
             }
+            TextNote.Write(stage,lines);
             outputMarkers.Write(stage);
             if(Source!=null)Source.Save(stage,keep);
             var retained=Choices.Where((idValue,index)=>keep[index]).ToArray();
             CaptureProfiles.Save(stage,retained);
             var completed=new CaptureSession(stage);
+            if(!lines.SequenceEqual(completed.Rows.SelectMany(row=>row.Notes.Select(note=>row.Number.ToString(CultureInfo.InvariantCulture)+"|"+note.Encode()))))
+                throw new IOException(I18n.T("La copie est incomplète."));
+            if(!completed.Rows.Select(r=>r.Title).SequenceEqual(Rows.Where((r,i)=>keep[i]).Select(r=>StripMetadata?"":r.Title)))
+                throw new IOException(I18n.T("La copie est incomplète."));
             if(!outputMarkers.Same(completed.Markers))throw new IOException(I18n.T("Styles des repères incomplets."));
             if(completed.ChoicesUnreadable||!retained.SequenceEqual(completed.Choices))throw new IOException(I18n.T("Choix de profils illisibles."));
             if(Source!=null&&completed.Source==null)throw new IOException(I18n.T("Source de la session illisible."));
@@ -357,6 +391,7 @@ sealed class CaptureSession {
                     Directory.Delete(dir);
                 }
                 if(Source!=null)File.Delete(Path.Combine(stage,SessionSource.FileName));
+                File.Delete(Path.Combine(stage,TextNote.FileName));
                 File.Delete(Path.Combine(stage,MarkerStyle.FileName));
                 File.Delete(Path.Combine(stage,CaptureProfiles.FileName));
                 File.Delete(Path.Combine(stage,"Etapes.csv"));Directory.Delete(stage);

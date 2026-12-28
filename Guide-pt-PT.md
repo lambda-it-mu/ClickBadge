@@ -1,6 +1,6 @@
 # <img src="ClickBadge.svg" width="48" height="48" align="middle" alt=""> ClickBadge — Guia do utilizador
 
-WINDOWS 64-BIT / VERSÃO 1.44.0
+WINDOWS 64-BIT / VERSÃO 1.46.0
 
 Documente um procedimento, assinale os cliques e oculte os dados sensíveis antes de partilhar as capturas.
 
@@ -104,7 +104,7 @@ Aumente a janela para ver mais detalhes. A aplicação memoriza o tamanho e a po
 
 ### Tamanho e posição
 
-Em **Definições** clique em **Repor** e confirme. A janela principal fica centrada e as 18 secundárias retomam os valores iniciais ao abrir. Mantêm-se o tema, as capturas e os perfis.
+Em **Definições** clique em **Repor** e confirme. A janela principal fica centrada e as 20 secundárias retomam os valores iniciais ao abrir. Mantêm-se o tema, as capturas e os perfis.
 
 [![Tamanho e posição](pt-PT-Reinitialisation.png)](pt-PT-Reinitialisation.png)
 
@@ -158,6 +158,24 @@ Verifique se o centro do clique continua visível. Corrija as linhas com «!» i
 [![Pré-visualização](pt-PT-Apercu-recadrage.png)](pt-PT-Apercu-recadrage.png)
 
 _Pré-visualização · Ampliar imagem_
+
+### Título da captura
+
+Em Editar capturas, selecione com Ctrl ou Shift as linhas a manter e clique em «Título…». Introduza até 200 caracteres e clique em Aplicar. O título mantém-se ao ordenar e recortar. A cópia ordenada guarda a coluna Titre em Etapes.csv e o metadado Title nos dois PNG, sem escrever na imagem. Para partilhar uma cópia sem títulos, marque a opção de remoção em «Título…». Também remove os campos de texto, EXIF e data dos PNG. Verifique separadamente o conteúdo visível e os restantes ficheiros. As sessões sem títulos usam sete colunas.
+
+[![Título da captura](pt-PT-Titre.png)](pt-PT-Titre.png)
+
+_Título da captura_
+
+### Anotações de texto
+
+Em Editar capturas, ative uma linha a manter e escolha «Texto…». Introduza uma linha, escolha o tipo de letra, o tamanho e as cores e arraste o texto. Pode incluir contorno, fundo transparente e seta. Clique no destino ou arraste a ponta da seta. Adicionar permite até 32 anotações por captura. Selecione uma anotação para a editar ou eliminar. Aplique e crie uma cópia ordenada. Só os PNG em Annotes mostram o texto. Guarde Annotations.txt com a sessão para poder editar as anotações. Este ficheiro contém os textos em claro. Use uma máscara para dados sensíveis. Se o recorte cortar o texto ou a ponta, mova-os ou aumente a moldura.
+
+Abra as sessões com títulos no ClickBadge 1.45 ou posterior. Para editar anotações, use a versão 1.46 ou posterior com os mesmos tipos de letra. Se o resultado diferir do PNG guardado, a ordenação é bloqueada para proteger os retoques.
+
+[![Anotações de texto](pt-PT-Texte.png)](pt-PT-Texte.png)
+
+_Anotações de texto_
 
 <a name="markers"></a>
 
@@ -305,7 +323,7 @@ O ClickBadge seleciona o perfil de cada captura antes de ler o texto. Por exempl
 
 _Idioma do OCR por perfil_
 
-Se o idioma não estiver disponível, o ClickBadge avisa e usa a definição geral sem alterar o perfil. O idioma mantém-se ao mudar o nome, duplicar ou partilhar o perfil cifrado. A fusão conserva a escolha do perfil inicial. Para abrir perfis com um idioma explícito, use o ClickBadge 1.44.0 ou posterior.
+Se o idioma não estiver disponível, o ClickBadge avisa e usa a definição geral sem alterar o perfil. O idioma mantém-se ao mudar o nome, duplicar ou partilhar o perfil cifrado. A fusão conserva a escolha do perfil inicial. Para abrir perfis com um idioma explícito, use o ClickBadge 1.46.0 ou posterior.
 
 ### Novo perfil
 
@@ -502,4 +520,4 @@ _Licença GPL v3 · Ampliar imagem_
 
 ---
 
-ClickBadge 1.44.0 · © 2026 lambda-it-mu · Windows 11 x64
+ClickBadge 1.46.0 · © 2026 lambda-it-mu · Windows 11 x64

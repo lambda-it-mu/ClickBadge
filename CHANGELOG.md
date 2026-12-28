@@ -1,5 +1,16 @@
 # ClickBadge — Historique des versions
 
+## 1.46.0
+
+- Chaque capture peut porter plusieurs légendes avec police, taille, couleurs, fond, bordure et flèche personnalisables.
+- Le texte apparaît uniquement dans les PNG annotés. Les légendes restent modifiables dans la session et suivent le tri et le recadrage.
+- Un avertissement signale un recadrage qui exclut une légende ou la pointe d’une flèche.
+
+## 1.45.0
+
+- Un titre facultatif peut être affecté à une ou plusieurs captures et conservé dans les deux PNG et dans Etapes.csv.
+- Le retrait des titres et des champs texte, EXIF et date des PNG s’applique à toute la session de sortie.
+
 ## 1.44.0
 
 - Chaque profil OCR peut choisir une langue de reconnaissance Windows ou suivre le réglage général.
