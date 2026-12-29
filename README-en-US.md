@@ -21,6 +21,10 @@ In Edit screenshots, activate a row to keep and choose Text…. Enter a single l
 
 Open sessions with titles in ClickBadge 1.45 or later. To edit annotations, use version 1.46 or later with the same fonts. Sorting is blocked if the rendered image differs from the saved PNG, to preserve manual edits.
 
+### Reuse a text annotation style
+
+In Text…, select a label, adjust its appearance and click Save as…. Name the style, for example “Tip”, then click Create. In another session, select a label and choose “Tip” from the Style list. Check the fit and click Apply. The style includes the font, size, text and background colors, transparency, border and arrow setting. The label keeps its text and positions. Initial settings restores its original appearance. Use Manage to update, rename or delete a style. Changes take effect immediately and preserve saved sessions. Styles are stored locally in styles-textes.txt for your Windows account.
+
 ## Screenshot title
 
 In Edit screenshots, select rows to keep with Ctrl or Shift and click Title…. Enter up to 200 characters and click Apply. Titles follow screenshots when sorted or cropped. Create a sorted copy saves the Titre column in Etapes.csv and Title metadata in both PNGs without drawing on the image. To share a copy without titles, select the removal option in Title…. It also removes PNG text, EXIF and time fields. Review visible content and other files separately. Sessions without titles use seven columns.
@@ -45,7 +49,7 @@ Open **OCR profiles and rules…** and select a profile. Choose an **OCR languag
 
 ClickBadge selects the profile for each screenshot before reading its text. For example, one profile can use French and another British English in the same session. Switching profiles only rescans screenshots whose recognition language changes. Screenshots without a profile use the general setting.
 
-If the language is unavailable, ClickBadge warns you and uses the general setting without changing the profile. Renaming, copying and encrypted sharing preserve the language. Merging keeps the starting profile’s choice. Use ClickBadge 1.46.0 or later to open profiles with an explicit language.
+If the language is unavailable, ClickBadge warns you and uses the general setting without changing the profile. Renaming, copying and encrypted sharing preserve the language. Merging keeps the starting profile’s choice. Use ClickBadge 1.44.0 or later to open profiles with an explicit language.
 
 ## Default shortcuts
 
@@ -66,7 +70,7 @@ Check the suggested replacements, especially when text moves or is hard to read.
 
 Protect the originals and backups. They may retain unmasked data. Local profiles use Windows account protection. A password-protected export can include sensitive search terms. Send its password separately. Marker style files and import history are separate from OCR profiles.
 
-The [dependency inventory](lambda-it-mu_Dependances_ClickBadge_v1.46.0.json) lists direct references, native imports and local resources. The application, translations, practice pages and guides work offline.
+The [dependency inventory](lambda-it-mu_Dependances_ClickBadge_v1.47.0.json) lists direct references, native imports and local resources. The application, translations, practice pages and guides work offline.
 
 ## Command line
 

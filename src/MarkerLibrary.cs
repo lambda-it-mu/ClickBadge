@@ -10,33 +10,16 @@ using System.Windows.Forms;
 // A preset is a copy of the marker settings. Session files store the values independently.
 sealed partial class MarkerLibrary {
     internal const string FileName="styles-reperes.txt";
-    internal const int NameLength=48;
-    const int MaxBytes=256*1024;
+    internal const int NameLength=StyleFiles.NameLength;
+    const int MaxBytes=StyleFiles.MaxBytes;
     const string Header="ClickBadge/1";
     static readonly UTF8Encoding Utf8=new UTF8Encoding(false,true);
     SortedDictionary<string,MarkerStyle> items=new SortedDictionary<string,MarkerStyle>(StringComparer.OrdinalIgnoreCase);
     string snapshot;
     internal IEnumerable<string> Names {get{return items.Keys;}}
     internal MarkerStyle Get(string name){return items[name];}
-    static string ValidName(string input){
-        var name=(input??"").Trim().Normalize();
-        if(String.Equals(name,"Réglages à l’ouverture",StringComparison.OrdinalIgnoreCase))throw new ArgumentException(I18n.T("Choisissez un autre nom."));
-        if(name.Length==0||name.Length>NameLength||name.Any(c=>Char.IsControl(c)||c=='\u2028'||c=='\u2029'||
-            Char.GetUnicodeCategory(c)==System.Globalization.UnicodeCategory.Format))
-            throw new ArgumentException(I18n.T("Utilisez un nom de 1 à 48 caractères sur une ligne."));
-        return name;
-    }
-    static string Read(){
-        string path=Path.Combine(LocalSession.DirectoryPath(LocalPreference.Folder),FileName);
-        try{
-            if((File.GetAttributes(path)&FileAttributes.ReparsePoint)!=0)throw new IOException();
-            using(var file=new FileStream(path,FileMode.Open,FileAccess.Read,FileShare.Read)){
-                if(file.Length>MaxBytes)throw new InvalidDataException();
-                using(var reader=new StreamReader(file,Utf8,false))return reader.ReadToEnd();
-            }
-        }catch(FileNotFoundException){return null;}
-        catch(DirectoryNotFoundException){return null;}
-    }
+    static string ValidName(string input){return StyleFiles.ValidName(input);}
+    static string Read(){return StyleFiles.Read(FileName);}
     internal MarkerLibrary(){
         snapshot=Read();
         if(snapshot==null)return;

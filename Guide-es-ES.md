@@ -1,6 +1,6 @@
 # <img src="ClickBadge.svg" width="48" height="48" align="middle" alt=""> ClickBadge — Guía de usuario
 
-WINDOWS 64-BIT / VERSIÓN 1.46.0
+WINDOWS 64-BIT / VERSIÓN 1.47.0
 
 Documente un procedimiento, marque los clics y oculte los datos sensibles antes de compartir las capturas.
 
@@ -177,6 +177,14 @@ Abre las sesiones con títulos en ClickBadge 1.45 o posterior. Para editar anota
 
 _Anotaciones de texto_
 
+### Reutilizar un estilo de anotación
+
+En Texto…, selecciona una anotación, ajusta su aspecto y pulsa Guardar como…. Dale un nombre, por ejemplo «Consejo», y pulsa Crear. En otra sesión, selecciona una anotación y elige «Consejo» en la lista Estilo. Comprueba el encuadre y pulsa Aplicar. Se guardan la fuente, el tamaño, los colores de texto y fondo, la transparencia, el borde y la activación de la flecha. La anotación conserva su texto y sus posiciones. Ajustes iniciales restaura su aspecto original. En Gestionar puedes actualizar, cambiar el nombre o eliminar un estilo. Los cambios se guardan de inmediato y respetan las sesiones guardadas. Los estilos se almacenan en el archivo local styles-textes.txt de tu cuenta de Windows.
+
+[![Reutilizar un estilo de anotación](es-ES-Style-texte.png)](es-ES-Style-texte.png)
+
+_Reutilizar un estilo de anotación_
+
 <a name="markers"></a>
 
 ## Marcas y colores
@@ -323,7 +331,7 @@ ClickBadge selecciona el perfil de cada captura antes de leer el texto. Por ejem
 
 _Idioma del OCR por perfil_
 
-Si falta el idioma, ClickBadge avisa y utiliza el ajuste general sin cambiar el perfil. El idioma se conserva al renombrar, duplicar o compartir el perfil cifrado. Al fusionar se mantiene la elección del perfil inicial. Para abrir perfiles con un idioma explícito, use ClickBadge 1.46.0 o posterior.
+Si falta el idioma, ClickBadge avisa y utiliza el ajuste general sin cambiar el perfil. El idioma se conserva al renombrar, duplicar o compartir el perfil cifrado. Al fusionar se mantiene la elección del perfil inicial. Para abrir perfiles con un idioma explícito, use ClickBadge 1.44.0 o posterior.
 
 ### Nuevo perfil
 
@@ -520,4 +528,4 @@ _Licencia GPL v3 · Abrir la imagen ampliada_
 
 ---
 
-ClickBadge 1.46.0 · © 2026 lambda-it-mu · Windows 11 x64
+ClickBadge 1.47.0 · © 2026 lambda-it-mu · Windows 11 x64

@@ -23,6 +23,10 @@ Em Editar capturas, ative uma linha a manter e escolha «Texto…». Introduza u
 
 Abra as sessões com títulos no ClickBadge 1.45 ou posterior. Para editar anotações, use a versão 1.46 ou posterior com os mesmos tipos de letra. Se o resultado diferir do PNG guardado, a ordenação é bloqueada para proteger os retoques.
 
+### Reutilizar um estilo de anotação
+
+Em «Texto…», selecione uma anotação, ajuste o aspeto e clique em «Guardar como…». Dê um nome ao estilo, por exemplo «Sugestão», e clique em «Criar». Noutra sessão, selecione a anotação e escolha «Sugestão» na lista «Estilo». Verifique o enquadramento e clique em «Aplicar». O estilo inclui o tipo de letra, o tamanho, as cores do texto e do fundo, a transparência, o contorno e a opção de seta. A anotação mantém o texto e as posições. «Definições iniciais» repõe o aspeto original. Em «Gerir», pode atualizar, mudar o nome ou eliminar um estilo. As alterações são imediatas e preservam as sessões guardadas. Os estilos ficam no ficheiro local styles-textes.txt da sua conta do Windows.
+
 ## Título da captura
 
 Em Editar capturas, selecione com Ctrl ou Shift as linhas a manter e clique em «Título…». Introduza até 200 caracteres e clique em Aplicar. O título mantém-se ao ordenar e recortar. A cópia ordenada guarda a coluna Titre em Etapes.csv e o metadado Title nos dois PNG, sem escrever na imagem. Para partilhar uma cópia sem títulos, marque a opção de remoção em «Título…». Também remove os campos de texto, EXIF e data dos PNG. Verifique separadamente o conteúdo visível e os restantes ficheiros. As sessões sem títulos usam sete colunas.
@@ -47,7 +51,7 @@ Abra **Perfis e regras OCR…** e selecione um perfil. Escolha um **Idioma do OC
 
 O ClickBadge seleciona o perfil de cada captura antes de ler o texto. Por exemplo, pode combinar francês e inglês britânico na mesma sessão. Ao mudar de perfil, apenas as capturas cujo idioma de reconhecimento mudou são lidas de novo. Sem perfil, aplica-se a definição geral.
 
-Se o idioma não estiver disponível, o ClickBadge avisa e usa a definição geral sem alterar o perfil. O idioma mantém-se ao mudar o nome, duplicar ou partilhar o perfil cifrado. A fusão conserva a escolha do perfil inicial. Para abrir perfis com um idioma explícito, use o ClickBadge 1.46.0 ou posterior.
+Se o idioma não estiver disponível, o ClickBadge avisa e usa a definição geral sem alterar o perfil. O idioma mantém-se ao mudar o nome, duplicar ou partilhar o perfil cifrado. A fusão conserva a escolha do perfil inicial. Para abrir perfis com um idioma explícito, use o ClickBadge 1.44.0 ou posterior.
 
 ## **Atalhos de teclado**
 
@@ -77,7 +81,7 @@ Use uma opção de cada vez. `-check` verifica os requisitos locais, `-version` 
 
 ## Compilação e testes
 
-Feche o ClickBadge e execute estes comandos na raiz do projeto com o PowerShell 7.2 ou posterior. O compilador usa o .NET Framework e os metadados do Windows. As traduções estão incorporadas no executável. O programa e os guias funcionam offline. Consulte o [inventário de dependências](lambda-it-mu_Dependances_ClickBadge_v1.46.0.json).
+Feche o ClickBadge e execute estes comandos na raiz do projeto com o PowerShell 7.2 ou posterior. O compilador usa o .NET Framework e os metadados do Windows. As traduções estão incorporadas no executável. O programa e os guias funcionam offline. Consulte o [inventário de dependências](lambda-it-mu_Dependances_ClickBadge_v1.47.0.json).
 
 ```powershell
 .\src\Compiler.cmd

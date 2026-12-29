@@ -993,5 +993,7 @@ internal static partial class I18n {
         { "Visible dans Annotes uniquement. Pour cacher des données, utilisez un masque.", "Nur in Annotes sichtbar. Verwenden Sie zum Verbergen von Daten eine Maske." },
         { "Texte…", "Text…" },
         { "Vérifiez les textes visibles dans Annotes et enregistrés dans Annotations.txt.", "Prüfen Sie die in Annotes sichtbaren und in Annotations.txt gespeicherten Texte." },
+        { "Styles d’annotations textuelles", "Stile für Textanmerkungen" },
+        { "Le style conserve la mise en forme, sans le texte ni les positions.", "Der Stil speichert die Formatierung ohne Text und Positionen." },
     };
 }

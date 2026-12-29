@@ -43,7 +43,12 @@ sealed class CaptureRow {
     internal List<TextNote> Notes=new List<TextNote>();
     internal bool NotesChanged {get{return !Notes.Select(n=>n.Encode()).SequenceEqual(SavedNotes.Select(n=>n.Encode()));}}
     internal List<TextNote> InFrame(Rectangle box){
-        return Notes.Select(n=>n.Move(-box.X,-box.Y)).ToList();
+        // Preserve the target of a hidden arrow only while it belongs to the saved frame.
+        return Notes.Select(n=>{
+            var local=n.Move(-box.X,-box.Y);
+            if(!local.Arrow&&!box.Contains(n.Tip))local.Tip=Point.Empty;
+            return local;
+        }).ToList();
     }
     public CaptureRow(string folder,string line,MarkerPlan markers,bool titled=false){
         string[] f=line.Split(new[]{';'},8);

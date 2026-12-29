@@ -1,6 +1,6 @@
 # <img src="ClickBadge.svg" width="48" height="48" align="middle" alt=""> ClickBadge — Benutzerhandbuch
 
-WINDOWS 64-BIT / VERSION 1.46.0
+WINDOWS 64-BIT / VERSION 1.47.0
 
 Dokumentieren Sie Abläufe, markieren Sie Klicks und verbergen Sie vertrauliche Daten vor der Weitergabe.
 
@@ -177,6 +177,14 @@ Aktivieren Sie unter Aufnahmen bearbeiten eine Zeile und wählen Sie „Text…�
 
 _Textanmerkungen_
 
+### Stil für Textanmerkungen wiederverwenden
+
+Wählen Sie unter „Text…“ eine Anmerkung, passen Sie die Darstellung an und klicken Sie auf „Speichern unter…“. Geben Sie einen Namen wie „Tipp“ ein und klicken Sie auf „Erstellen“. Wählen Sie in einer anderen Sitzung die Anmerkung und unter „Stil“ den Eintrag „Tipp“. Prüfen Sie den Bildausschnitt und klicken Sie auf „Anwenden“. Der Stil enthält Schriftart, Größe, Text- und Hintergrundfarbe, Transparenz, Rahmen und Pfeiloption. Text und Positionen bleiben erhalten. „Ausgangswerte“ stellt die ursprüngliche Darstellung wieder her. Unter „Verwalten“ können Sie Stile aktualisieren, umbenennen oder löschen. Änderungen werden sofort gespeichert. Gespeicherte Sitzungen bleiben unverändert. Die Stile liegen in der lokalen Datei styles-textes.txt Ihres Windows-Kontos.
+
+[![Stil für Textanmerkungen wiederverwenden](de-DE-Style-texte.png)](de-DE-Style-texte.png)
+
+_Stil für Textanmerkungen wiederverwenden_
+
 <a name="markers"></a>
 
 ## Markierungen und Farben
@@ -323,7 +331,7 @@ ClickBadge wählt vor der Texterkennung für jede Aufnahme ein Profil aus. So k�
 
 _OCR-Sprache pro Profil_
 
-Fehlt die Sprache, weist ClickBadge darauf hin und verwendet die allgemeine Einstellung, ohne das Profil zu ändern. Beim Umbenennen, Duplizieren und verschlüsselten Austausch bleibt die Sprache erhalten. Beim Zusammenführen gilt die Auswahl des Ausgangsprofils. Profile mit eigener Sprache erfordern ClickBadge 1.46.0 oder höher.
+Fehlt die Sprache, weist ClickBadge darauf hin und verwendet die allgemeine Einstellung, ohne das Profil zu ändern. Beim Umbenennen, Duplizieren und verschlüsselten Austausch bleibt die Sprache erhalten. Beim Zusammenführen gilt die Auswahl des Ausgangsprofils. Profile mit eigener Sprache erfordern ClickBadge 1.44.0 oder höher.
 
 ### Neues Profil
 
@@ -520,4 +528,4 @@ _GPLv3-Lizenz · Bild vergrößern_
 
 ---
 
-ClickBadge 1.46.0 · © 2026 lambda-it-mu · Windows 11 x64
+ClickBadge 1.47.0 · © 2026 lambda-it-mu · Windows 11 x64

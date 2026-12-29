@@ -63,7 +63,7 @@ sealed class TextNote {
     internal static string FitMessage {get{return I18n.T("Placez le texte et la pointe dans le cadre. La pointe doit rester hors du texte.");}}
     internal string Encode(){
         return string.Format(CultureInfo.InvariantCulture,"{0}|{1}|{2}|{3}|{4}|{5}|{6}|{7}|{8}|{9}",
-            Position.X,Position.Y,Arrow?Tip.X:0,Arrow?Tip.Y:0,Face,Size,OpaqueColor.Hex(Ink),OpaqueColor.Hex(Paper),
+            Position.X,Position.Y,Tip.X,Tip.Y,Face,Size,OpaqueColor.Hex(Ink),OpaqueColor.Hex(Paper),
             (Border?1:0)+(Arrow?2:0)+(Transparent?4:0),CaptureTitle.Validate(Text));
     }
     static int Number(string s,int max){

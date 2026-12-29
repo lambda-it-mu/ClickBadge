@@ -24,6 +24,10 @@ Dans « Modifier les captures », activez une ligne à garder puis choisissez «
 
 Pour rouvrir une session avec titres, utilisez ClickBadge 1.45 ou ultérieur. Pour modifier des légendes, utilisez au moins la version 1.46 et les mêmes polices. Si le rendu diffère du PNG enregistré, le tri est bloqué afin de préserver les retouches.
 
+### Réutiliser un style d’annotation
+
+Dans « Texte… », sélectionnez une légende, réglez son apparence et cliquez sur « Enregistrer sous… ». Donnez un nom au style, par exemple « Conseil », puis cliquez sur « Créer ». Dans une autre session, sélectionnez la légende à modifier et choisissez « Conseil » dans la liste « Style ». Vérifiez le cadrage et cliquez sur « Appliquer ». Le style reprend la police, la taille, les couleurs du texte et du fond, la transparence, la bordure et la présence de la flèche. Le texte et les positions restent propres à la légende. « Réglages à l’ouverture » restaure son apparence initiale. « Gérer » permet de mettre à jour, renommer ou supprimer un style. Ces opérations sont immédiates et préservent les sessions enregistrées. Les styles sont conservés dans le fichier local styles-textes.txt du compte Windows.
+
 ## Titre de la capture
 
 Dans « Modifier les captures », sélectionnez une ou plusieurs lignes à garder avec Ctrl ou Maj puis cliquez sur « Titre… ». Saisissez jusqu’à 200 caractères et cliquez sur « Appliquer ». Le titre accompagne la capture lors du tri et du recadrage. « Créer une copie triée » enregistre la colonne Titre dans Etapes.csv et la métadonnée Title dans les PNG des deux dossiers, sans écrire sur l’image. Pour partager une copie sans titres, cochez le retrait des métadonnées dans « Titre… ». Cette option retire aussi les champs texte, EXIF et date des PNG. Vérifiez séparément le contenu visible et les autres fichiers. Les sessions sans titre utilisent sept colonnes.
@@ -40,7 +44,7 @@ Dans **Profils et règles OCR…**, sélectionnez un profil. Choisissez une **La
 
 ClickBadge détermine le profil de chaque capture avant de lire son texte. Par exemple, un profil peut utiliser le français et un autre l’anglais britannique dans la même session. Un changement de profil relance la lecture des seules images dont la langue change. Sans profil, le réglage général s’applique.
 
-Si la langue manque sur ce poste, ClickBadge signale le repli et utilise le réglage général sans modifier le profil. La langue suit les renommages, les copies et les échanges chiffrés. Une fusion conserve celle du profil de départ. Utilisez ClickBadge 1.46.0 ou une version ultérieure pour ouvrir un profil comportant une langue explicite.
+Si la langue manque sur ce poste, ClickBadge signale le repli et utilise le réglage général sans modifier le profil. La langue suit les renommages, les copies et les échanges chiffrés. Une fusion conserve celle du profil de départ. Utilisez ClickBadge 1.44.0 ou une version ultérieure pour ouvrir un profil comportant une langue explicite.
 
 ## Consulter le guide
 
@@ -242,7 +246,7 @@ La validation recalcule les propositions. ClickBadge réutilise le texte déjà 
 Dans **Profils et règles OCR…**, sélectionnez le profil et utilisez **Renommer…**. Les affectations enregistrées suivent son nouveau nom, y compris après plusieurs renommages ou une modification de ses règles. Les sessions fermées restent intactes. Dupliquer un profil ou importer un fichier crée une identité indépendante.
 
 - Le profil local chiffré contient un identifiant stable propre à cette copie. Pour les profils sans identifiant stable, ClickBadge conserve l’identifiant associé au nom initial lors de la première modification ou du premier renommage. Le fichier de session reste inchangé. Si un lien est rompu, sélectionnez de nouveau le profil et enregistrez le tri.
-- ClickBadge lit les profils existants sans conversion préalable. Un profil avec langue explicite nécessite ClickBadge 1.46.0 ou supérieur (format local v9, échange v8). Avec **Réglage général**, le format dépend des règles. Une règle de mot entier exige ClickBadge 1.28.0 ou supérieur (v7 et v6). Sans mot entier, une règle sensible à la casse exige ClickBadge 1.27.0 ou supérieur (v5 et v4). Sinon, les formats sont v3 en local et v2 pour le contenu du fichier d’échange protégé `.cgocrx`. Le fichier d’échange exclut l’identifiant local. Les choix manuels restent propres au compte Windows et au poste.
+- ClickBadge lit les profils existants sans conversion préalable. Un profil avec langue explicite nécessite ClickBadge 1.44.0 ou supérieur (format local v9, échange v8). Avec **Réglage général**, le format dépend des règles. Une règle de mot entier exige ClickBadge 1.28.0 ou supérieur (v7 et v6). Sans mot entier, une règle sensible à la casse exige ClickBadge 1.27.0 ou supérieur (v5 et v4). Sinon, les formats sont v3 en local et v2 pour le contenu du fichier d’échange protégé `.cgocrx`. Le fichier d’échange exclut l’identifiant local. Les choix manuels restent propres au compte Windows et au poste.
 - Un profil dont le fichier a été copié à l’identique en dehors du gestionnaire peut devenir ambigu. Dans ce cas, le logiciel signale le choix comme indisponible. Utilisez **Dupliquer…** pour créer une copie indépendante.
 
 ## Accueil et navigation
@@ -293,7 +297,7 @@ Le fichier local `%LOCALAPPDATA%\ClickBadge\theme.txt` ne contient que le choix 
 
 ## Dépendances et fonctionnement hors ligne
 
-L’[inventaire des dépendances directes](lambda-it-mu_Dependances_ClickBadge_v1.46.0.json) est produit à partir des métadonnées de l’exécutable, des références du compilateur et des ressources HTML. Il ne recense pas les dépendances internes de Windows. Les numéros des références WinRT et .NET sont ceux des contrats du binaire. Les mises à jour des composants sont gérées sur le poste.
+L’[inventaire des dépendances directes](lambda-it-mu_Dependances_ClickBadge_v1.47.0.json) est produit à partir des métadonnées de l’exécutable, des références du compilateur et des ressources HTML. Il ne recense pas les dépendances internes de Windows. Les numéros des références WinRT et .NET sont ceux des contrats du binaire. Les mises à jour des composants sont gérées sur le poste.
 
 | Composant | Usage |
 | --- | --- |
@@ -344,6 +348,8 @@ try {
 ```
 
 Dans des dossiers vierges distincts, `& $tests en-US` et `& $tests en-US ocr` exécutent les contrôles en anglais américain. Remplacez `en-US` par `es-ES`, `de-DE` ou `pt-PT` pour les autres traductions. `& $tests language` vérifie la sélection de langue, sa mémorisation et le changement de langue depuis les paramètres. `& $tests ocrlanguage` vérifie les moteurs OCR installés, le choix régional et le repli. `& $tests profileui` contrôle l’association d’une langue à un profil et la reconnaissance multisite sur un bureau interactif. `.\tests\Verifier-Langues.ps1` contrôle les traductions et les paramètres de format.
+
+Les options `noteui`, `titleui` et `stylenoteui` couvrent les légendes, les titres et les styles de texte. Pour vérifier la persistance des styles entre deux processus, lancez `notestyles save` puis `notestyles open` dans le même dossier de test vierge.
 
 Les options `zoneui` et `triui` testent respectivement la capture de deux fenêtres de démonstration superposées et l’éditeur de tri. Utilisez un répertoire vierge pour chaque série.
 

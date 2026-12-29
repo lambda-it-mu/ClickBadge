@@ -1,6 +1,6 @@
 # <img src="ClickBadge.svg" width="48" height="48" align="middle" alt=""> ClickBadge — Guide utilisateur
 
-WINDOWS 64 BITS / VERSION 1.46.0
+WINDOWS 64 BITS / VERSION 1.47.0
 
 Créez une série de captures pour illustrer une procédure. Chaque clic détecté donne une image originale et une copie avec un cercle numéroté.
 
@@ -334,6 +334,14 @@ Pour rouvrir une session avec titres, utilisez ClickBadge 1.45 ou ultérieur. Po
 
 _Annotations textuelles_
 
+### Réutiliser un style d’annotation
+
+Dans « Texte… », sélectionnez une légende, réglez son apparence et cliquez sur « Enregistrer sous… ». Donnez un nom au style, par exemple « Conseil », puis cliquez sur « Créer ». Dans une autre session, sélectionnez la légende à modifier et choisissez « Conseil » dans la liste « Style ». Vérifiez le cadrage et cliquez sur « Appliquer ». Le style reprend la police, la taille, les couleurs du texte et du fond, la transparence, la bordure et la présence de la flèche. Le texte et les positions restent propres à la légende. « Réglages à l’ouverture » restaure son apparence initiale. « Gérer » permet de mettre à jour, renommer ou supprimer un style. Ces opérations sont immédiates et préservent les sessions enregistrées. Les styles sont conservés dans le fichier local styles-textes.txt du compte Windows.
+
+[![Réutiliser un style d’annotation](Style-texte.png)](Style-texte.png)
+
+_Réutiliser un style d’annotation_
+
 <a name="recadrer"></a>
 
 ## Recadrer une image ou toute la session
@@ -413,7 +421,7 @@ ClickBadge détermine le profil de chaque capture avant de lire son texte. Par e
 
 _Langue de reconnaissance par profil_
 
-Si la langue manque sur ce poste, ClickBadge signale le repli et utilise le réglage général sans modifier le profil. La langue suit les renommages, les copies et les échanges chiffrés. Une fusion conserve celle du profil de départ. Utilisez ClickBadge 1.46.0 ou une version ultérieure pour ouvrir un profil comportant une langue explicite.
+Si la langue manque sur ce poste, ClickBadge signale le repli et utilise le réglage général sans modifier le profil. La langue suit les renommages, les copies et les échanges chiffrés. Une fusion conserve celle du profil de départ. Utilisez ClickBadge 1.44.0 ou une version ultérieure pour ouvrir un profil comportant une langue explicite.
 
 Un profil permet de conserver la même identité fictive dans plusieurs procédures. Par exemple, si un nom est remplacé par « Contact 01 », le profil propose de nouveau « Contact 01 » quand l’OCR retrouve ce nom, même dans une autre fenêtre ou à une position différente.
 
@@ -653,7 +661,7 @@ Pour abandonner les changements en attente, cliquez sur **Recharger** et confirm
 
 ## Partager un profil OCR avec un collègue
 
-Le partage utilise un fichier `.cgocrx` protégé par mot de passe. Il est accessible depuis l’accueil, sans ouvrir de session. Utilisez ClickBadge sur les deux postes. Les fichiers d’échange de Capture Guide 1.7 à 1.26 et de ClickBadge 1.26.0 restent compatibles. Un profil avec une langue explicite nécessite ClickBadge 1.46.0 ou supérieur. Avec **Réglage général**, la version minimale est 1.28.0 pour une règle de mot entier ou 1.27.0 pour une règle sensible à la casse sans option de mot entier. Le bouton **Partager…** de la fenêtre **Détection OCR** donne accès aux mêmes commandes.
+Le partage utilise un fichier `.cgocrx` protégé par mot de passe. Il est accessible depuis l’accueil, sans ouvrir de session. Utilisez ClickBadge sur les deux postes. Les fichiers d’échange de Capture Guide 1.7 à 1.26 et de ClickBadge 1.26.0 restent compatibles. Un profil avec une langue explicite nécessite ClickBadge 1.44.0 ou supérieur. Avec **Réglage général**, la version minimale est 1.28.0 pour une règle de mot entier ou 1.27.0 pour une règle sensible à la casse sans option de mot entier. Le bouton **Partager…** de la fenêtre **Détection OCR** donne accès aux mêmes commandes.
 
 ### Exporter un profil
 
@@ -935,4 +943,4 @@ _Le texte de la licence est intégré à ClickBadge._
 
 ---
 
-ClickBadge 1.46.0 · © 2026 lambda-it-mu · Windows 11 x64 avec .NET Framework 4.8 · Aucune installation ni extension requise. L’outil ne transmet pas les fichiers, n’enregistre pas les touches saisies et ne produit pas de vidéo. Le mode fenêtre utilise Windows Graphics Capture. Les captures sont enregistrées en clair.
+ClickBadge 1.47.0 · © 2026 lambda-it-mu · Windows 11 x64 avec .NET Framework 4.8 · Aucune installation ni extension requise. L’outil ne transmet pas les fichiers, n’enregistre pas les touches saisies et ne produit pas de vidéo. Le mode fenêtre utilise Windows Graphics Capture. Les captures sont enregistrées en clair.

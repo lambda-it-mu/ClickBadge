@@ -1,6 +1,6 @@
 # <img src="ClickBadge.svg" width="48" height="48" align="middle" alt=""> ClickBadge — User guide
 
-WINDOWS 64-BIT / VERSION 1.46.0
+WINDOWS 64-BIT / VERSION 1.47.0
 
 Capture a procedure, mark the clicks and remove sensitive information before sharing the screenshots.
 
@@ -179,6 +179,14 @@ Open sessions with titles in ClickBadge 1.45 or later. To edit annotations, use 
 
 _Text annotations_
 
+### Reuse a text annotation style
+
+In Text…, select a label, adjust its appearance and click Save as…. Name the style, for example “Tip”, then click Create. In another session, select a label and choose “Tip” from the Style list. Check the fit and click Apply. The style includes the font, size, text and background colors, transparency, border and arrow setting. The label keeps its text and positions. Initial settings restores its original appearance. Use Manage to update, rename or delete a style. Changes take effect immediately and preserve saved sessions. Styles are stored locally in styles-textes.txt for your Windows account.
+
+[![Reuse a text annotation style](en-US-Style-texte.png)](en-US-Style-texte.png)
+
+_Reuse a text annotation style_
+
 <a name="markers"></a>
 
 ## Markers and colors
@@ -325,7 +333,7 @@ ClickBadge selects the profile for each screenshot before reading its text. For 
 
 _OCR language by profile_
 
-If the language is unavailable, ClickBadge warns you and uses the general setting without changing the profile. Renaming, copying and encrypted sharing preserve the language. Merging keeps the starting profile’s choice. Use ClickBadge 1.46.0 or later to open profiles with an explicit language.
+If the language is unavailable, ClickBadge warns you and uses the general setting without changing the profile. Renaming, copying and encrypted sharing preserve the language. Merging keeps the starting profile’s choice. Use ClickBadge 1.44.0 or later to open profiles with an explicit language.
 
 ### Create a profile after analysis
 
@@ -521,4 +529,4 @@ _View the license. Open the image for a larger view._
 
 ---
 
-ClickBadge 1.46.0 · © 2026 lambda-it-mu · Windows 11 x64 · Local processing
+ClickBadge 1.47.0 · © 2026 lambda-it-mu · Windows 11 x64 · Local processing

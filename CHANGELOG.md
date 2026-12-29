@@ -1,5 +1,12 @@
 # ClickBadge — Historique des versions
 
+## 1.47.0
+
+- L’éditeur de texte permet d’enregistrer des styles d’annotations et de les réutiliser d’une session à l’autre.
+- La mise en forme s’applique uniquement à la légende active. Son texte et ses positions sont préservés.
+- Les styles peuvent être mis à jour, renommés ou supprimés sans modifier les sessions enregistrées.
+- La cible d’une flèche désactivée reste mémorisée dans la session tant qu’elle se trouve dans le cadre.
+
 ## 1.46.0
 
 - Chaque capture peut porter plusieurs légendes avec police, taille, couleurs, fond, bordure et flèche personnalisables.

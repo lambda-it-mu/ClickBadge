@@ -70,7 +70,7 @@ sealed class NoteCanvas : ImageCanvas {
     }
 }
 
-sealed class NoteWindow : FluentForm {
+sealed partial class NoteWindow : FluentForm {
     readonly NoteCanvas canvas;
     readonly ComboBox selection=ListBoxFor(),face=ListBoxFor();
     readonly NumericUpDown size=new NumericUpDown{Minimum=8,Maximum=72,Value=20,Anchor=AnchorStyles.Left|AnchorStyles.Right};
@@ -89,14 +89,14 @@ sealed class NoteWindow : FluentForm {
         SuspendLayout();Text=I18n.T("Annotations textuelles");
         Font=new Font("Segoe UI",10);StartPosition=FormStartPosition.CenterParent;
         AutoScaleDimensions=new SizeF(96,96);AutoScaleMode=AutoScaleMode.Dpi;AutoScroll=true;
-        BackColor=Fluent.Canvas;ClientSize=new Size(1040,616);
+        BackColor=Fluent.Canvas;ClientSize=new Size(1040,660);
         canvas=new NoteCanvas(shot.Image,notes.Select(n=>n.Move(0,0)).ToList());
-        var page=new TableLayoutPanel{Dock=DockStyle.Fill,ColumnCount=2,RowCount=3,MinimumSize=new Size(830,590),Padding=new Padding(14)};
+        var page=new TableLayoutPanel{Dock=DockStyle.Fill,ColumnCount=2,RowCount=4,MinimumSize=new Size(830,628),Padding=new Padding(14)};
         page.ColumnStyles.Add(new ColumnStyle(SizeType.Percent,100));page.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute,340));
-        page.RowStyles.Add(new RowStyle(SizeType.Absolute,51));page.RowStyles.Add(new RowStyle(SizeType.Percent,100));page.RowStyles.Add(new RowStyle(SizeType.Absolute,52));
+        page.RowStyles.Add(new RowStyle(SizeType.Absolute,48));page.RowStyles.Add(new RowStyle(SizeType.Absolute,40));page.RowStyles.Add(new RowStyle(SizeType.Percent,100));page.RowStyles.Add(new RowStyle(SizeType.Absolute,52));
         var intro=Caption(I18n.T("Faites glisser le texte. Pour viser avec la flèche, cliquez sur la cible ou déplacez la pointe."));
-        page.Controls.Add(intro,0,0);page.SetColumnSpan(intro,2);
-        page.Controls.Add(canvas,0,1);
+        page.Controls.Add(intro,0,1);page.SetColumnSpan(intro,2);
+        page.Controls.Add(canvas,0,2);
         var side=new TableLayoutPanel{Dock=DockStyle.Fill,ColumnCount=2,RowCount=11,Padding=new Padding(9,0,0,0),Margin=Padding.Empty};
         side.ColumnStyles.Add(new ColumnStyle(SizeType.Percent,50));side.ColumnStyles.Add(new ColumnStyle(SizeType.Percent,50));
         foreach(int h in new[]{40,44,32,40,40,40,42,42,37,37,0})
@@ -114,13 +114,14 @@ sealed class NoteWindow : FluentForm {
             fields[i].AccessibleName=labels[i];side.Controls.Add(Caption(labels[i]),0,i+4);side.Controls.Add(fields[i],1,i+4);
         }
         side.Controls.Add(border,0,8);side.Controls.Add(arrow,1,8);side.Controls.Add(transparent,0,9);side.SetColumnSpan(transparent,2);
-        page.Controls.Add(side,1,1);
-        page.Controls.Add(hint,0,2);
+        page.Controls.Add(side,1,2);
+        page.Controls.Add(hint,0,3);
         var buttons=new TableLayoutPanel{Dock=DockStyle.Fill,ColumnCount=2,RowCount=1,Padding=new Padding(9,0,0,0)};
         buttons.ColumnStyles.Add(new ColumnStyle(SizeType.Percent,50));buttons.ColumnStyles.Add(new ColumnStyle(SizeType.Percent,50));
         var cancel=ButtonFor(I18n.T("Annuler"));cancel.DialogResult=DialogResult.Cancel;
         ok.BackColor=Fluent.Accent;ok.DialogResult=DialogResult.OK;AcceptButton=ok;CancelButton=cancel;
-        buttons.Controls.Add(cancel,0,0);buttons.Controls.Add(ok,1,0);page.Controls.Add(buttons,1,2);
+        buttons.Controls.Add(cancel,0,0);buttons.Controls.Add(ok,1,0);page.Controls.Add(buttons,1,3);
+        BuildStyles(page,side,buttons);
         Controls.Add(page);
         selection.SelectedIndexChanged+=(s,e)=>{if(!loading)LoadNote(selection.SelectedIndex);};
         canvas.SelectItem=i=>selection.SelectedIndex=i;
@@ -128,11 +129,13 @@ sealed class NoteWindow : FluentForm {
         add.Click+=(s,e)=>NewNote();
         remove.Click+=(s,e)=>{
             int index=canvas.Index;
+            original.Remove(canvas.Current);chosen.Remove(canvas.Current);
             Result.RemoveAt(index);Rebuild(Math.Min(Result.Count-1,index));
         };
         text.TextChanged+=UpdateNote;face.SelectedIndexChanged+=UpdateNote;size.ValueChanged+=UpdateNote;
         ink.Changed+=UpdateNote;paper.Changed+=UpdateNote;
         border.CheckedChanged+=UpdateNote;transparent.CheckedChanged+=UpdateNote;arrow.CheckedChanged+=UpdateNote;
+        foreach(var n in Result)original[n]=new NoteStyle(n);
         if(Result.Count==0)NewNote();else Rebuild(0);
         Shown+=(s,e)=>{text.Focus();text.SelectAll();};
         ResumeLayout(true);
@@ -140,7 +143,7 @@ sealed class NoteWindow : FluentForm {
     void NewNote(){
         var r=canvas.BoundsInPixels;
         var n=new TextNote{Position=new Point(16+Result.Count*14,16+Result.Count*38),Tip=new Point(r.Width/2,r.Height/2)};
-        canvas.Fit(n);Result.Add(n);Rebuild(Result.Count-1);text.Focus();text.SelectAll();
+        canvas.Fit(n);original[n]=new NoteStyle(n);Result.Add(n);Rebuild(Result.Count-1);text.Focus();text.SelectAll();
     }
     void Rebuild(int index){
         loading=true;selection.Items.Clear();
@@ -152,7 +155,7 @@ sealed class NoteWindow : FluentForm {
         var n=canvas.Current??new TextNote();
         text.Text=n.Text;size.Value=n.Size;face.SelectedIndex=n.Face;ink.Value=n.Ink;paper.Value=n.Paper;
         border.Checked=n.Border;arrow.Checked=n.Arrow;transparent.Checked=n.Transparent;
-        loading=false;RefreshView();
+        ShowChoice();loading=false;RefreshView();
     }
     void UpdateNote(object sender,EventArgs e){
         var n=canvas.Current;
@@ -175,6 +178,6 @@ sealed class NoteWindow : FluentForm {
         hint.ForeColor=ok.Enabled?Fluent.Subtle:Fluent.Danger;
         hint.Text=!valid?I18n.T("Vérifiez le texte et les couleurs."):has&&text.Text.Trim().Length==0?I18n.T("Texte de l’annotation"):
             !fits?TextNote.FitMessage:I18n.T("Visible dans Annotes uniquement. Pour cacher des données, utilisez un masque.");
-        canvas.Invalidate();
+        RefreshStyles();canvas.Invalidate();
     }
 }

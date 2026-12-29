@@ -555,6 +555,130 @@ class SortTests {
         try{CommandLine.CanStore(guide,false);Check(false,"fichier à la place du dossier");}
         catch(IOException){Check(true,"dossier invalide détecté");}
     }
+    static void NoteStyleTests(){
+        string home=Environment.CurrentDirectory;
+        string folder=Path.GetFullPath("demo-style-texte-"+Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(folder);
+        try{
+            Environment.CurrentDirectory=folder;
+            var library=new NoteLibrary();
+            Check(!library.Names.Any(),"bibliothèque de textes facultative");
+            var n=new TextNote{Text="Légende privée",Face=2,Size=28,Ink=Color.SteelBlue,Paper=Color.Ivory,
+                Transparent=true,Arrow=true,Border=false,Position=new Point(123,456),Tip=new Point(255,773)};
+            var style=new NoteStyle(n);
+            string key=library.Create("  Légende  ",style);
+            var path=Path.Combine(LocalPreference.Folder,NoteLibrary.FileName);
+            string data=File.ReadAllText(path);
+            Check(key=="Légende"&&!data.Contains(n.Text)&&!data.Contains("773")&&!data.Contains("456"),"aucun texte ni coordonnée dans le style");
+            var markers=new MarkerLibrary();
+            markers.Create(key,MarkerStyle.Standard);
+            Check(new MarkerLibrary().Names.Single()==key,"même nom possible dans les deux bibliothèques");
+            foreach(string invalid in new[]{"","légende","Le\u0301gende","abc\nx","abc\tx",new string('x',49)}){
+                bool refused=false;
+                try{library.Create(invalid,style);}catch(ArgumentException){refused=true;}
+                Check(refused&&File.ReadAllText(path)==data,"nom invalide ou en double refusé");
+            }
+            var stale=new NoteLibrary();
+            var reopened=new NoteLibrary();
+            var target=new TextNote{Text="Cible",Position=new Point(16,25),Tip=new Point(235,132)};
+            reopened.Get("LÉGENDE").Apply(target);
+            Check(target.Text=="Cible"&&target.Position==new Point(16,25)&&target.Tip==new Point(235,132),"texte et points de la cible inchangés");
+            Check(new NoteStyle(target).Encode()==style.Encode(),"police, taille, couleurs, transparence, bordure et flèche restaurées");
+            var different=new NoteStyle(new TextNote());
+            reopened.Update(key,different);
+            ExpectFailure(()=>stale.Remove(key),"mise à jour concurrente protégée");
+            Check(new NoteLibrary().Get(key).Encode()==different.Encode()&&target.Size==28,"mise à jour sans effet rétroactif");
+            var renamed=reopened.Rename(key,"Titre");
+            Check(new NoteLibrary().Names.Single()=="Titre","renommage persistant");
+            reopened.Remove(renamed);
+            Check(!new NoteLibrary().Names.Any()&&new MarkerLibrary().Names.Single()==key,"suppression indépendante");
+            var session=new CaptureSession(Sample(Path.Combine(folder,"session"),false));
+            session.Rows[0].Notes.Add(target);
+            var saved=new CaptureSession(session.Apply(session.Rows.Select(r=>true).ToArray(),true,true,null));
+            Check(saved.Rows[0].Notes.Single().Encode()==target.Encode()&&!File.Exists(Path.Combine(saved.Folder,NoteLibrary.FileName)),
+                "session autonome après suppression du style");
+            var note=saved.Rows[0].Notes[0];
+            var hidden=new NoteStyle(new TextNote{Size=16,Arrow=false});
+            hidden.Apply(note);
+            var keep=saved.Rows.Select(r=>r.Number==1).ToArray();
+            var again=new CaptureSession(saved.Apply(keep,true,true,null));
+            var restored=again.Rows[0].Notes.Single();
+            Check(!restored.Arrow&&restored.Tip==target.Tip,"cible de flèche masquée conservée à la réouverture");
+            style.Apply(restored);
+            Check(restored.Arrow&&restored.Tip==target.Tip,"réactivation sans déplacement de la cible");
+            note.Tip=new Point(690,394);
+            var frames=new CropPlan[keep.Length];
+            frames[0]=new CropPlan(new Size(710,405),new Rectangle(10,10,660,350),false);
+            var cropped=new CaptureSession(saved.Apply(keep,true,true,null,frames));
+            Check(cropped.Rows[0].Notes.Single().Tip==Point.Empty,"cible masquée hors cadre écartée");
+            foreach(var bad in new[]{data.Replace("Calibri","Unknown"),data.Replace("|28|","|73|"),data.Replace("#","!"),data.Replace("|0|1|1","|0|1|8"),"invalide"}){
+                File.WriteAllText(path,bad);
+                ExpectBadFrame(()=>new NoteLibrary(),"format de bibliothèque incorrect refusé");
+                Check(File.ReadAllText(path)==bad,"bibliothèque invalide intacte");
+            }
+        }finally{Environment.CurrentDirectory=home;}
+    }
+    static async Task StyleNoteVisual(Form parent){
+        string name=UiSample.In("Conseil","Tip","Consejo","Tipp","Sugestão");
+        var s=new CaptureSession(Sample(Path.GetFullPath("demo-styles-ui-"+Guid.NewGuid().ToString("N")),false));
+        var n=new TextNote{Position=new Point(340,76),Tip=new Point(473,186),Text="Guide",Face=1,Size=20,
+            Ink=Color.FromArgb(0,82,83),Paper=Color.FromArgb(213,250,242),Arrow=true};
+        using(var shot=s.Rows[0].Clean())
+        using(var dialog=new NoteWindow(shot,new[]{n})){
+            dialog.Show(parent);await Task.Delay(260);
+            var save=Field<Button>(dialog,"saveAs");
+            var value=Field<TextBox>(dialog,"styleName");
+            save.PerformClick();
+            Check(value.Visible&&!save.Enabled&&!Field<Button>(dialog,"ok").Enabled,"nom vide et validation de la session bloqués");
+            value.Text=name;save.PerformClick();
+            Check(new NoteLibrary().Get(name).Encode()==new NoteStyle(n).Encode(),"enregistrement par l’éditeur");
+            var menu=Field<ContextMenuStrip>(dialog,"menu");
+            menu.Items[1].PerformClick();
+            value.Text=name+" 2";save.PerformClick();
+            Check(new NoteLibrary().Names.Single()==name+" 2","renommage par le menu");
+            menu.Items[1].PerformClick();value.Text=name;save.PerformClick();
+            save.PerformClick();value.Text="Essai";Field<Button>(dialog,"manage").PerformClick();
+            Check(new NoteLibrary().Names.Single()==name,"annulation de la saisie sans écriture");
+            dialog.Close();
+        }
+        var other=new CaptureSession(Sample(Path.GetFullPath("demo-autre-session-"+Guid.NewGuid().ToString("N")),false));
+        var label=new TextNote{Position=new Point(326,82),Tip=new Point(486,186),
+            Text=UiSample.In("Choisir la langue","Choose a language","Elegir el idioma","Sprache wählen","Escolher o idioma")};
+        var second=new TextNote{Text=I18n.T("Enregistrer"),Position=new Point(352,272),Tip=new Point(262,303),Arrow=true};
+        using(var shot=other.Rows[0].Clean())
+        using(var dialog=new NoteWindow(shot,new[]{label,second})){
+            CaptureRow.Draw(shot.Image,shot.Click,1,true);
+            dialog.Show(parent);await Task.Delay(300);
+            var list=Field<ComboBox>(dialog,"presets");
+            var selector=Field<ComboBox>(dialog,"selection");
+            list.SelectedIndex=1;
+            var current=dialog.Result[0];
+            Check(new NoteStyle(current).Encode()==new NoteStyle(n).Encode()&&current.Text==label.Text&&
+                current.Tip==label.Tip&&current.Position==label.Position,"réutilisation sur une autre session");
+            Check(dialog.Result[1].Encode()==second.Encode()&&label.Face==0,"autres légendes et données d’origine préservées");
+            selector.SelectedIndex=1;
+            Check(list.SelectedIndex==0,"sélection de style propre à la légende");
+            selector.SelectedIndex=0;
+            Check(list.SelectedIndex==1&&current.Face==1,"choix retrouvé après changement de légende");
+            await Task.Delay(250);
+            using(var image=await new Source(Target.Demo(dialog.Handle),false).Take(true,null,false))image.Image.Save("style-texte.png",ImageFormat.Png);
+            Field<NumericUpDown>(dialog,"size").Value=32;
+            Check(Field<ToolStripMenuItem>(dialog,"updateStyle").Enabled&&new NoteLibrary().Get(name).Encode()==new NoteStyle(n).Encode(),
+                "aucune mise à jour implicite");
+            list.SelectedIndex=0;
+            Check(current.Encode()==label.Encode(),"retour aux réglages de la légende à l’ouverture");
+            dialog.ClientSize=dialog.MinimumSize;await Task.Delay(180);
+            Check(list.Width>100&&Field<Button>(dialog,"manage").Right<=list.Parent.ClientSize.Width,"sélecteur de styles accessible à la taille minimale");
+            dialog.Close();
+        }
+        File.WriteAllText(Path.Combine(LocalPreference.Folder,NoteLibrary.FileName),"invalide");
+        using(var shot=s.Rows[0].Clean())
+        using(var dialog=new NoteWindow(shot,new[]{n})){
+            dialog.Show(parent);await Task.Delay(150);
+            Check(!Field<Button>(dialog,"saveAs").Enabled&&Field<Button>(dialog,"ok").Enabled,"édition disponible malgré une bibliothèque illisible");
+            dialog.Close();
+        }
+    }
     static void NoteTests(){
         string folder=Sample(Path.GetFullPath("demo-notes-"+Guid.NewGuid().ToString("N")),false);
         var s=new CaptureSession(folder);
@@ -562,7 +686,7 @@ class SortTests {
         var keep=s.Rows.Select((r,i)=>i>0&&i<5).ToArray();
         Check(s.Rows.All(r=>r.Notes.Count==0&&!r.NotesChanged),"session sans annotations compatible");
         var first=new TextNote{Text="Étape | 1",Position=new Point(300,72),Arrow=true,Tip=new Point(162,262)};
-        var second=new TextNote{Text="東京",Position=new Point(392,250),Border=false,Transparent=true,Face=3,Size=24,Ink=Color.Navy};
+        var second=new TextNote{Text="東京",Tip=new Point(312,192),Position=new Point(392,250),Border=false,Transparent=true,Face=3,Size=24,Ink=Color.Navy};
         s.Rows[0].Notes.Add(first);
         s.Rows[2].Notes.Add(first);s.Rows[2].Notes.Add(second);
         s.Rows[2].Title="Choisir la langue";
@@ -702,7 +826,7 @@ class SortTests {
         }
     }
     static void Run(){
-        NoteTests();TitleTests();
+        NoteStyleTests();NoteTests();TitleTests();
         TestCommands();
         string account=Path.GetFullPath("demo-account-"+Guid.NewGuid().ToString("N"));
         string current=Path.Combine(account,"ClickBadge"),compatible=Path.Combine(account,"CaptureGuide");
@@ -1764,6 +1888,13 @@ class SortTests {
             else Check(MarkerConflictPreference.Load()==MarkerAction.Replace,"préférence retrouvée dans un autre processus");
             return;
         }
+        if(args.Length==2&&args[0]=="notestyles"){
+            var presets=new NoteLibrary();
+            var sample=new NoteStyle(new TextNote{Size=23,Face=3,Ink=Color.Teal,Transparent=true,Arrow=true});
+            if(args[1]=="save")Check(presets.Create("Exemple",sample)=="Exemple","style de texte enregistré");
+            else Check(presets.Get("Exemple").Encode()==sample.Encode(),"style de texte retrouvé dans un second processus");
+            return;
+        }
         if(args.Length==2&&args[0]=="styles"){
             var presets=new MarkerLibrary();
             if(args[1]=="save"){
@@ -1787,6 +1918,7 @@ class SortTests {
                 if(args[0]=="placement"||args[0]=="allui")await PlacementVisual(host);
                 if(args[0]=="profileui")await OcrTests.ProfileLanguageVisual(host);
                 else if(args[0]=="zoneui")await AreaVisual();
+                else if(args[0]=="stylenoteui")await StyleNoteVisual(host);
                 else if(args[0]=="noteui")await NoteVisual(host);
                 else if(args[0]=="titleui")await TitleVisual(host);
                 else if(args[0]=="triui")await Visual(host);

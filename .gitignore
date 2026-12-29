@@ -27,7 +27,7 @@
 /tests/*
 !/tests/*.cs
 !/tests/Verifier-Dependances.ps1
-!/lambda-it-mu_Dependances_ClickBadge_v1.46.0.json
+!/lambda-it-mu_Dependances_ClickBadge_v1.47.0.json
 
 !/Apercu-masquage.png
 !/Apercu-OCR.png
@@ -76,6 +76,7 @@
 !/Remplacement.png
 !/Renommage-profil.png
 !/Tri.png
+!/Style-texte.png
 !/Texte.png
 !/Titre.png
 !/Zone-ecran.png
@@ -134,6 +135,7 @@
 !/en-US-Styles-export.png
 !/en-US-Styles-import.png
 !/en-US-Tri.png
+!/en-US-Style-texte.png
 !/en-US-Texte.png
 !/en-US-Titre.png
 !/en-US-Zone-ecran.png
@@ -186,6 +188,7 @@
 !/es-ES-Styles-export.png
 !/es-ES-Styles-import.png
 !/es-ES-Tri.png
+!/es-ES-Style-texte.png
 !/es-ES-Texte.png
 !/es-ES-Titre.png
 !/es-ES-Zone-ecran.png
@@ -238,6 +241,7 @@
 !/de-DE-Styles-export.png
 !/de-DE-Styles-import.png
 !/de-DE-Tri.png
+!/de-DE-Style-texte.png
 !/de-DE-Texte.png
 !/de-DE-Titre.png
 !/de-DE-Zone-ecran.png
@@ -290,6 +294,7 @@
 !/pt-PT-Styles-export.png
 !/pt-PT-Styles-import.png
 !/pt-PT-Tri.png
+!/pt-PT-Style-texte.png
 !/pt-PT-Texte.png
 !/pt-PT-Titre.png
 !/pt-PT-Zone-ecran.png
