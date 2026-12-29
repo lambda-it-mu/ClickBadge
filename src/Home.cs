@@ -106,7 +106,7 @@ partial class Dashboard {
             using(var dialog=new RuleManager.LinkWindow(new ProfileStore(),""))dialog.ShowDialog(this);
         });
         share=Nav(I18n.T("Partager un profil OCR…"),"\uE72D",8,(s,e)=>ShareWindow.Open(this,new ProfileStore()));
-        version=Caption(I18n.T("Version ")+"1.47.0",9,()=>Gray);version.Margin=new Padding(21,0,0,0);
+        version=Caption(I18n.T("Version ")+"1.48.0",9,()=>Gray);version.Margin=new Padding(21,0,0,0);
         preferences=Nav(I18n.T("Paramètres"),"\uE713",10,(s,e)=>ShowPage(true));
         rail.Controls.Add(version,0,11);
         shell.Controls.Add(rail,0,0);

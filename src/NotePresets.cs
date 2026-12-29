@@ -13,6 +13,7 @@ sealed partial class NoteWindow {
     readonly Button saveAs=ButtonFor(I18n.T("Enregistrer sous…")),manage=ButtonFor(I18n.T("Gérer ▾"));
     readonly ContextMenuStrip menu=new ContextMenuStrip();
     readonly ToolStripMenuItem updateStyle=new ToolStripMenuItem(I18n.T("Mettre à jour…"));
+    ToolStripItem renameStyle,removeStyle,exportStyles;
     TableLayoutPanel styleRow,fields,actions;
     NoteLibrary library;
     bool listing,naming,renaming;
@@ -36,8 +37,11 @@ sealed partial class NoteWindow {
         manage.Click+=(s,e)=>{if(naming)EndName();else menu.Show(manage,0,manage.Height);};
         updateStyle.Click+=(s,e)=>ChangeStyle(false);
         menu.Items.Add(updateStyle);
-        menu.Items.Add(I18n.T("Renommer…"),null,(s,e)=>BeginName(true));
-        menu.Items.Add(I18n.T("Supprimer…"),null,(s,e)=>ChangeStyle(true));
+        renameStyle=menu.Items.Add(I18n.T("Renommer…"),null,(s,e)=>BeginName(true));
+        removeStyle=menu.Items.Add(I18n.T("Supprimer…"),null,(s,e)=>ChangeStyle(true));
+        menu.Items.Add(new ToolStripSeparator());
+        exportStyles=menu.Items.Add(I18n.T("Exporter des styles…"),null,(s,e)=>ExchangeStyles(false));
+        menu.Items.Add(I18n.T("Importer des styles…"),null,(s,e)=>ExchangeStyles(true));
         Disposed+=(s,e)=>menu.Dispose();
         styleName.TextChanged+=(s,e)=>RefreshStyles();
         presets.SelectedIndexChanged+=(s,e)=>UseStyle();
@@ -71,13 +75,15 @@ sealed partial class NoteWindow {
     }
     void RefreshStyles(){
         bool available=library!=null&&canvas.Current!=null;
-        styleRow.Enabled=available;
-        if(!available){styleLabel.Text=I18n.T("Style");return;}
+        styleRow.Enabled=library!=null;
+        presets.Enabled=available;
+        renameStyle.Enabled=removeStyle.Enabled=available&&SelectedStyle!=null;
+        exportStyles.Enabled=library!=null&&library.Names.Any();
+        if(!available){updateStyle.Enabled=saveAs.Enabled=false;styleLabel.Text=I18n.T("Style");return;}
         bool changed=SelectedSettings().Encode()!=new NoteStyle(canvas.Current).Encode();
         styleLabel.Text=naming?I18n.T("Nom du style"):changed?I18n.T("Style modifié"):I18n.T("Style");
         saveAs.Enabled=naming?!String.IsNullOrWhiteSpace(styleName.Text):ValidStyle;
-        manage.Enabled=naming||SelectedStyle!=null;
-        updateStyle.Enabled=ValidStyle&&changed;
+        updateStyle.Enabled=SelectedStyle!=null&&ValidStyle&&changed;
     }
     void BeginName(bool rename){
         naming=true;renaming=rename;
@@ -138,5 +144,15 @@ sealed partial class NoteWindow {
         MessageBox.Show(this,ex is ArgumentException||ex is InvalidOperationException?ex.Message:
             I18n.T("Enregistrement impossible. Vérifiez le dossier de préférences."),presets.AccessibleName,MessageBoxButtons.OK,MessageBoxIcon.Warning);
         if(naming)styleName.Focus();
+    }
+    void ExchangeStyles(bool import){
+        if(library==null||naming)return;
+        string result=StyleExchangeWindow<NoteStyle>.Exchange(this,library,import,SelectedStyle);
+        if(result==null)return;
+        if(import){ListStyles();RefreshStyles();}
+        if(ok.Enabled||canvas.Current!=null&&canvas.Current.Text.Length==0){
+            hint.ForeColor=Fluent.Subtle;
+            hint.Text=result;
+        }
     }
 }

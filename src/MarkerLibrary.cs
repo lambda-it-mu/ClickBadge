@@ -8,13 +8,12 @@ using System.Threading;
 using System.Windows.Forms;
 
 // A preset is a copy of the marker settings. Session files store the values independently.
-sealed partial class MarkerLibrary {
+sealed partial class MarkerLibrary : StyleLibrary<MarkerStyle>, IStyleHistory<MarkerStyle> {
     internal const string FileName="styles-reperes.txt";
     internal const int NameLength=StyleFiles.NameLength;
     const int MaxBytes=StyleFiles.MaxBytes;
     const string Header="ClickBadge/1";
     static readonly UTF8Encoding Utf8=new UTF8Encoding(false,true);
-    SortedDictionary<string,MarkerStyle> items=new SortedDictionary<string,MarkerStyle>(StringComparer.OrdinalIgnoreCase);
     string snapshot;
     internal IEnumerable<string> Names {get{return items.Keys;}}
     internal MarkerStyle Get(string name){return items[name];}

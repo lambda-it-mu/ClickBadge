@@ -1,12 +1,12 @@
 # <img src="ClickBadge.svg" width="48" height="48" align="middle" alt=""> ClickBadge — User guide
 
-WINDOWS 64-BIT / VERSION 1.47.0
+WINDOWS 64-BIT / VERSION 1.48.0
 
 Capture a procedure, mark the clicks and remove sensitive information before sharing the screenshots.
 
 Extract the archive and open Essai-en-US.html to practice. Open [Guide-en-US.html](Guide-en-US.html) for the illustrated offline guide.
 
-[Français](Guide.md) · [Español (España)](Guide-es-ES.md) · [Deutsch (Deutschland)](Guide-de-DE.md) · [Português (Portugal)](Guide-pt-PT.md) · [First capture](#first) · [Capture modes](#sources) · [Language and settings](#settings) · [Keyboard shortcuts](#keys) · [Sort and crop](#edit) · [Markers and colors](#markers) · [Share and undo style imports](#styles) · [Manual masking and replacement](#mask) · [Local OCR](#ocr) · [OCR profiles and rules](#profiles) · [Sites and individual screenshots](#links) · [Protected profile exchange](#share) · [Save and verify](#files) · [Command line and troubleshooting](#cli)
+[Français](Guide.md) · [Español (España)](Guide-es-ES.md) · [Deutsch (Deutschland)](Guide-de-DE.md) · [Português (Portugal)](Guide-pt-PT.md) · [First capture](#first) · [Capture modes](#sources) · [Language and settings](#settings) · [Keyboard shortcuts](#keys) · [Sort and crop](#edit) · [Share text styles](#text-styles) · [Markers and colors](#markers) · [Share and undo style imports](#styles) · [Manual masking and replacement](#mask) · [Local OCR](#ocr) · [OCR profiles and rules](#profiles) · [Sites and individual screenshots](#links) · [Protected profile exchange](#share) · [Save and verify](#files) · [Command line and troubleshooting](#cli)
 
 <a name="first"></a>
 
@@ -186,6 +186,24 @@ In Text…, select a label, adjust its appearance and click Save as…. Name the
 [![Reuse a text annotation style](en-US-Style-texte.png)](en-US-Style-texte.png)
 
 _Reuse a text annotation style_
+
+<a name="text-styles"></a>
+
+### Export text styles
+
+In “Text…”, choose “Manage → Export styles…”. Check the saved styles you want to share, review the preview, and click “Export…”. Choose a new `.cbtextstyles` file name. The file contains only the selected style names and formatting in plain text. Review the names before sharing. Captions, positions, screenshots, and OCR profiles stay on your computer.
+
+[![Export text styles](en-US-Partage-texte.png)](en-US-Partage-texte.png)
+
+_Export text styles_
+
+### Import text styles
+
+In ClickBadge 1.48.0 or later, choose “Text… → Manage → Import styles…” and open the `.cbtextstyles` file. Check the styles to import. Identical styles with the same name are skipped. If the formatting differs, compare previews and select “Create a copy” (default), “Keep”, or “Replace”. Use “All conflicts” to set a common action and adjust individual rows. Confirm to save the styles to your library immediately. Replacements are permanent. To apply a style to a caption, select it in the “Style” list.
+
+[![Import text styles](en-US-Import-texte.png)](en-US-Import-texte.png)
+
+_Import text styles_
 
 <a name="markers"></a>
 
@@ -529,4 +547,4 @@ _View the license. Open the image for a larger view._
 
 ---
 
-ClickBadge 1.47.0 · © 2026 lambda-it-mu · Windows 11 x64 · Local processing
+ClickBadge 1.48.0 · © 2026 lambda-it-mu · Windows 11 x64 · Local processing

@@ -7,7 +7,7 @@ using System.Globalization;
 using System.Text;
 using System.Windows.Forms;
 
-sealed class MarkerStyle {
+sealed class MarkerStyle : SavedStyle {
     internal const string FileName="Reperes.txt";
     static readonly Color Red=Color.FromArgb(224,44,55);
     internal static readonly MarkerStyle Standard=new MarkerStyle(Red,Red,Color.White,true,4,100);
@@ -30,7 +30,14 @@ sealed class MarkerStyle {
             return light>=.18?Color.Black:Color.White;
         }
     }
-    internal string Encode(){
+    internal override Bitmap Sample(){return MarkerWindow.Sample(this,null);}
+    internal override string Feature {get{return OpaqueColor.Hex(Ring)+"  "+OpaqueColor.Hex(Fill);}}
+    internal override string SizeLabel {get{return Percent+" %";}}
+    internal override string Description {
+        get{return I18n.T("Cercle ")+OpaqueColor.Hex(Ring)+"   •   "+Thickness+I18n.T(" px   •   Fond ")+OpaqueColor.Hex(Fill)+
+            I18n.T("   •   Numéro ")+OpaqueColor.Hex(Ink)+(Automatic?" (auto)":"")+"   •   "+SizeLabel;}
+    }
+    internal override string Encode(){
         return String.Join("|","1",OpaqueColor.Hex(Ring),OpaqueColor.Hex(Fill),OpaqueColor.Hex(Number),
             Automatic?"1":"0",Thickness.ToString(CultureInfo.InvariantCulture),Percent.ToString(CultureInfo.InvariantCulture));
     }

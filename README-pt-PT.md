@@ -27,6 +27,14 @@ Abra as sessões com títulos no ClickBadge 1.45 ou posterior. Para editar anota
 
 Em «Texto…», selecione uma anotação, ajuste o aspeto e clique em «Guardar como…». Dê um nome ao estilo, por exemplo «Sugestão», e clique em «Criar». Noutra sessão, selecione a anotação e escolha «Sugestão» na lista «Estilo». Verifique o enquadramento e clique em «Aplicar». O estilo inclui o tipo de letra, o tamanho, as cores do texto e do fundo, a transparência, o contorno e a opção de seta. A anotação mantém o texto e as posições. «Definições iniciais» repõe o aspeto original. Em «Gerir», pode atualizar, mudar o nome ou eliminar um estilo. As alterações são imediatas e preservam as sessões guardadas. Os estilos ficam no ficheiro local styles-textes.txt da sua conta do Windows.
 
+### Exportar estilos de texto
+
+Em «Texto…», selecione «Gerir → Exportar estilos…». Assinale os estilos guardados que pretende partilhar, verifique a pré-visualização e clique em «Exportar…». Escolha um nome novo para o ficheiro `.cbtextstyles`. O ficheiro contém apenas os nomes e a formatação dos estilos selecionados em texto simples. Verifique os nomes antes de o partilhar. As legendas, as posições, as capturas e os perfis OCR permanecem no seu computador. [Partilhar estilos de texto](Guide-pt-PT.md#text-styles)
+
+### Importar estilos de texto
+
+No ClickBadge 1.48.0 ou posterior, selecione «Texto… → Gerir → Importar estilos…» e abra o ficheiro `.cbtextstyles`. Assinale os estilos a importar. Os estilos idênticos com o mesmo nome são ignorados. Se a formatação for diferente, compare as pré-visualizações e escolha «Criar cópia» (opção inicial), «Manter» ou «Substituir». «Todos os conflitos» permite escolher uma ação comum e ajustá-la em cada linha. Ao confirmar, os estilos são guardados de imediato na biblioteca. As substituições são definitivas. Para aplicar um estilo a uma legenda, selecione-o na lista «Estilo».
+
 ## Título da captura
 
 Em Editar capturas, selecione com Ctrl ou Shift as linhas a manter e clique em «Título…». Introduza até 200 caracteres e clique em Aplicar. O título mantém-se ao ordenar e recortar. A cópia ordenada guarda a coluna Titre em Etapes.csv e o metadado Title nos dois PNG, sem escrever na imagem. Para partilhar uma cópia sem títulos, marque a opção de remoção em «Título…». Também remove os campos de texto, EXIF e data dos PNG. Verifique separadamente o conteúdo visível e os restantes ficheiros. As sessões sem títulos usam sete colunas.
@@ -81,7 +89,7 @@ Use uma opção de cada vez. `-check` verifica os requisitos locais, `-version` 
 
 ## Compilação e testes
 
-Feche o ClickBadge e execute estes comandos na raiz do projeto com o PowerShell 7.2 ou posterior. O compilador usa o .NET Framework e os metadados do Windows. As traduções estão incorporadas no executável. O programa e os guias funcionam offline. Consulte o [inventário de dependências](lambda-it-mu_Dependances_ClickBadge_v1.47.0.json).
+Feche o ClickBadge e execute estes comandos na raiz do projeto com o PowerShell 7.2 ou posterior. O compilador usa o .NET Framework e os metadados do Windows. As traduções estão incorporadas no executável. O programa e os guias funcionam offline. Consulte o [inventário de dependências](lambda-it-mu_Dependances_ClickBadge_v1.48.0.json).
 
 ```powershell
 .\src\Compiler.cmd

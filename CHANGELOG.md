@@ -1,5 +1,11 @@
 # ClickBadge — Historique des versions
 
+## 1.48.0
+
+- L’éditeur de texte permet de partager une sélection de styles d’annotations dans un fichier `.cbtextstyles`. Seuls les noms et la mise en forme y figurent.
+- L’import affiche les styles côte à côte en cas de conflit. Il propose de créer une copie, de conserver le style local ou de le remplacer. Un choix commun reste modifiable par ligne.
+- Les styles importés sont disponibles pour les prochaines sessions sans changer les légendes existantes.
+
 ## 1.47.0
 
 - L’éditeur de texte permet d’enregistrer des styles d’annotations et de les réutiliser d’une session à l’autre.

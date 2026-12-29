@@ -1,3 +1,5 @@
+using MarkerExchangeWindow = StyleExchangeWindow<MarkerStyle>;
+using MarkerTransfer = StyleTransfer<MarkerStyle>;
 using System;
 using System.IO;
 using System.Linq;

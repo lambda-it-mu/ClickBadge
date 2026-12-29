@@ -995,5 +995,8 @@ internal static partial class I18n {
         { "Vérifiez les textes visibles dans Annotes et enregistrés dans Annotations.txt.", "Prüfen Sie die in Annotes sichtbaren und in Annotations.txt gespeicherten Texte." },
         { "Styles d’annotations textuelles", "Stile für Textanmerkungen" },
         { "Le style conserve la mise en forme, sans le texte ni les positions.", "Der Stil speichert die Formatierung ohne Text und Positionen." },
+        { "Choisissez un fichier .cbtextstyles.", "Wählen Sie eine .cbtextstyles-Datei aus." },
+        { "Export impossible. Choisissez un nouveau nom de fichier .cbtextstyles dans un dossier accessible en écriture.", "Export fehlgeschlagen. Wählen Sie einen neuen .cbtextstyles-Dateinamen in einem beschreibbaren Ordner." },
+        { "Fichier .cbtextstyles inaccessible, incomplet ou incompatible. Aucun style importé.", "Die .cbtextstyles-Datei ist nicht zugänglich, unvollständig oder inkompatibel. Es wurden keine Stile importiert." },
     };
 }

@@ -1,3 +1,4 @@
+using MarkerExchangeWindow = StyleExchangeWindow<MarkerStyle>;
 using System;
 using System.IO;
 using System.Drawing;

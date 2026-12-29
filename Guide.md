@@ -1,12 +1,12 @@
 # <img src="ClickBadge.svg" width="48" height="48" align="middle" alt=""> ClickBadge — Guide utilisateur
 
-WINDOWS 64 BITS / VERSION 1.47.0
+WINDOWS 64 BITS / VERSION 1.48.0
 
 Créez une série de captures pour illustrer une procédure. Chaque clic détecté donne une image originale et une copie avec un cercle numéroté.
 
 Pour utiliser la page d’exercice, décompressez l’archive et ouvrez Essai.html dans un navigateur. Le fichier [Guide.html](Guide.html) permet de consulter ce guide hors ligne avec ses illustrations.
 
-[English (United States)](Guide-en-US.md) · [Español (España)](Guide-es-ES.md) · [Deutsch (Deutschland)](Guide-de-DE.md) · [Português (Portugal)](Guide-pt-PT.md) · [Langue](#langue) · [Premier essai](#debut) · [Ligne de commande](#commandes) · [Paramètres et affichage](#parametres) · [Fenêtres secondaires](#secondaires) · [Réinitialiser les fenêtres](#reinitialisation) · [Repères et couleurs](#annotations) · [Styles enregistrés](#styles) · [Partager des styles](#styles-partage) · [Repères par capture](#selection) · [Trier et renuméroter](#tri) · [Recadrer](#recadrer) · [Détection OCR](#ocr) · [Profils OCR](#profils) · [Sites et applications](#associations) · [Session multisite](#multisite) · [Choix par capture](#choix) · [Profil par défaut](#defaut) · [Gérer les profils](#gestion) · [Gérer les règles](#regles) · [Partager un profil](#partage) · [Fusionner](#fusion) · [Masquer](#masquer) · [Texte fictif](#remplacer) · [Choisir la source](#source) · [Zone de l’écran](#zone) · [Raccourcis](#touches) · [Fichiers](#sortie) · [Dépannage](#aide) · [Licence](#licence)
+[English (United States)](Guide-en-US.md) · [Español (España)](Guide-es-ES.md) · [Deutsch (Deutschland)](Guide-de-DE.md) · [Português (Portugal)](Guide-pt-PT.md) · [Langue](#langue) · [Premier essai](#debut) · [Ligne de commande](#commandes) · [Paramètres et affichage](#parametres) · [Fenêtres secondaires](#secondaires) · [Réinitialiser les fenêtres](#reinitialisation) · [Repères et couleurs](#annotations) · [Styles enregistrés](#styles) · [Partager des styles](#styles-partage) · [Repères par capture](#selection) · [Trier et renuméroter](#tri) · [Partager des styles de texte](#text-styles) · [Recadrer](#recadrer) · [Détection OCR](#ocr) · [Profils OCR](#profils) · [Sites et applications](#associations) · [Session multisite](#multisite) · [Choix par capture](#choix) · [Profil par défaut](#defaut) · [Gérer les profils](#gestion) · [Gérer les règles](#regles) · [Partager un profil](#partage) · [Fusionner](#fusion) · [Masquer](#masquer) · [Texte fictif](#remplacer) · [Choisir la source](#source) · [Zone de l’écran](#zone) · [Raccourcis](#touches) · [Fichiers](#sortie) · [Dépannage](#aide) · [Licence](#licence)
 
 > **Avant de commencer** Connectez-vous d’abord à l’application. Préférez un compte de démonstration. Les images conservent les informations affichées, y compris les identifiants visibles, les noms de machines et les notifications. La détection OCR se lance après l’arrêt de la session. Les captures initiales restent en clair.
 
@@ -341,6 +341,24 @@ Dans « Texte… », sélectionnez une légende, réglez son apparence et clique
 [![Réutiliser un style d’annotation](Style-texte.png)](Style-texte.png)
 
 _Réutiliser un style d’annotation_
+
+<a name="text-styles"></a>
+
+### Exporter des styles de texte
+
+Dans « Texte… », ouvrez « Gérer → Exporter des styles… ». Cochez les styles enregistrés à partager, vérifiez l’aperçu puis cliquez sur « Exporter… ». Choisissez un nouveau nom de fichier `.cbtextstyles`. Ce fichier contient en clair uniquement les noms et la mise en forme des styles cochés. Vérifiez les noms avant de le transmettre. Les légendes, leurs positions, les captures et les profils OCR restent sur votre poste.
+
+[![Exporter des styles de texte](Partage-texte.png)](Partage-texte.png)
+
+_Exporter des styles de texte_
+
+### Importer des styles de texte
+
+Dans ClickBadge 1.48.0 ou version ultérieure, ouvrez « Texte… → Gérer → Importer des styles… » et choisissez le fichier `.cbtextstyles`. Cochez les styles à importer. Les styles identiques de même nom sont ignorés. Si le contenu diffère, comparez les aperçus et choisissez « Créer une copie » (choix initial), « Conserver » ou « Remplacer ». « Tous les conflits » permet un choix commun que vous pouvez ajuster ligne par ligne. Confirmez l’import pour enregistrer immédiatement les styles dans votre bibliothèque. Un remplacement est définitif. Pour appliquer un style à une légende, sélectionnez-le dans la liste « Style ».
+
+[![Importer des styles de texte](Import-texte.png)](Import-texte.png)
+
+_Importer des styles de texte_
 
 <a name="recadrer"></a>
 
@@ -943,4 +961,4 @@ _Le texte de la licence est intégré à ClickBadge._
 
 ---
 
-ClickBadge 1.47.0 · © 2026 lambda-it-mu · Windows 11 x64 avec .NET Framework 4.8 · Aucune installation ni extension requise. L’outil ne transmet pas les fichiers, n’enregistre pas les touches saisies et ne produit pas de vidéo. Le mode fenêtre utilise Windows Graphics Capture. Les captures sont enregistrées en clair.
+ClickBadge 1.48.0 · © 2026 lambda-it-mu · Windows 11 x64 avec .NET Framework 4.8 · Aucune installation ni extension requise. L’outil ne transmet pas les fichiers, n’enregistre pas les touches saisies et ne produit pas de vidéo. Le mode fenêtre utilise Windows Graphics Capture. Les captures sont enregistrées en clair.

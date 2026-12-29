@@ -1,12 +1,12 @@
 # <img src="ClickBadge.svg" width="48" height="48" align="middle" alt=""> ClickBadge — Benutzerhandbuch
 
-WINDOWS 64-BIT / VERSION 1.47.0
+WINDOWS 64-BIT / VERSION 1.48.0
 
 Dokumentieren Sie Abläufe, markieren Sie Klicks und verbergen Sie vertrauliche Daten vor der Weitergabe.
 
 ZIP entpacken und [Guide-de-DE.html](Guide-de-DE.html) zum Offline-Lesen oder [Essai-de-DE.html](Essai-de-DE.html) zum Üben öffnen.
 
-[Français](Guide.md) · [English (United States)](Guide-en-US.md) · [Español (España)](Guide-es-ES.md) · [Português (Portugal)](Guide-pt-PT.md) · [Erste Aufnahme](#first) · [Aufnahmemodi](#sources) · [Sprache und Einstellungen](#settings) · [Tastenkürzel](#keys) · [Sortieren und zuschneiden](#edit) · [Markierungen und Farben](#markers) · [Stile teilen und Importe rückgängig machen](#styles) · [Daten maskieren oder ersetzen](#mask) · [Lokale Texterkennung](#ocr) · [OCR-Profile und Regeln](#profiles) · [Websites, Apps und Aufnahmen](#links) · [Geschützte Profile teilen](#share) · [Speichern und prüfen](#files) · [Befehlszeile und Hilfe](#cli)
+[Français](Guide.md) · [English (United States)](Guide-en-US.md) · [Español (España)](Guide-es-ES.md) · [Português (Portugal)](Guide-pt-PT.md) · [Erste Aufnahme](#first) · [Aufnahmemodi](#sources) · [Sprache und Einstellungen](#settings) · [Tastenkürzel](#keys) · [Sortieren und zuschneiden](#edit) · [Textstile teilen](#text-styles) · [Markierungen und Farben](#markers) · [Stile teilen und Importe rückgängig machen](#styles) · [Daten maskieren oder ersetzen](#mask) · [Lokale Texterkennung](#ocr) · [OCR-Profile und Regeln](#profiles) · [Websites, Apps und Aufnahmen](#links) · [Geschützte Profile teilen](#share) · [Speichern und prüfen](#files) · [Befehlszeile und Hilfe](#cli)
 
 <a name="first"></a>
 
@@ -184,6 +184,24 @@ Wählen Sie unter „Text…“ eine Anmerkung, passen Sie die Darstellung an un
 [![Stil für Textanmerkungen wiederverwenden](de-DE-Style-texte.png)](de-DE-Style-texte.png)
 
 _Stil für Textanmerkungen wiederverwenden_
+
+<a name="text-styles"></a>
+
+### Textstile exportieren
+
+Wählen Sie unter „Text…“ den Eintrag „Verwalten → Stile exportieren…“. Markieren Sie die gewünschten gespeicherten Stile, prüfen Sie die Vorschau und klicken Sie auf „Exportieren…“. Wählen Sie einen neuen Dateinamen mit der Endung `.cbtextstyles`. Die Datei enthält ausschließlich die Namen und Formatierungen der ausgewählten Stile im Klartext. Prüfen Sie die Namen vor der Weitergabe. Beschriftungen, Positionen, Bildschirmaufnahmen und OCR-Profile bleiben auf Ihrem Computer.
+
+[![Textstile exportieren](de-DE-Partage-texte.png)](de-DE-Partage-texte.png)
+
+_Textstile exportieren_
+
+### Textstile importieren
+
+Wählen Sie in ClickBadge ab Version 1.48.0 „Text… → Verwalten → Stile importieren…“ und öffnen Sie die `.cbtextstyles`-Datei. Markieren Sie die gewünschten Stile. Identische Stile mit gleichem Namen werden übersprungen. Bei unterschiedlicher Formatierung vergleichen Sie die Vorschauen und wählen „Kopie erstellen“ (Voreinstellung), „Behalten“ oder „Ersetzen“. Über „Alle Konflikte“ können Sie eine gemeinsame Aktion festlegen und einzelne Zeilen anpassen. Nach der Bestätigung werden die Stile sofort in der Bibliothek gespeichert. Ersetzungen sind endgültig. Wählen Sie einen Stil in der Liste „Stil“, um ihn auf die Beschriftung anzuwenden.
+
+[![Textstile importieren](de-DE-Import-texte.png)](de-DE-Import-texte.png)
+
+_Textstile importieren_
 
 <a name="markers"></a>
 
@@ -528,4 +546,4 @@ _GPLv3-Lizenz · Bild vergrößern_
 
 ---
 
-ClickBadge 1.47.0 · © 2026 lambda-it-mu · Windows 11 x64
+ClickBadge 1.48.0 · © 2026 lambda-it-mu · Windows 11 x64

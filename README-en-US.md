@@ -25,6 +25,14 @@ Open sessions with titles in ClickBadge 1.45 or later. To edit annotations, use 
 
 In Text…, select a label, adjust its appearance and click Save as…. Name the style, for example “Tip”, then click Create. In another session, select a label and choose “Tip” from the Style list. Check the fit and click Apply. The style includes the font, size, text and background colors, transparency, border and arrow setting. The label keeps its text and positions. Initial settings restores its original appearance. Use Manage to update, rename or delete a style. Changes take effect immediately and preserve saved sessions. Styles are stored locally in styles-textes.txt for your Windows account.
 
+### Export text styles
+
+In “Text…”, choose “Manage → Export styles…”. Check the saved styles you want to share, review the preview, and click “Export…”. Choose a new `.cbtextstyles` file name. The file contains only the selected style names and formatting in plain text. Review the names before sharing. Captions, positions, screenshots, and OCR profiles stay on your computer. [Share text styles](Guide-en-US.md#text-styles)
+
+### Import text styles
+
+In ClickBadge 1.48.0 or later, choose “Text… → Manage → Import styles…” and open the `.cbtextstyles` file. Check the styles to import. Identical styles with the same name are skipped. If the formatting differs, compare previews and select “Create a copy” (default), “Keep”, or “Replace”. Use “All conflicts” to set a common action and adjust individual rows. Confirm to save the styles to your library immediately. Replacements are permanent. To apply a style to a caption, select it in the “Style” list.
+
 ## Screenshot title
 
 In Edit screenshots, select rows to keep with Ctrl or Shift and click Title…. Enter up to 200 characters and click Apply. Titles follow screenshots when sorted or cropped. Create a sorted copy saves the Titre column in Etapes.csv and Title metadata in both PNGs without drawing on the image. To share a copy without titles, select the removal option in Title…. It also removes PNG text, EXIF and time fields. Review visible content and other files separately. Sessions without titles use seven columns.
@@ -70,7 +78,7 @@ Check the suggested replacements, especially when text moves or is hard to read.
 
 Protect the originals and backups. They may retain unmasked data. Local profiles use Windows account protection. A password-protected export can include sensitive search terms. Send its password separately. Marker style files and import history are separate from OCR profiles.
 
-The [dependency inventory](lambda-it-mu_Dependances_ClickBadge_v1.47.0.json) lists direct references, native imports and local resources. The application, translations, practice pages and guides work offline.
+The [dependency inventory](lambda-it-mu_Dependances_ClickBadge_v1.48.0.json) lists direct references, native imports and local resources. The application, translations, practice pages and guides work offline.
 
 ## Command line
 

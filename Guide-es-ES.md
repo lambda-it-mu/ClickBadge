@@ -1,12 +1,12 @@
 # <img src="ClickBadge.svg" width="48" height="48" align="middle" alt=""> ClickBadge — Guía de usuario
 
-WINDOWS 64-BIT / VERSIÓN 1.47.0
+WINDOWS 64-BIT / VERSIÓN 1.48.0
 
 Documente un procedimiento, marque los clics y oculte los datos sensibles antes de compartir las capturas.
 
 Extraiga el ZIP y abra [Guide-es-ES.html](Guide-es-ES.html) para consultar la guía sin conexión o [Essai-es-ES.html](Essai-es-ES.html) para practicar.
 
-[Français](Guide.md) · [English (United States)](Guide-en-US.md) · [Deutsch (Deutschland)](Guide-de-DE.md) · [Português (Portugal)](Guide-pt-PT.md) · [Primera captura](#first) · [Modos de captura](#sources) · [Idioma y configuración](#settings) · [Atajos de teclado](#keys) · [Ordenar y recortar](#edit) · [Marcas y colores](#markers) · [Compartir estilos y deshacer importaciones](#styles) · [Ocultar o reemplazar datos](#mask) · [Reconocimiento local de texto](#ocr) · [Perfiles y reglas OCR](#profiles) · [Sitios, aplicaciones y capturas](#links) · [Compartir perfiles protegidos](#share) · [Guardar y verificar](#files) · [Línea de comandos y ayuda](#cli)
+[Français](Guide.md) · [English (United States)](Guide-en-US.md) · [Deutsch (Deutschland)](Guide-de-DE.md) · [Português (Portugal)](Guide-pt-PT.md) · [Primera captura](#first) · [Modos de captura](#sources) · [Idioma y configuración](#settings) · [Atajos de teclado](#keys) · [Ordenar y recortar](#edit) · [Compartir estilos de texto](#text-styles) · [Marcas y colores](#markers) · [Compartir estilos y deshacer importaciones](#styles) · [Ocultar o reemplazar datos](#mask) · [Reconocimiento local de texto](#ocr) · [Perfiles y reglas OCR](#profiles) · [Sitios, aplicaciones y capturas](#links) · [Compartir perfiles protegidos](#share) · [Guardar y verificar](#files) · [Línea de comandos y ayuda](#cli)
 
 <a name="first"></a>
 
@@ -184,6 +184,24 @@ En Texto…, selecciona una anotación, ajusta su aspecto y pulsa Guardar como�
 [![Reutilizar un estilo de anotación](es-ES-Style-texte.png)](es-ES-Style-texte.png)
 
 _Reutilizar un estilo de anotación_
+
+<a name="text-styles"></a>
+
+### Exportar estilos de texto
+
+En «Texto…», elija «Gestionar → Exportar estilos…». Marque los estilos guardados que desee compartir, compruebe la vista previa y pulse «Exportar…». Elija un nombre nuevo para el archivo `.cbtextstyles`. Solo contiene los nombres y el formato de los estilos seleccionados en texto sin cifrar. Revise los nombres antes de compartirlo. Los textos de las anotaciones, sus posiciones, las capturas y los perfiles OCR permanecen en su equipo.
+
+[![Exportar estilos de texto](es-ES-Partage-texte.png)](es-ES-Partage-texte.png)
+
+_Exportar estilos de texto_
+
+### Importar estilos de texto
+
+En ClickBadge 1.48.0 o posterior, elija «Texto… → Gestionar → Importar estilos…» y abra el archivo `.cbtextstyles`. Marque los estilos que desee importar. Se omiten los estilos idénticos con el mismo nombre. Si cambia el formato, compare las vistas previas y elija «Crear copia» (opción inicial), «Conservar» o «Reemplazar». «Todos los conflictos» permite aplicar una acción común y ajustarla en cada fila. Al confirmar, los estilos se guardan de inmediato en la biblioteca. Los reemplazos son definitivos. Para aplicar un estilo a una anotación, selecciónelo en la lista «Estilo».
+
+[![Importar estilos de texto](es-ES-Import-texte.png)](es-ES-Import-texte.png)
+
+_Importar estilos de texto_
 
 <a name="markers"></a>
 
@@ -528,4 +546,4 @@ _Licencia GPL v3 · Abrir la imagen ampliada_
 
 ---
 
-ClickBadge 1.47.0 · © 2026 lambda-it-mu · Windows 11 x64
+ClickBadge 1.48.0 · © 2026 lambda-it-mu · Windows 11 x64

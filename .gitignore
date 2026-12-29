@@ -27,7 +27,7 @@
 /tests/*
 !/tests/*.cs
 !/tests/Verifier-Dependances.ps1
-!/lambda-it-mu_Dependances_ClickBadge_v1.47.0.json
+!/lambda-it-mu_Dependances_ClickBadge_v1.48.0.json
 
 !/Apercu-masquage.png
 !/Apercu-OCR.png
@@ -76,6 +76,8 @@
 !/Remplacement.png
 !/Renommage-profil.png
 !/Tri.png
+!/Import-texte.png
+!/Partage-texte.png
 !/Style-texte.png
 !/Texte.png
 !/Titre.png
@@ -135,6 +137,8 @@
 !/en-US-Styles-export.png
 !/en-US-Styles-import.png
 !/en-US-Tri.png
+!/en-US-Import-texte.png
+!/en-US-Partage-texte.png
 !/en-US-Style-texte.png
 !/en-US-Texte.png
 !/en-US-Titre.png
@@ -188,6 +192,8 @@
 !/es-ES-Styles-export.png
 !/es-ES-Styles-import.png
 !/es-ES-Tri.png
+!/es-ES-Import-texte.png
+!/es-ES-Partage-texte.png
 !/es-ES-Style-texte.png
 !/es-ES-Texte.png
 !/es-ES-Titre.png
@@ -241,6 +247,8 @@
 !/de-DE-Styles-export.png
 !/de-DE-Styles-import.png
 !/de-DE-Tri.png
+!/de-DE-Import-texte.png
+!/de-DE-Partage-texte.png
 !/de-DE-Style-texte.png
 !/de-DE-Texte.png
 !/de-DE-Titre.png
@@ -294,6 +302,8 @@
 !/pt-PT-Styles-export.png
 !/pt-PT-Styles-import.png
 !/pt-PT-Tri.png
+!/pt-PT-Import-texte.png
+!/pt-PT-Partage-texte.png
 !/pt-PT-Style-texte.png
 !/pt-PT-Texte.png
 !/pt-PT-Titre.png

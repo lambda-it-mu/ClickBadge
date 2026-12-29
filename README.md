@@ -28,6 +28,14 @@ Pour rouvrir une session avec titres, utilisez ClickBadge 1.45 ou ultérieur. Po
 
 Dans « Texte… », sélectionnez une légende, réglez son apparence et cliquez sur « Enregistrer sous… ». Donnez un nom au style, par exemple « Conseil », puis cliquez sur « Créer ». Dans une autre session, sélectionnez la légende à modifier et choisissez « Conseil » dans la liste « Style ». Vérifiez le cadrage et cliquez sur « Appliquer ». Le style reprend la police, la taille, les couleurs du texte et du fond, la transparence, la bordure et la présence de la flèche. Le texte et les positions restent propres à la légende. « Réglages à l’ouverture » restaure son apparence initiale. « Gérer » permet de mettre à jour, renommer ou supprimer un style. Ces opérations sont immédiates et préservent les sessions enregistrées. Les styles sont conservés dans le fichier local styles-textes.txt du compte Windows.
 
+### Exporter des styles de texte
+
+Dans « Texte… », ouvrez « Gérer → Exporter des styles… ». Cochez les styles enregistrés à partager, vérifiez l’aperçu puis cliquez sur « Exporter… ». Choisissez un nouveau nom de fichier `.cbtextstyles`. Ce fichier contient en clair uniquement les noms et la mise en forme des styles cochés. Vérifiez les noms avant de le transmettre. Les légendes, leurs positions, les captures et les profils OCR restent sur votre poste. [Partager des styles de texte](Guide.md#text-styles)
+
+### Importer des styles de texte
+
+Dans ClickBadge 1.48.0 ou version ultérieure, ouvrez « Texte… → Gérer → Importer des styles… » et choisissez le fichier `.cbtextstyles`. Cochez les styles à importer. Les styles identiques de même nom sont ignorés. Si le contenu diffère, comparez les aperçus et choisissez « Créer une copie » (choix initial), « Conserver » ou « Remplacer ». « Tous les conflits » permet un choix commun que vous pouvez ajuster ligne par ligne. Confirmez l’import pour enregistrer immédiatement les styles dans votre bibliothèque. Un remplacement est définitif. Pour appliquer un style à une légende, sélectionnez-le dans la liste « Style ».
+
 ## Titre de la capture
 
 Dans « Modifier les captures », sélectionnez une ou plusieurs lignes à garder avec Ctrl ou Maj puis cliquez sur « Titre… ». Saisissez jusqu’à 200 caractères et cliquez sur « Appliquer ». Le titre accompagne la capture lors du tri et du recadrage. « Créer une copie triée » enregistre la colonne Titre dans Etapes.csv et la métadonnée Title dans les PNG des deux dossiers, sans écrire sur l’image. Pour partager une copie sans titres, cochez le retrait des métadonnées dans « Titre… ». Cette option retire aussi les champs texte, EXIF et date des PNG. Vérifiez séparément le contenu visible et les autres fichiers. Les sessions sans titre utilisent sept colonnes.
@@ -297,7 +305,7 @@ Le fichier local `%LOCALAPPDATA%\ClickBadge\theme.txt` ne contient que le choix 
 
 ## Dépendances et fonctionnement hors ligne
 
-L’[inventaire des dépendances directes](lambda-it-mu_Dependances_ClickBadge_v1.47.0.json) est produit à partir des métadonnées de l’exécutable, des références du compilateur et des ressources HTML. Il ne recense pas les dépendances internes de Windows. Les numéros des références WinRT et .NET sont ceux des contrats du binaire. Les mises à jour des composants sont gérées sur le poste.
+L’[inventaire des dépendances directes](lambda-it-mu_Dependances_ClickBadge_v1.48.0.json) est produit à partir des métadonnées de l’exécutable, des références du compilateur et des ressources HTML. Il ne recense pas les dépendances internes de Windows. Les numéros des références WinRT et .NET sont ceux des contrats du binaire. Les mises à jour des composants sont gérées sur le poste.
 
 | Composant | Usage |
 | --- | --- |
@@ -349,7 +357,7 @@ try {
 
 Dans des dossiers vierges distincts, `& $tests en-US` et `& $tests en-US ocr` exécutent les contrôles en anglais américain. Remplacez `en-US` par `es-ES`, `de-DE` ou `pt-PT` pour les autres traductions. `& $tests language` vérifie la sélection de langue, sa mémorisation et le changement de langue depuis les paramètres. `& $tests ocrlanguage` vérifie les moteurs OCR installés, le choix régional et le repli. `& $tests profileui` contrôle l’association d’une langue à un profil et la reconnaissance multisite sur un bureau interactif. `.\tests\Verifier-Langues.ps1` contrôle les traductions et les paramètres de format.
 
-Les options `noteui`, `titleui` et `stylenoteui` couvrent les légendes, les titres et les styles de texte. Pour vérifier la persistance des styles entre deux processus, lancez `notestyles save` puis `notestyles open` dans le même dossier de test vierge.
+Les options `noteui`, `titleui`, `stylenoteui` et `textshareui` couvrent les légendes, les titres, les styles de texte et leur partage. Dans un dossier de test vierge contenant uniquement un export `styles.cbtextstyles`, `textfile` importe les styles puis les réexporte dans `copy.cbtextstyles` pour comparer les deux fichiers. Pour vérifier la persistance des styles entre deux processus, lancez `notestyles save` puis `notestyles open` dans le même dossier de test vierge.
 
 Les options `zoneui` et `triui` testent respectivement la capture de deux fenêtres de démonstration superposées et l’éditeur de tri. Utilisez un répertoire vierge pour chaque série.
 

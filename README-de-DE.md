@@ -27,6 +27,14 @@ Aktivieren Sie unter Aufnahmen bearbeiten eine Zeile und wählen Sie „Text…�
 
 Wählen Sie unter „Text…“ eine Anmerkung, passen Sie die Darstellung an und klicken Sie auf „Speichern unter…“. Geben Sie einen Namen wie „Tipp“ ein und klicken Sie auf „Erstellen“. Wählen Sie in einer anderen Sitzung die Anmerkung und unter „Stil“ den Eintrag „Tipp“. Prüfen Sie den Bildausschnitt und klicken Sie auf „Anwenden“. Der Stil enthält Schriftart, Größe, Text- und Hintergrundfarbe, Transparenz, Rahmen und Pfeiloption. Text und Positionen bleiben erhalten. „Ausgangswerte“ stellt die ursprüngliche Darstellung wieder her. Unter „Verwalten“ können Sie Stile aktualisieren, umbenennen oder löschen. Änderungen werden sofort gespeichert. Gespeicherte Sitzungen bleiben unverändert. Die Stile liegen in der lokalen Datei styles-textes.txt Ihres Windows-Kontos.
 
+### Textstile exportieren
+
+Wählen Sie unter „Text…“ den Eintrag „Verwalten → Stile exportieren…“. Markieren Sie die gewünschten gespeicherten Stile, prüfen Sie die Vorschau und klicken Sie auf „Exportieren…“. Wählen Sie einen neuen Dateinamen mit der Endung `.cbtextstyles`. Die Datei enthält ausschließlich die Namen und Formatierungen der ausgewählten Stile im Klartext. Prüfen Sie die Namen vor der Weitergabe. Beschriftungen, Positionen, Bildschirmaufnahmen und OCR-Profile bleiben auf Ihrem Computer. [Textstile teilen](Guide-de-DE.md#text-styles)
+
+### Textstile importieren
+
+Wählen Sie in ClickBadge ab Version 1.48.0 „Text… → Verwalten → Stile importieren…“ und öffnen Sie die `.cbtextstyles`-Datei. Markieren Sie die gewünschten Stile. Identische Stile mit gleichem Namen werden übersprungen. Bei unterschiedlicher Formatierung vergleichen Sie die Vorschauen und wählen „Kopie erstellen“ (Voreinstellung), „Behalten“ oder „Ersetzen“. Über „Alle Konflikte“ können Sie eine gemeinsame Aktion festlegen und einzelne Zeilen anpassen. Nach der Bestätigung werden die Stile sofort in der Bibliothek gespeichert. Ersetzungen sind endgültig. Wählen Sie einen Stil in der Liste „Stil“, um ihn auf die Beschriftung anzuwenden.
+
 ## Titel der Aufnahme
 
 Wählen Sie unter Aufnahmen bearbeiten mit Strg oder Umschalt die gewünschten Zeilen und klicken Sie auf „Titel…“. Geben Sie bis zu 200 Zeichen ein und klicken Sie auf „Anwenden“. Der Titel bleibt beim Sortieren und Zuschneiden erhalten. Eine sortierte Kopie speichert die Spalte Titre in Etapes.csv und das Metadatenfeld Title in beiden PNGs, ohne den Titel ins Bild zu zeichnen. Für eine Kopie ohne Titel wählen Sie die Option zum Entfernen unter „Titel…“. Auch Text-, EXIF- und Zeitangaben der PNGs werden entfernt. Prüfen Sie sichtbare Inhalte und andere Dateien separat. Sitzungen ohne Titel verwenden sieben Spalten.
@@ -81,7 +89,7 @@ Verwenden Sie eine Option pro Aufruf. `-check` prüft die lokalen Voraussetzunge
 
 ## Kompilieren und testen
 
-Schließen Sie ClickBadge und führen Sie diese Befehle in PowerShell ab 7.2 im Projektordner aus. Der Compiler verwendet .NET Framework und Windows-Metadaten. Die Übersetzungen sind im Programm enthalten. Anwendung und Anleitung funktionieren offline. Siehe [Abhängigkeiten](lambda-it-mu_Dependances_ClickBadge_v1.47.0.json).
+Schließen Sie ClickBadge und führen Sie diese Befehle in PowerShell ab 7.2 im Projektordner aus. Der Compiler verwendet .NET Framework und Windows-Metadaten. Die Übersetzungen sind im Programm enthalten. Anwendung und Anleitung funktionieren offline. Siehe [Abhängigkeiten](lambda-it-mu_Dependances_ClickBadge_v1.48.0.json).
 
 ```powershell
 .\src\Compiler.cmd

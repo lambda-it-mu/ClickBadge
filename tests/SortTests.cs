@@ -1,3 +1,5 @@
+using MarkerExchangeWindow = StyleExchangeWindow<MarkerStyle>;
+using MarkerTransfer = StyleTransfer<MarkerStyle>;
 using System;
 using System.IO;
 using System.Drawing;
@@ -555,6 +557,160 @@ class SortTests {
         try{CommandLine.CanStore(guide,false);Check(false,"fichier à la place du dossier");}
         catch(IOException){Check(true,"dossier invalide détecté");}
     }
+    static void TextExchangeTests(){
+        string original=Environment.CurrentDirectory;
+        string folder=Directory.CreateDirectory(Path.GetFullPath("demo-partage-texte-"+Guid.NewGuid().ToString("N"))).FullName;
+        try{
+            Environment.CurrentDirectory=folder;
+            var sender=new NoteLibrary();
+            var n=new TextNote{Text="Légende privée",Face=2,Size=28,Ink=Color.SteelBlue,Paper=Color.Ivory,
+                Transparent=true,Arrow=true,Border=false,Position=new Point(123,456),Tip=new Point(255,773)};
+            var style=new NoteStyle(n);
+            var plain=new NoteStyle(new TextNote());
+            sender.Create("Légende",style);sender.Create("Guide",plain);sender.Create("Privé",plain);
+            var chosen=sender.ExportList().Where(e=>e.Name!="Privé").ToArray();
+            string file=Path.Combine(folder,"test.cbtextstyles");
+            NoteLibrary.Export(file,chosen);
+            string data=File.ReadAllText(file);
+            Check(data=="ClickBadge-TextStyles/1\t2\nGuide\t"+plain.Encode()+"\nLégende\t"+style.Encode()+"\n",
+                "uniquement noms et mise en forme des styles cochés");
+            ExpectFailure(()=>NoteLibrary.Export(file,chosen),"fichier existant protégé");
+            ExpectFailure(()=>NoteLibrary.Export(file,new StyleTransfer<NoteStyle>[0]),"export de texte vide refusé");
+            ExpectBadFrame(()=>NoteLibrary.Export(file+".cbstyles",chosen),"extension réservée aux repères");
+            Check(File.ReadAllText(file)==data&&!Directory.GetFiles(folder,"*.tmp").Any(),"export existant intact et propre");
+            Environment.CurrentDirectory=Directory.CreateDirectory(Path.Combine(folder,"cible")).FullName;
+            var recipient=new NoteLibrary();
+            var incoming=recipient.PreviewImport(file);
+            Check(incoming.Length==2&&incoming.All(x=>x.Action==MarkerAction.Add)&&!recipient.Names.Any(),"aperçu sans écriture");
+            recipient.Import(incoming.Where(x=>x.Name=="Guide").ToArray());
+            recipient.Create("LÉGENDE",plain);
+            var draft=recipient.PreviewImport(file);
+            Check(draft[0].Skipped&&!draft[0].Conflict&&draft[1].Conflict&&draft[1].Target=="Légende (2)","doublon ignoré et conflit insensible à la casse");
+            var stale=new NoteLibrary();
+            recipient.Import(new[]{draft[1]});
+            Check(recipient.Get("Légende").Encode()==plain.Encode()&&new NoteLibrary().Get("Légende (2)").Encode()==style.Encode(),
+                "copie persistante et original inchangé");
+            Check(recipient.PreviewImport(file).All(x=>x.Skipped),"second import sans doublon");
+            ExpectFailure(()=>stale.Import(new[]{draft[1]}),"concurrence détectée");
+            recipient.Import(new[]{draft[1].Resolve(MarkerAction.Replace)});
+            Check(new NoteLibrary().Get("Légende").Encode()==style.Encode(),"remplacement explicite");
+            ExpectFailure(()=>recipient.Import(new[]{draft[1].Resolve(MarkerAction.Replace)}),"remplacement périmé refusé");
+            var before=StyleFiles.Read(NoteLibrary.FileName);
+            string broken="test.cbtextstyles";
+            foreach(string invalid in new[]{data.TrimEnd(),data.Replace("/1\t","/2\t"),data.Replace("\t2\n","\t1\n"),
+                data.Replace("Légende","GUIDE"),data.Replace("Calibri","Unknown"),data.Replace("|28|","|73|"),data.Replace("|0|1|1","|0|1|X"),
+                data.Replace("#","!"),data.Replace("Légende"," Légende"),data+"extra\n",new string('x',StyleFiles.MaxBytes+129)}){
+                File.WriteAllText(broken,invalid);
+                ExpectBadFrame(()=>recipient.PreviewImport(broken),"fichier incomplet ou non conforme refusé");
+            }
+            File.WriteAllBytes(broken,new byte[]{255,255,10});
+            bool rejected=false;
+            try{recipient.PreviewImport(broken);}catch(System.Text.DecoderFallbackException){rejected=true;}
+            Check(rejected,"UTF-8 strict");
+            MarkerLibrary.Export("repere.cbstyles",new[]{new MarkerTransfer("Guide",MarkerStyle.Standard)});
+            File.Copy("repere.cbstyles",broken,true);
+            ExpectBadFrame(()=>recipient.PreviewImport(broken),"fichier de repères renommé refusé");
+            Check(before==StyleFiles.Read(NoteLibrary.FileName)&&!new MarkerLibrary().Names.Any(),"bibliothèques intactes après erreurs");
+        }finally{Environment.CurrentDirectory=original;}
+    }
+    static async Task TextExchangeVisual(Form parent){
+        string original=Environment.CurrentDirectory;
+        string root=Directory.CreateDirectory(Path.GetFullPath("demo-partage-"+Guid.NewGuid().ToString("N"))).FullName;
+        string file=Path.Combine(root,"styles.cbtextstyles");
+        string tip=UiSample.In("Conseil","Tip","Consejo","Tipp","Sugestão");
+        string title=UiSample.In("Titre","Title","Título","Titel","Título");
+        string step=UiSample.In("Étape","Step","Paso","Schritt","Passo");
+        string other=UiSample.In("Brouillon","Draft","Borrador","Entwurf","Rascunho");
+        var teal=new NoteStyle(new TextNote{Face=0,Size=22,Ink=Color.FromArgb(0,82,83),Paper=Color.FromArgb(213,250,242),Arrow=true});
+        var blue=new NoteStyle(new TextNote{Face=4,Size=26,Ink=Color.White,Paper=Color.FromArgb(21,69,127),Border=false});
+        var plain=new NoteStyle(new TextNote());
+        try{
+            Environment.CurrentDirectory=Directory.CreateDirectory(Path.Combine(root,"source")).FullName;
+            var sender=new NoteLibrary();
+            sender.Create(tip,teal);sender.Create(title,blue);sender.Create(step,plain);sender.Create(other,plain);
+            using(var export=new StyleExchangeWindow<NoteStyle>(sender,sender.ExportList(),false,tip)){
+                export.Show(parent);await Task.Delay(280);
+                Check(export.Selection().Single().Name==tip,"présélection du style courant");
+                export.SelectStyles(false);
+                Check(!Field<Button>(export,"accept").Enabled,"aucun export sans sélection");
+                export.SelectStyles(true);
+                var grid=Field<DataGridView>(export,"grid");
+                grid.Rows[Array.IndexOf(sender.Names.ToArray(),other)].Cells[0].Value=false;
+                Check(export.Count==3,"export sélectif");
+                await Task.Delay(220);
+                using(var image=await new Source(Target.Demo(export.Handle),false).Take(true,null,false))
+                    image.Image.Save(Path.Combine(original,"texte-export.png"),ImageFormat.Png);
+                NoteLibrary.Export(file,export.Selection());export.Close();
+            }
+            Environment.CurrentDirectory=Directory.CreateDirectory(Path.Combine(root,"cible")).FullName;
+            using(var shot=new CaptureSession(Sample(Path.Combine(root,Guid.NewGuid().ToString("N")),false)).Rows[0].Clean())
+            using(var editor=new NoteWindow(shot,new TextNote[0])){
+                editor.Show(parent);await Task.Delay(200);
+                var menu=Field<ContextMenuStrip>(editor,"menu");
+                Check(Field<Button>(editor,"manage").Enabled&&menu.Items[5].Enabled&&!menu.Items[4].Enabled&&!menu.Items[2].Enabled,
+                    "import accessible avec bibliothèque vide");
+                Field<Button>(editor,"remove").PerformClick();
+                Check(Field<Button>(editor,"manage").Enabled&&menu.Items[5].Enabled&&!menu.Items[0].Enabled,"import sans annotation");
+                editor.Close();
+            }
+            var book=new NoteLibrary();
+            book.Create(tip,plain);book.Create(step,plain);
+            var rows=book.PreviewImport(file);
+            int i=Array.FindIndex(rows,r=>r.Name==tip);
+            using(var dialog=new StyleExchangeWindow<NoteStyle>(book,rows,true)){
+                dialog.Show(parent);await Task.Delay(320);
+                var grid=Field<DataGridView>(dialog,"grid");
+                grid.CurrentCell=grid.Rows[i].Cells[1];
+                Check(dialog.Count==2&&Field<PictureBox>(dialog,"localPreview").Visible&&Field<PictureBox>(dialog,"preview").Visible,"comparaison des textes");
+                ChooseImport(grid,i,I18n.T("Conserver"));
+                Check(dialog.Selection().Single().Name==title,"conservation locale");
+                ChooseImport(grid,i,I18n.T("Remplacer"));
+                Check(Field<Button>(dialog,"accept").Text.Contains("(1)"),"remplacement signalé");
+                ChooseImport(grid,i,I18n.T("Créer une copie"));
+                grid.CurrentCell=grid.Rows[i].Cells[1];await Task.Delay(250);
+                using(var image=await new Source(Target.Demo(dialog.Handle),false).Take(true,null,false))
+                    image.Image.Save(Path.Combine(original,"texte-import.png"),ImageFormat.Png);
+                Field<Button>(dialog,"accept").PerformClick();
+                Check(dialog.DialogResult==DialogResult.OK&&new NoteLibrary().Get(tip+" (2)").Encode()==teal.Encode(),"copie enregistrée");
+            }
+            var note=new TextNote{Text="Guide",Position=new Point(16,25),Tip=new Point(235,132)};
+            using(var shot=new CaptureSession(Sample(Path.Combine(root,Guid.NewGuid().ToString("N")),false)).Rows[0].Clean())
+            using(var editor=new NoteWindow(shot,new[]{note})){
+                editor.Show(parent);await Task.Delay(160);
+                var presets=Field<ComboBox>(editor,"presets");
+                Check(editor.Result[0].Encode()==note.Encode()&&presets.Items.Count==5,"styles disponibles sans modifier la légende");
+                presets.SelectedIndex=presets.Items.IndexOf(tip+" (2)");
+                Check(new NoteStyle(editor.Result[0]).Encode()==teal.Encode()&&editor.Result[0].Text==note.Text,"style importé applicable");
+                bool shown=false;
+                using(var timer=new System.Windows.Forms.Timer{Interval=150}){
+                    timer.Tick+=(s,e)=>{
+                        var window=Application.OpenForms.OfType<StyleExchangeWindow<NoteStyle>>().FirstOrDefault();
+                        if(window==null)return;
+                        timer.Stop();
+                        shown=window.Selection().Single().Name==tip+" (2)";
+                        ((Button)window.CancelButton).PerformClick();
+                    };
+                    timer.Start();
+                    Field<ContextMenuStrip>(editor,"menu").Items[4].PerformClick();
+                }
+                Check(shown&&new NoteStyle(editor.Result[0]).Encode()==teal.Encode(),"annulation depuis le menu sans effet");
+                editor.Close();
+            }
+            book.Update(title,plain);
+            MarkerConflictPreference.Save(MarkerAction.Replace);
+            using(var dialog=new StyleExchangeWindow<NoteStyle>(book,book.PreviewImport(file),true)){
+                dialog.Show(parent);await Task.Delay(180);
+                Check(dialog.Selection().Single().Action==MarkerAction.Copy,"préférence des repères sans effet sur les textes");
+                var menu=Field<ContextMenuStrip>(dialog,"conflictMenu");
+                menu.Items[1].PerformClick();
+                Check(dialog.Selection().Count(x=>x.Action==MarkerAction.Replace)==2,"remplacement collectif");
+                ChooseImport(Field<DataGridView>(dialog,"grid"),i,I18n.T("Conserver"));
+                Check(dialog.Selection().Single().Name==title,"exception individuelle au choix collectif");
+                ((Button)dialog.CancelButton).PerformClick();
+                Check(new NoteLibrary().Get(title).Encode()==plain.Encode(),"import annulé sans écriture");
+            }
+        }finally{Environment.CurrentDirectory=original;}
+    }
     static void NoteStyleTests(){
         string home=Environment.CurrentDirectory;
         string folder=Path.GetFullPath("demo-style-texte-"+Guid.NewGuid().ToString("N"));
@@ -826,7 +982,7 @@ class SortTests {
         }
     }
     static void Run(){
-        NoteStyleTests();NoteTests();TitleTests();
+        TextExchangeTests();NoteStyleTests();NoteTests();TitleTests();
         TestCommands();
         string account=Path.GetFullPath("demo-account-"+Guid.NewGuid().ToString("N"));
         string current=Path.Combine(account,"ClickBadge"),compatible=Path.Combine(account,"CaptureGuide");
@@ -1888,6 +2044,17 @@ class SortTests {
             else Check(MarkerConflictPreference.Load()==MarkerAction.Replace,"préférence retrouvée dans un autre processus");
             return;
         }
+        if(args.Length==1&&args[0]=="textfile"){
+            var presets=new NoteLibrary();
+            var incoming=presets.PreviewImport("styles.cbtextstyles");
+            Check(incoming.All(row=>!row.Skipped&&!row.Conflict),"styles à ajouter");
+            presets.Import(incoming);
+            var reloaded=new NoteLibrary();
+            Check(reloaded.PreviewImport("styles.cbtextstyles").All(row=>row.Skipped&&!row.Conflict),"réouverture sans doublon");
+            NoteLibrary.Export("copy.cbtextstyles",reloaded.ExportList().Where(row=>incoming.Any(x=>x.Name==row.Name)).ToArray());
+            Check(File.ReadAllBytes("styles.cbtextstyles").SequenceEqual(File.ReadAllBytes("copy.cbtextstyles")),"réexport identique");
+            return;
+        }
         if(args.Length==2&&args[0]=="notestyles"){
             var presets=new NoteLibrary();
             var sample=new NoteStyle(new TextNote{Size=23,Face=3,Ink=Color.Teal,Transparent=true,Arrow=true});
@@ -1918,6 +2085,7 @@ class SortTests {
                 if(args[0]=="placement"||args[0]=="allui")await PlacementVisual(host);
                 if(args[0]=="profileui")await OcrTests.ProfileLanguageVisual(host);
                 else if(args[0]=="zoneui")await AreaVisual();
+                else if(args[0]=="textshareui")await TextExchangeVisual(host);
                 else if(args[0]=="stylenoteui")await StyleNoteVisual(host);
                 else if(args[0]=="noteui")await NoteVisual(host);
                 else if(args[0]=="titleui")await TitleVisual(host);

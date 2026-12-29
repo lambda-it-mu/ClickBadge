@@ -1,3 +1,5 @@
+using MarkerExchangeWindow = StyleExchangeWindow<MarkerStyle>;
+using MarkerTransfer = StyleTransfer<MarkerStyle>;
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -20,10 +22,10 @@ sealed partial class MarkerLibrary {
         }
     }
     ImportStep[] undo=new ImportStep[0];
-    internal int UndoCount {get{return undo.Length;}}
+    public int UndoCount {get{return undo.Length;}}
     internal bool CanUndo {get{return UndoCount>0;}}
     internal bool UndoTouches(string name){return name!=null&&undo.Any(step=>step.Previous.ContainsKey(name));}
-    internal string HistoryLabel(int index){
+    public string HistoryLabel(int index){
         var step=undo[index];
         string date=step.UtcTicks==0?I18n.T("Date inconnue"):new DateTime(step.UtcTicks,DateTimeKind.Utc).ToLocalTime()
             .ToString(I18n.T("dd/MM/yyyy HH:mm:ss"),CultureInfo.InvariantCulture);
@@ -130,12 +132,12 @@ sealed partial class MarkerLibrary {
         for(int i=0;i<count;i++)foreach(var pair in undo[i].Previous)changes[pair.Key]=pair.Value;
         return changes;
     }
-    internal MarkerTransfer[] UndoPreview(int count=1){
+    public MarkerTransfer[] UndoPreview(int count=1){
         return ChangesFor(count).Where(p=>p.Value==null||p.Value.Encode()!=items[p.Key].Encode())
             .Select(p=>p.Value==null?new MarkerTransfer(p.Key,items[p.Key]):
             new MarkerTransfer(p.Key,p.Value,p.Key,items[p.Key])).ToArray();
     }
-    internal void UndoImport(int count=1){
+    public void UndoImport(int count=1){
         var next=new SortedDictionary<string,MarkerStyle>(items,items.Comparer);
         foreach(var change in ChangesFor(count)){
             if(change.Value==null)next.Remove(change.Key);
