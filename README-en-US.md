@@ -33,6 +33,10 @@ In “Text…”, choose “Manage → Export styles…”. Check the saved styl
 
 In ClickBadge 1.48.0 or later, choose “Text… → Manage → Import styles…” and open the `.cbtextstyles` file. Check the styles to import. Identical styles with the same name are skipped. If the formatting differs, compare previews and select “Create a copy” (default), “Keep”, or “Replace”. Use “All conflicts” to set a common action and adjust individual rows. Confirm to save the styles to your library immediately. Replacements are permanent. To apply a style to a caption, select it in the “Style” list.
 
+### Choose a default action for text styles
+
+In “Settings → Default actions for import conflicts”, set “Text annotation styles” to “Create a copy”, “Keep”, or “Replace”. ClickBadge saves the choice immediately for your Windows account, independently of marker styles. It applies to same-name styles with different formatting. By default, ClickBadge suggests a numbered copy or keeps an identical copy if one already exists. You can adjust individual rows before confirming the import without changing your preference.
+
 ## Screenshot title
 
 In Edit screenshots, select rows to keep with Ctrl or Shift and click Title…. Enter up to 200 characters and click Apply. Titles follow screenshots when sorted or cropped. Create a sorted copy saves the Titre column in Etapes.csv and Title metadata in both PNGs without drawing on the image. To share a copy without titles, select the removal option in Title…. It also removes PNG text, EXIF and time fields. Review visible content and other files separately. Sessions without titles use seven columns.
@@ -78,7 +82,7 @@ Check the suggested replacements, especially when text moves or is hard to read.
 
 Protect the originals and backups. They may retain unmasked data. Local profiles use Windows account protection. A password-protected export can include sensitive search terms. Send its password separately. Marker style files and import history are separate from OCR profiles.
 
-The [dependency inventory](lambda-it-mu_Dependances_ClickBadge_v1.48.0.json) lists direct references, native imports and local resources. The application, translations, practice pages and guides work offline.
+The [dependency inventory](lambda-it-mu_Dependances_ClickBadge_v1.49.0.json) lists direct references, native imports and local resources. The application, translations, practice pages and guides work offline.
 
 ## Command line
 

@@ -35,6 +35,10 @@ Wählen Sie unter „Text…“ den Eintrag „Verwalten → Stile exportieren�
 
 Wählen Sie in ClickBadge ab Version 1.48.0 „Text… → Verwalten → Stile importieren…“ und öffnen Sie die `.cbtextstyles`-Datei. Markieren Sie die gewünschten Stile. Identische Stile mit gleichem Namen werden übersprungen. Bei unterschiedlicher Formatierung vergleichen Sie die Vorschauen und wählen „Kopie erstellen“ (Voreinstellung), „Behalten“ oder „Ersetzen“. Über „Alle Konflikte“ können Sie eine gemeinsame Aktion festlegen und einzelne Zeilen anpassen. Nach der Bestätigung werden die Stile sofort in der Bibliothek gespeichert. Ersetzungen sind endgültig. Wählen Sie einen Stil in der Liste „Stil“, um ihn auf die Beschriftung anzuwenden.
 
+### Standardaktion für Textstile auswählen
+
+Wählen Sie unter „Einstellungen → Standardaktionen bei Importkonflikten“ für „Stile für Textanmerkungen“ die Option „Kopie erstellen“, „Behalten“ oder „Ersetzen“. ClickBadge speichert die Einstellung sofort für Ihr Windows-Konto, unabhängig von den Markierungsstilen. Sie gilt für gleichnamige Stile mit unterschiedlicher Formatierung. Standardmäßig schlägt ClickBadge eine nummerierte Kopie vor oder behält eine bereits vorhandene identische Kopie. Sie können einzelne Zeilen vor der Bestätigung anpassen, ohne die Einstellung zu ändern.
+
 ## Titel der Aufnahme
 
 Wählen Sie unter Aufnahmen bearbeiten mit Strg oder Umschalt die gewünschten Zeilen und klicken Sie auf „Titel…“. Geben Sie bis zu 200 Zeichen ein und klicken Sie auf „Anwenden“. Der Titel bleibt beim Sortieren und Zuschneiden erhalten. Eine sortierte Kopie speichert die Spalte Titre in Etapes.csv und das Metadatenfeld Title in beiden PNGs, ohne den Titel ins Bild zu zeichnen. Für eine Kopie ohne Titel wählen Sie die Option zum Entfernen unter „Titel…“. Auch Text-, EXIF- und Zeitangaben der PNGs werden entfernt. Prüfen Sie sichtbare Inhalte und andere Dateien separat. Sitzungen ohne Titel verwenden sieben Spalten.
@@ -89,7 +93,7 @@ Verwenden Sie eine Option pro Aufruf. `-check` prüft die lokalen Voraussetzunge
 
 ## Kompilieren und testen
 
-Schließen Sie ClickBadge und führen Sie diese Befehle in PowerShell ab 7.2 im Projektordner aus. Der Compiler verwendet .NET Framework und Windows-Metadaten. Die Übersetzungen sind im Programm enthalten. Anwendung und Anleitung funktionieren offline. Siehe [Abhängigkeiten](lambda-it-mu_Dependances_ClickBadge_v1.48.0.json).
+Schließen Sie ClickBadge und führen Sie diese Befehle in PowerShell ab 7.2 im Projektordner aus. Der Compiler verwendet .NET Framework und Windows-Metadaten. Die Übersetzungen sind im Programm enthalten. Anwendung und Anleitung funktionieren offline. Siehe [Abhängigkeiten](lambda-it-mu_Dependances_ClickBadge_v1.49.0.json).
 
 ```powershell
 .\src\Compiler.cmd

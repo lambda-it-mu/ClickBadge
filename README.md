@@ -36,6 +36,10 @@ Dans « Texte… », ouvrez « Gérer → Exporter des styles… ». Cochez les 
 
 Dans ClickBadge 1.48.0 ou version ultérieure, ouvrez « Texte… → Gérer → Importer des styles… » et choisissez le fichier `.cbtextstyles`. Cochez les styles à importer. Les styles identiques de même nom sont ignorés. Si le contenu diffère, comparez les aperçus et choisissez « Créer une copie » (choix initial), « Conserver » ou « Remplacer ». « Tous les conflits » permet un choix commun que vous pouvez ajuster ligne par ligne. Confirmez l’import pour enregistrer immédiatement les styles dans votre bibliothèque. Un remplacement est définitif. Pour appliquer un style à une légende, sélectionnez-le dans la liste « Style ».
 
+### Choisir l’action par défaut pour les styles de texte
+
+Dans « Paramètres → Actions par défaut en cas de conflit à l’import », réglez « Styles d’annotations textuelles » sur « Créer une copie », « Conserver » ou « Remplacer ». Le choix est enregistré immédiatement pour votre compte Windows, indépendamment des repères. Il concerne les styles de même nom dont la mise en forme diffère. Par défaut, ClickBadge propose une copie numérotée ou conserve la copie identique déjà présente. Vous pouvez ajuster chaque ligne avant de confirmer l’import sans changer votre préférence. La préférence des textes est conservée dans `conflits-styles-textes.txt`. Si le fichier est absent ou invalide, le choix initial s’applique.
+
 ## Titre de la capture
 
 Dans « Modifier les captures », sélectionnez une ou plusieurs lignes à garder avec Ctrl ou Maj puis cliquez sur « Titre… ». Saisissez jusqu’à 200 caractères et cliquez sur « Appliquer ». Le titre accompagne la capture lors du tri et du recadrage. « Créer une copie triée » enregistre la colonne Titre dans Etapes.csv et la métadonnée Title dans les PNG des deux dossiers, sans écrire sur l’image. Pour partager une copie sans titres, cochez le retrait des métadonnées dans « Titre… ». Cette option retire aussi les champs texte, EXIF et date des PNG. Vérifiez séparément le contenu visible et les autres fichiers. Les sessions sans titre utilisent sept colonnes.
@@ -204,7 +208,7 @@ Si deux styles de même nom diffèrent, comparez les aperçus et choisissez une 
 
 Avec ClickBadge 1.35.0 ou supérieur, le menu **Tous les conflits** apparaît dès que deux styles ou plus sont en conflit. Choisissez une action commune, puis ajustez les exceptions dans la colonne **Action**. Chaque utilisation du menu s’applique à tous les conflits, y compris les lignes décochées et les exceptions. Les nouveaux styles et les doublons identiques gardent leur état. Vous pouvez annuler sans modifier la bibliothèque.
 
-Dans **Paramètres → Import de styles de repères**, choisissez **Conserver**, **Remplacer** ou **Créer une copie** comme action par défaut. La préférence est enregistrée immédiatement dans `conflits-styles.txt` pour le compte Windows. Le choix initial est **Créer une copie**. Il s’applique aussi si le fichier est absent, illisible ou invalide. Avec ce choix, ClickBadge propose **Conserver** si une copie numérotée identique existe déjà.
+Dans **Paramètres → Actions par défaut en cas de conflit à l’import → Styles de repères**, choisissez **Conserver**, **Remplacer** ou **Créer une copie** comme action par défaut. La préférence est enregistrée immédiatement dans `conflits-styles.txt` pour le compte Windows. Le choix initial est **Créer une copie**. Il s’applique aussi si le fichier est absent, illisible ou invalide. Avec ce choix, ClickBadge propose **Conserver** si une copie numérotée identique existe déjà.
 
 Les choix individuels et collectifs dans l’aperçu restent limités à l’import en cours. Avant de confirmer, vérifiez le nombre de remplacements indiqué sur le bouton. L’import enregistre le lot en une seule écriture. Les sessions et les réglages par défaut restent inchangés. Voir le [guide illustré](Guide.md#styles-partage).
 
@@ -305,7 +309,7 @@ Le fichier local `%LOCALAPPDATA%\ClickBadge\theme.txt` ne contient que le choix 
 
 ## Dépendances et fonctionnement hors ligne
 
-L’[inventaire des dépendances directes](lambda-it-mu_Dependances_ClickBadge_v1.48.0.json) est produit à partir des métadonnées de l’exécutable, des références du compilateur et des ressources HTML. Il ne recense pas les dépendances internes de Windows. Les numéros des références WinRT et .NET sont ceux des contrats du binaire. Les mises à jour des composants sont gérées sur le poste.
+L’[inventaire des dépendances directes](lambda-it-mu_Dependances_ClickBadge_v1.49.0.json) est produit à partir des métadonnées de l’exécutable, des références du compilateur et des ressources HTML. Il ne recense pas les dépendances internes de Windows. Les numéros des références WinRT et .NET sont ceux des contrats du binaire. Les mises à jour des composants sont gérées sur le poste.
 
 | Composant | Usage |
 | --- | --- |

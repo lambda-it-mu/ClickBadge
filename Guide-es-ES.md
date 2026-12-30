@@ -1,6 +1,6 @@
 # <img src="ClickBadge.svg" width="48" height="48" align="middle" alt=""> ClickBadge — Guía de usuario
 
-WINDOWS 64-BIT / VERSIÓN 1.48.0
+WINDOWS 64-BIT / VERSIÓN 1.49.0
 
 Documente un procedimiento, marque los clics y oculte los datos sensibles antes de compartir las capturas.
 
@@ -203,6 +203,12 @@ En ClickBadge 1.48.0 o posterior, elija «Texto… → Gestionar → Importar es
 
 _Importar estilos de texto_
 
+<a name="text-default"></a>
+
+### Elegir la acción predeterminada para los estilos de texto
+
+En «Configuración → Acciones predeterminadas en caso de conflicto al importar», seleccione «Crear copia», «Conservar» o «Reemplazar» en «Estilos de anotaciones de texto». La opción se guarda de inmediato para su cuenta de Windows y es independiente de los estilos de marcas. Se aplica a los estilos del mismo nombre con distinto formato. De forma predeterminada, ClickBadge propone una copia numerada o conserva la copia idéntica que ya exista. Puede ajustar cada fila antes de confirmar la importación sin cambiar su preferencia.
+
 <a name="markers"></a>
 
 ## Marcas y colores
@@ -261,7 +267,7 @@ _Importar estilos · Abrir la imagen ampliada_
 
 ### Acción en caso de conflicto
 
-Para cada nombre en conflicto elija **Conservar**, **Reemplazar** o **Crear copia**. Puede aplicar una opción a todos y luego cambiar filas individuales. En **Configuración** → **Importar estilos de marcas** se define la opción inicial. Compruebe el número de reemplazos antes de confirmar.
+Para cada nombre en conflicto elija **Conservar**, **Reemplazar** o **Crear copia**. Puede aplicar una opción a todos y luego cambiar filas individuales. En **Configuración** → **Acciones predeterminadas en caso de conflicto al importar → Estilos de marcas** se define la opción inicial. Compruebe el número de reemplazos antes de confirmar.
 
 [![Acción en caso de conflicto](es-ES-Styles-conflits.png)](es-ES-Styles-conflits.png)
 
@@ -546,4 +552,4 @@ _Licencia GPL v3 · Abrir la imagen ampliada_
 
 ---
 
-ClickBadge 1.48.0 · © 2026 lambda-it-mu · Windows 11 x64
+ClickBadge 1.49.0 · © 2026 lambda-it-mu · Windows 11 x64

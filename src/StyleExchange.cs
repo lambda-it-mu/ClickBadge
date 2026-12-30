@@ -101,7 +101,7 @@ abstract class StyleLibrary<T> where T:SavedStyle {
     }
     internal StyleTransfer<T>[] PreviewImport(string path){
         var incoming=ReadExchange(path);
-        var preference=TextStyles?MarkerAction.Copy:MarkerConflictPreference.Load();
+        var preference=(TextStyles?StyleConflictPreference.Text:StyleConflictPreference.Markers).Load();
         var reserved=new HashSet<string>(incoming.Keys,StringComparer.OrdinalIgnoreCase);
         var names=items.Keys.ToDictionary(n=>n,StringComparer.OrdinalIgnoreCase);
         var result=new List<StyleTransfer<T>>();

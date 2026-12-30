@@ -766,7 +766,8 @@ static class OcrTests {
         string neighbor="fenetre-autre.txt";
         Check(LocalPreference.Write(neighbor,"autre")&&ThemePreference.Save(AppTheme.Windows),"préférences de contrôle");
         var theme=File.ReadAllBytes(Path.Combine(root,"theme.txt"));
-        Check(MarkerConflictPreference.Save(MarkerAction.Keep),"préférence de conflit avant réinitialisation");
+        Check(StyleConflictPreference.Markers.Save(MarkerAction.Keep),"préférence de conflit avant réinitialisation");
+        Check(StyleConflictPreference.Text.Save(MarkerAction.Replace),"préférence des textes avant réinitialisation");
         var target=Target.Demo(parent.Handle);
         using(var ui=new Dashboard(target,true)){
             ui.Show(parent);await Task.Delay(350);
@@ -803,8 +804,10 @@ static class OcrTests {
             Check(theme.SequenceEqual(File.ReadAllBytes(Path.Combine(root,"theme.txt")))&&LocalPreference.Read(neighbor,20)=="autre"&&
                 original.SequenceEqual(File.ReadAllBytes(Path.Combine(profiles,"Test fenêtres.cgocr"))),"thème, profil et fichier tiers inchangés");
             Check(Field<Label>(ui,"placementHint").ForeColor==Fluent.Success,"confirmation visuelle de la réussite");
-            Check(MarkerConflictPreference.Load()==MarkerAction.Keep&&Field<ComboBox>(ui,"conflictDefault").SelectedItem.ToString()==I18n.T("Conserver"),
+            Check(StyleConflictPreference.Markers.Load()==MarkerAction.Keep&&Field<ComboBox>(ui,"conflictDefault").SelectedItem.ToString()==I18n.T("Conserver"),
                 "préférence relue et préservée par la réinitialisation des fenêtres");
+            Check(StyleConflictPreference.Text.Load()==MarkerAction.Replace&&Field<ComboBox>(ui,"textConflictDefault").SelectedItem.ToString()==I18n.T("Remplacer"),
+                "choix des textes préservé par la réinitialisation des fenêtres");
             using(var image=await new Source(Target.Demo(ui.Handle),false).Take(true,null,false))
                 image.Image.Save("reset-ok.png",ImageFormat.Png);
             ui.Close();
@@ -1027,10 +1030,17 @@ static class OcrTests {
                 var conflict=Field<ComboBox>(ui,"conflictDefault");
                 Check(conflict.Visible&&conflict.SelectedItem.ToString()==I18n.T("Créer une copie")&&conflict.Items.Count==3,
                     "choix initial et trois actions proposées dans les paramètres");
+                var textConflict=Field<ComboBox>(ui,"textConflictDefault");
+                Check(textConflict.Visible&&textConflict.SelectedItem.ToString()==I18n.T("Créer une copie")&&textConflict.Items.Count==3,
+                    "choix initial et trois actions proposées pour les textes");
+                textConflict.SelectedItem=I18n.T("Remplacer");
+                Check(StyleConflictPreference.Text.Load()==MarkerAction.Replace&&StyleConflictPreference.Markers.Load()==MarkerAction.Copy,
+                    "remplacement des textes sans effet sur les repères");
+                textConflict.SelectedItem=I18n.T("Conserver");
                 conflict.SelectedItem=I18n.T("Conserver");
-                Check(MarkerConflictPreference.Load()==MarkerAction.Keep,"préférence Conserver enregistrée immédiatement");
+                Check(StyleConflictPreference.Markers.Load()==MarkerAction.Keep,"préférence Conserver enregistrée immédiatement");
                 conflict.SelectedItem=I18n.T("Remplacer");
-                Check(MarkerConflictPreference.Load()==MarkerAction.Replace,"préférence Remplacer enregistrée immédiatement");
+                Check(StyleConflictPreference.Markers.Load()==MarkerAction.Replace,"préférence Remplacer enregistrée immédiatement");
                 Field<FluentButton>(ui,"openLicense").PerformClick();
                 await Task.Delay(250);
                 var license=Field<TextBox>(ui,"licenseText");
@@ -1082,13 +1092,20 @@ static class OcrTests {
                 Check(themeSettings.Compact&&tiles.All(t=>t.Visible)&&!ui.HorizontalScroll.Visible,"paramètres en navigation réduite");
                 Check(conflict.SelectedItem.ToString()==I18n.T("Remplacer")&&conflict.BackColor==Fluent.Input,
                     "préférence et couleurs après les changements de thème");
+                Check(textConflict.SelectedItem.ToString()==I18n.T("Conserver")&&textConflict.BackColor==Fluent.Input&&
+                    StyleConflictPreference.Text.Load()==MarkerAction.Keep,"préférence de texte après changement de thème et des repères");
+                textConflict.SelectedItem=I18n.T("Créer une copie");
+                Check(StyleConflictPreference.Text.Load()==MarkerAction.Copy&&StyleConflictPreference.Markers.Load()==MarkerAction.Replace,
+                    "retour à la copie pour les seuls textes");
                 conflict.SelectedItem=I18n.T("Créer une copie");
-                Check(MarkerConflictPreference.Load()==MarkerAction.Copy,"retour au réglage de copie");
+                Check(StyleConflictPreference.Markers.Load()==MarkerAction.Copy,"retour au réglage de copie");
                 ui.Size=ui.MinimumSize;await Task.Delay(150);
                 var licenseButton=Field<Button>(ui,"openLicense");
                 Check(ui.ClientRectangle.Contains(ui.RectangleToClient(conflict.RectangleToScreen(conflict.ClientRectangle)))&&
                     ui.ClientRectangle.Contains(ui.RectangleToClient(licenseButton.RectangleToScreen(licenseButton.ClientRectangle)))&&
                     !ui.VerticalScroll.Visible&&!ui.HorizontalScroll.Visible,"import et licence accessibles à la taille minimale");
+                Check(ui.ClientRectangle.Contains(ui.RectangleToClient(textConflict.RectangleToScreen(textConflict.ClientRectangle)))&&
+                    textConflict.Left>=conflict.Right&&textConflict.Top==conflict.Top&&textConflict.Width>0,"deux sélecteurs accessibles à la taille minimale");
                 using(var compactSettings=await new Source(Target.Demo(ui.Handle),false).Take(true,null,false))
                     compactSettings.Image.Save("options-mini.png",ImageFormat.Png);
                 home.PerformClick();

@@ -35,6 +35,10 @@ Em «Texto…», selecione «Gerir → Exportar estilos…». Assinale os estilo
 
 No ClickBadge 1.48.0 ou posterior, selecione «Texto… → Gerir → Importar estilos…» e abra o ficheiro `.cbtextstyles`. Assinale os estilos a importar. Os estilos idênticos com o mesmo nome são ignorados. Se a formatação for diferente, compare as pré-visualizações e escolha «Criar cópia» (opção inicial), «Manter» ou «Substituir». «Todos os conflitos» permite escolher uma ação comum e ajustá-la em cada linha. Ao confirmar, os estilos são guardados de imediato na biblioteca. As substituições são definitivas. Para aplicar um estilo a uma legenda, selecione-o na lista «Estilo».
 
+### Escolher a ação predefinida para os estilos de texto
+
+Em «Definições → Ações predefinidas em caso de conflito na importação», selecione «Criar cópia», «Manter» ou «Substituir» em «Estilos de anotações de texto». A opção é guardada de imediato na sua conta do Windows e é independente dos estilos de marcas. Aplica-se aos estilos com o mesmo nome e formatação diferente. Por predefinição, o ClickBadge propõe uma cópia numerada ou mantém uma cópia idêntica já existente. Pode ajustar cada linha antes de confirmar a importação sem alterar a sua preferência.
+
 ## Título da captura
 
 Em Editar capturas, selecione com Ctrl ou Shift as linhas a manter e clique em «Título…». Introduza até 200 caracteres e clique em Aplicar. O título mantém-se ao ordenar e recortar. A cópia ordenada guarda a coluna Titre em Etapes.csv e o metadado Title nos dois PNG, sem escrever na imagem. Para partilhar uma cópia sem títulos, marque a opção de remoção em «Título…». Também remove os campos de texto, EXIF e data dos PNG. Verifique separadamente o conteúdo visível e os restantes ficheiros. As sessões sem títulos usam sete colunas.
@@ -89,7 +93,7 @@ Use uma opção de cada vez. `-check` verifica os requisitos locais, `-version` 
 
 ## Compilação e testes
 
-Feche o ClickBadge e execute estes comandos na raiz do projeto com o PowerShell 7.2 ou posterior. O compilador usa o .NET Framework e os metadados do Windows. As traduções estão incorporadas no executável. O programa e os guias funcionam offline. Consulte o [inventário de dependências](lambda-it-mu_Dependances_ClickBadge_v1.48.0.json).
+Feche o ClickBadge e execute estes comandos na raiz do projeto com o PowerShell 7.2 ou posterior. O compilador usa o .NET Framework e os metadados do Windows. As traduções estão incorporadas no executável. O programa e os guias funcionam offline. Consulte o [inventário de dependências](lambda-it-mu_Dependances_ClickBadge_v1.49.0.json).
 
 ```powershell
 .\src\Compiler.cmd

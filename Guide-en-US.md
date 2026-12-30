@@ -1,6 +1,6 @@
 # <img src="ClickBadge.svg" width="48" height="48" align="middle" alt=""> ClickBadge — User guide
 
-WINDOWS 64-BIT / VERSION 1.48.0
+WINDOWS 64-BIT / VERSION 1.49.0
 
 Capture a procedure, mark the clicks and remove sensitive information before sharing the screenshots.
 
@@ -74,7 +74,7 @@ New accounts follow Windows. Regional variants of French, English, Spanish, Germ
 
 ### Choose a theme
 
-Select Windows to follow the Windows app theme, or select Light or Dark. The change is immediate and does not change Windows or your screenshots. The style import preference controls the suggested action for name conflicts.
+Select Windows to follow the Windows app theme, or select Light or Dark. The change is immediate and does not change Windows or your screenshots. Under Default actions for import conflicts, choose separate actions for marker styles and text annotation styles.
 
 [![Choose a theme](en-US-Parametres-clairs.png)](en-US-Parametres-clairs.png)
 
@@ -204,6 +204,12 @@ In ClickBadge 1.48.0 or later, choose “Text… → Manage → Import styles…
 [![Import text styles](en-US-Import-texte.png)](en-US-Import-texte.png)
 
 _Import text styles_
+
+<a name="text-default"></a>
+
+### Choose a default action for text styles
+
+In “Settings → Default actions for import conflicts”, set “Text annotation styles” to “Create a copy”, “Keep”, or “Replace”. ClickBadge saves the choice immediately for your Windows account, independently of marker styles. It applies to same-name styles with different formatting. By default, ClickBadge suggests a numbered copy or keeps an identical copy if one already exists. You can adjust individual rows before confirming the import without changing your preference.
 
 <a name="markers"></a>
 
@@ -547,4 +553,4 @@ _View the license. Open the image for a larger view._
 
 ---
 
-ClickBadge 1.48.0 · © 2026 lambda-it-mu · Windows 11 x64 · Local processing
+ClickBadge 1.49.0 · © 2026 lambda-it-mu · Windows 11 x64 · Local processing

@@ -1,6 +1,6 @@
 # <img src="ClickBadge.svg" width="48" height="48" align="middle" alt=""> ClickBadge — Guia do utilizador
 
-WINDOWS 64-BIT / VERSÃO 1.48.0
+WINDOWS 64-BIT / VERSÃO 1.49.0
 
 Documente um procedimento, assinale os cliques e oculte os dados sensíveis antes de partilhar as capturas.
 
@@ -203,6 +203,12 @@ No ClickBadge 1.48.0 ou posterior, selecione «Texto… → Gerir → Importar e
 
 _Importar estilos de texto_
 
+<a name="text-default"></a>
+
+### Escolher a ação predefinida para os estilos de texto
+
+Em «Definições → Ações predefinidas em caso de conflito na importação», selecione «Criar cópia», «Manter» ou «Substituir» em «Estilos de anotações de texto». A opção é guardada de imediato na sua conta do Windows e é independente dos estilos de marcas. Aplica-se aos estilos com o mesmo nome e formatação diferente. Por predefinição, o ClickBadge propõe uma cópia numerada ou mantém uma cópia idêntica já existente. Pode ajustar cada linha antes de confirmar a importação sem alterar a sua preferência.
+
 <a name="markers"></a>
 
 ## Marcas e cores
@@ -261,7 +267,7 @@ _Importar estilos · Ampliar imagem_
 
 ### Ação em caso de conflito
 
-Para cada nome em conflito escolha **Manter**, **Substituir** ou **Criar cópia**. Pode aplicar uma opção a todos e depois ajustar linhas individuais. Em **Definições** → **Importar estilos de marcas** defina a opção inicial. Verifique o número de substituições antes de confirmar.
+Para cada nome em conflito escolha **Manter**, **Substituir** ou **Criar cópia**. Pode aplicar uma opção a todos e depois ajustar linhas individuais. Em **Definições** → **Ações predefinidas em caso de conflito na importação → Estilos de marcas** defina a opção inicial. Verifique o número de substituições antes de confirmar.
 
 [![Ação em caso de conflito](pt-PT-Styles-conflits.png)](pt-PT-Styles-conflits.png)
 
@@ -546,4 +552,4 @@ _Licença GPL v3 · Ampliar imagem_
 
 ---
 
-ClickBadge 1.48.0 · © 2026 lambda-it-mu · Windows 11 x64
+ClickBadge 1.49.0 · © 2026 lambda-it-mu · Windows 11 x64

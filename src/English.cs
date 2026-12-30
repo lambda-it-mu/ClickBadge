@@ -699,10 +699,8 @@ internal static partial class I18n {
         { " px    •    Échap pour annuler", " px    •    Esc to cancel" },
         { "Tracez un rectangle avec le bouton gauche    •    Échap pour annuler", "Drag with the left mouse button    •    Esc to cancel" },
         { "Action par défaut en cas de conflit entre styles de repères", "Default action for marker style conflicts" },
-        { "Action par défaut en cas de conflit", "Default action for conflicts" },
         { "Choix modifiable avant de confirmer l’import.", "You can change this before confirming the import." },
         { "Choix non enregistré. Vérifiez les droits sur le dossier des préférences.", "Choice not saved. Check permissions on the settings folder." },
-        { "Import de styles de repères", "Import marker styles" },
         { "Raccourcis clavier…", "Shortcuts…" },
         { "Annotations et masquage…", "Annotations and masking…" },
         { "Apparence", "Appearance" },
@@ -998,5 +996,7 @@ internal static partial class I18n {
         { "Choisissez un fichier .cbtextstyles.", "Choose a .cbtextstyles file." },
         { "Export impossible. Choisissez un nouveau nom de fichier .cbtextstyles dans un dossier accessible en écriture.", "Export failed. Choose a new .cbtextstyles file name in a writable folder." },
         { "Fichier .cbtextstyles inaccessible, incomplet ou incompatible. Aucun style importé.", "The .cbtextstyles file is inaccessible, incomplete or incompatible. No styles were imported." },
+        { "Actions par défaut en cas de conflit à l’import", "Default actions for import conflicts" },
+        { "Action par défaut en cas de conflit entre styles d’annotations textuelles", "Default action for text annotation style conflicts" },
     };
 }

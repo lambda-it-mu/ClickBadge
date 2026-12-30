@@ -64,16 +64,19 @@ static class LocalPreference {
     }
 }
 
-static class MarkerConflictPreference {
-    internal const string FileName="conflits-styles.txt";
-    internal static MarkerAction Load(){
+sealed class StyleConflictPreference {
+    internal static readonly StyleConflictPreference Markers=new StyleConflictPreference("conflits-styles.txt");
+    internal static readonly StyleConflictPreference Text=new StyleConflictPreference("conflits-styles-textes.txt");
+    internal readonly string FileName;
+    StyleConflictPreference(string fileName){FileName=fileName;}
+    internal MarkerAction Load(){
         switch(LocalPreference.Read(FileName,16)){
             case "Keep":return MarkerAction.Keep;
             case "Replace":return MarkerAction.Replace;
             default:return MarkerAction.Copy;
         }
     }
-    internal static bool Save(MarkerAction action){
+    internal bool Save(MarkerAction action){
         if(action!=MarkerAction.Keep&&action!=MarkerAction.Replace&&action!=MarkerAction.Copy)
             throw new ArgumentOutOfRangeException("action");
         return LocalPreference.Write(FileName,action.ToString());
@@ -152,31 +155,40 @@ partial class Dashboard {
     Label placementTitle,placementHint;
     FluentButton resetWindows,cancelReset;
     TableLayoutPanel placementCard;
-    readonly ComboBox conflictDefault=new FluentComboBox{
-        DropDownStyle=ComboBoxStyle.DropDownList,AccessibleName=I18n.T("Action par défaut en cas de conflit entre styles de repères"),
-        Anchor=AnchorStyles.Left|AnchorStyles.Right,Font=new Font("Segoe UI",10)
-    };
-    TableLayoutPanel BuildConflictSettings(){
-        var card=Stack(new[]{23,0},new[]{42,0,162},true);
-        card.Padding=new Padding(6,6,10,6);
-        var icon=Symbol("\uE8B5",15,()=>Blue);
-        card.Controls.Add(icon,0,0);card.SetRowSpan(icon,2);
-        card.Controls.Add(Caption(I18n.T("Action par défaut en cas de conflit"),10,()=>Ink,true),1,0);
-        card.Controls.Add(Caption(I18n.T("Choix modifiable avant de confirmer l’import."),9.3f,()=>Gray),1,1);
+    readonly ComboBox conflictDefault=ConflictList(),textConflictDefault=ConflictList();
+    static ComboBox ConflictList(){
+        return new FluentComboBox{DropDownStyle=ComboBoxStyle.DropDownList,Anchor=AnchorStyles.Top|AnchorStyles.Left|AnchorStyles.Right,
+            Font=new Font("Segoe UI",10),Margin=new Padding(6,0,6,0)};
+    }
+    void AddConflictChoice(TableLayoutPanel card,int column,ComboBox list,StyleConflictPreference preference,string label,string accessibleName){
+        var caption=Caption(label,10,()=>Ink,true);
+        caption.Margin=new Padding(6,0,6,0);
+        card.Controls.Add(caption,column,0);
+        list.AccessibleName=accessibleName;
+        list.AccessibleDescription=I18n.T("Choix modifiable avant de confirmer l’import.");
+        tips.SetToolTip(list,list.AccessibleDescription);
         var actions=new[]{MarkerAction.Copy,MarkerAction.Keep,MarkerAction.Replace};
-        conflictDefault.Items.AddRange(new[]{MarkerExchangeWindow.Copy,MarkerExchangeWindow.Keep,MarkerExchangeWindow.Replace});
-        conflictDefault.SelectedIndex=Array.IndexOf(actions,MarkerConflictPreference.Load());
+        list.Items.AddRange(new[]{MarkerExchangeWindow.Copy,MarkerExchangeWindow.Keep,MarkerExchangeWindow.Replace});
+        list.SelectedIndex=Array.IndexOf(actions,preference.Load());
         bool restoring=false;
-        conflictDefault.SelectedIndexChanged+=(s,e)=>{
-            int index=conflictDefault.SelectedIndex;
-            if(restoring||index<0||MarkerConflictPreference.Save(actions[index]))return;
+        list.SelectedIndexChanged+=(s,e)=>{
+            int index=list.SelectedIndex;
+            if(restoring||index<0||preference.Save(actions[index]))return;
             restoring=true;
-            try{conflictDefault.SelectedIndex=Array.IndexOf(actions,MarkerConflictPreference.Load());}
+            try{list.SelectedIndex=Array.IndexOf(actions,preference.Load());}
             finally{restoring=false;}
             MessageBox.Show(this,I18n.T("Choix non enregistré. Vérifiez les droits sur le dossier des préférences."),
-                I18n.T("Import de styles de repères"),MessageBoxButtons.OK,MessageBoxIcon.Warning);
+                label,MessageBoxButtons.OK,MessageBoxIcon.Warning);
         };
-        card.Controls.Add(conflictDefault,2,0);card.SetRowSpan(conflictDefault,2);
+        card.Controls.Add(list,column,1);
+    }
+    TableLayoutPanel BuildConflictSettings(){
+        var card=Stack(new[]{22,0},new[]{0,0},true);
+        card.Padding=new Padding(6,3,6,4);
+        AddConflictChoice(card,0,conflictDefault,StyleConflictPreference.Markers,I18n.T("Styles de repères"),
+            I18n.T("Action par défaut en cas de conflit entre styles de repères"));
+        AddConflictChoice(card,1,textConflictDefault,StyleConflictPreference.Text,I18n.T("Styles d’annotations textuelles"),
+            I18n.T("Action par défaut en cas de conflit entre styles d’annotations textuelles"));
         return card;
     }
     TableLayoutPanel BuildSettings(){
@@ -209,7 +221,7 @@ partial class Dashboard {
         }
         page.Controls.Add(tiles,0,3);
         themeState=Caption("",9.5f,()=>Gray);page.Controls.Add(themeState,0,4);
-        page.Controls.Add(Caption(I18n.T("Import de styles de repères"),12,()=>Ink,true),0,5);
+        page.Controls.Add(Caption(I18n.T("Actions par défaut en cas de conflit à l’import"),12,()=>Ink,true),0,5);
         page.Controls.Add(BuildConflictSettings(),0,6);
         page.Controls.Add(Caption(I18n.T("Fenêtres"),12,()=>Ink,true),0,7);
         placementCard=Stack(new[]{0},new[]{42,0,126,1},true);

@@ -1,6 +1,6 @@
 # <img src="ClickBadge.svg" width="48" height="48" align="middle" alt=""> ClickBadge — Guide utilisateur
 
-WINDOWS 64 BITS / VERSION 1.48.0
+WINDOWS 64 BITS / VERSION 1.49.0
 
 Créez une série de captures pour illustrer une procédure. Chaque clic détecté donne une image originale et une copie avec un cercle numéroté.
 
@@ -98,7 +98,7 @@ _Le contour bleu repère le choix actif. [Voir la page en thème clair](Parametr
 
 ### Choisir l’action par défaut à l’import de styles de repères
 
-Dans **Paramètres → Import de styles de repères**, choisissez **Conserver**, **Remplacer** ou **Créer une copie** dans la liste **Action par défaut en cas de conflit**. ClickBadge enregistre immédiatement le choix pour votre compte Windows. Il reste actif après redémarrage.
+Dans **Paramètres → Actions par défaut en cas de conflit à l’import → Styles de repères**, choisissez **Conserver**, **Remplacer** ou **Créer une copie**. ClickBadge enregistre immédiatement le choix pour votre compte Windows. Il reste actif après redémarrage.
 
 Ce réglage prépare les lignes où deux styles portent le même nom avec des réglages différents. Vous pouvez ajuster les choix dans [l’aperçu d’import](#styles-partage), sans modifier votre préférence. Même avec **Remplacer**, la bibliothèque reste intacte tant que vous n’avez pas confirmé.
 
@@ -359,6 +359,12 @@ Dans ClickBadge 1.48.0 ou version ultérieure, ouvrez « Texte… → Gérer →
 [![Importer des styles de texte](Import-texte.png)](Import-texte.png)
 
 _Importer des styles de texte_
+
+<a name="text-default"></a>
+
+### Choisir l’action par défaut pour les styles de texte
+
+Dans « Paramètres → Actions par défaut en cas de conflit à l’import », réglez « Styles d’annotations textuelles » sur « Créer une copie », « Conserver » ou « Remplacer ». Le choix est enregistré immédiatement pour votre compte Windows, indépendamment des repères. Il concerne les styles de même nom dont la mise en forme diffère. Par défaut, ClickBadge propose une copie numérotée ou conserve la copie identique déjà présente. Vous pouvez ajuster chaque ligne avant de confirmer l’import sans changer votre préférence.
 
 <a name="recadrer"></a>
 
@@ -961,4 +967,4 @@ _Le texte de la licence est intégré à ClickBadge._
 
 ---
 
-ClickBadge 1.48.0 · © 2026 lambda-it-mu · Windows 11 x64 avec .NET Framework 4.8 · Aucune installation ni extension requise. L’outil ne transmet pas les fichiers, n’enregistre pas les touches saisies et ne produit pas de vidéo. Le mode fenêtre utilise Windows Graphics Capture. Les captures sont enregistrées en clair.
+ClickBadge 1.49.0 · © 2026 lambda-it-mu · Windows 11 x64 avec .NET Framework 4.8 · Aucune installation ni extension requise. L’outil ne transmet pas les fichiers, n’enregistre pas les touches saisies et ne produit pas de vidéo. Le mode fenêtre utilise Windows Graphics Capture. Les captures sont enregistrées en clair.

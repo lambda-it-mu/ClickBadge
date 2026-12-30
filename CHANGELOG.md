@@ -1,5 +1,10 @@
 # ClickBadge — Historique des versions
 
+## 1.49.0
+
+- Dans les paramètres, vous pouvez définir séparément l’action proposée en cas de conflit à l’import de styles d’annotations textuelles et de styles de repères.
+- Pour les textes, le choix initial reste « Créer une copie ». Vous pouvez aussi choisir « Conserver » ou « Remplacer ». Les exceptions choisies dans l’aperçu restent limitées à l’import en cours.
+
 ## 1.48.0
 
 - L’éditeur de texte permet de partager une sélection de styles d’annotations dans un fichier `.cbtextstyles`. Seuls les noms et la mise en forme y figurent.

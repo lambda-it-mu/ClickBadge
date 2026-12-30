@@ -1,6 +1,6 @@
 # <img src="ClickBadge.svg" width="48" height="48" align="middle" alt=""> ClickBadge — Benutzerhandbuch
 
-WINDOWS 64-BIT / VERSION 1.48.0
+WINDOWS 64-BIT / VERSION 1.49.0
 
 Dokumentieren Sie Abläufe, markieren Sie Klicks und verbergen Sie vertrauliche Daten vor der Weitergabe.
 
@@ -203,6 +203,12 @@ Wählen Sie in ClickBadge ab Version 1.48.0 „Text… → Verwalten → Stile i
 
 _Textstile importieren_
 
+<a name="text-default"></a>
+
+### Standardaktion für Textstile auswählen
+
+Wählen Sie unter „Einstellungen → Standardaktionen bei Importkonflikten“ für „Stile für Textanmerkungen“ die Option „Kopie erstellen“, „Behalten“ oder „Ersetzen“. ClickBadge speichert die Einstellung sofort für Ihr Windows-Konto, unabhängig von den Markierungsstilen. Sie gilt für gleichnamige Stile mit unterschiedlicher Formatierung. Standardmäßig schlägt ClickBadge eine nummerierte Kopie vor oder behält eine bereits vorhandene identische Kopie. Sie können einzelne Zeilen vor der Bestätigung anpassen, ohne die Einstellung zu ändern.
+
 <a name="markers"></a>
 
 ## Markierungen und Farben
@@ -261,7 +267,7 @@ _Stile importieren · Bild vergrößern_
 
 ### Standard bei Konflikten
 
-Wählen Sie bei Namenskonflikten **Behalten**, **Ersetzen** oder **Kopie erstellen**. Sie können zuerst alle Konflikte gleich behandeln und einzelne Zeilen anpassen. Unter **Einstellungen** → **Markierungsstile importieren** legen Sie die Vorgabe fest. Prüfen Sie die Anzahl der Ersetzungen vor der Bestätigung.
+Wählen Sie bei Namenskonflikten **Behalten**, **Ersetzen** oder **Kopie erstellen**. Sie können zuerst alle Konflikte gleich behandeln und einzelne Zeilen anpassen. Unter **Einstellungen** → **Standardaktionen bei Importkonflikten → Markierungsstile** legen Sie die Vorgabe fest. Prüfen Sie die Anzahl der Ersetzungen vor der Bestätigung.
 
 [![Standard bei Konflikten](de-DE-Styles-conflits.png)](de-DE-Styles-conflits.png)
 
@@ -546,4 +552,4 @@ _GPLv3-Lizenz · Bild vergrößern_
 
 ---
 
-ClickBadge 1.48.0 · © 2026 lambda-it-mu · Windows 11 x64
+ClickBadge 1.49.0 · © 2026 lambda-it-mu · Windows 11 x64

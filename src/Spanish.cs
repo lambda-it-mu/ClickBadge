@@ -699,10 +699,8 @@ internal static partial class I18n {
         { " px    •    Échap pour annuler", " px    •    Esc para cancelar" },
         { "Tracez un rectangle avec le bouton gauche    •    Échap pour annuler", "Arrastre con el botón izquierdo    •    Esc para cancelar" },
         { "Action par défaut en cas de conflit entre styles de repères", "Acción predeterminada en conflictos de estilos de marcas" },
-        { "Action par défaut en cas de conflit", "Acción en caso de conflicto" },
         { "Choix modifiable avant de confirmer l’import.", "Puede cambiarla antes de confirmar la importación." },
         { "Choix non enregistré. Vérifiez les droits sur le dossier des préférences.", "No se guardó la selección. Revise los permisos de la carpeta de configuración." },
-        { "Import de styles de repères", "Importar estilos de marcas" },
         { "Raccourcis clavier…", "Atajos…" },
         { "Annotations et masquage…", "Anotaciones y máscaras…" },
         { "Apparence", "Apariencia" },
@@ -998,5 +996,7 @@ internal static partial class I18n {
         { "Choisissez un fichier .cbtextstyles.", "Elige un archivo .cbtextstyles." },
         { "Export impossible. Choisissez un nouveau nom de fichier .cbtextstyles dans un dossier accessible en écriture.", "No se ha podido exportar. Elige un nuevo nombre de archivo .cbtextstyles en una carpeta con permisos de escritura." },
         { "Fichier .cbtextstyles inaccessible, incomplet ou incompatible. Aucun style importé.", "El archivo .cbtextstyles no está disponible, está incompleto o es incompatible. No se ha importado ningún estilo." },
+        { "Actions par défaut en cas de conflit à l’import", "Acciones predeterminadas en caso de conflicto al importar" },
+        { "Action par défaut en cas de conflit entre styles d’annotations textuelles", "Acción predeterminada en caso de conflicto entre estilos de anotaciones de texto" },
     };
 }
