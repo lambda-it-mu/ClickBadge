@@ -35,8 +35,8 @@ sealed class StyleExchangeWindow<T> : FluentForm where T:SavedStyle {
         :base(WindowRole.PartageStyles){
         library=book;rows=entries;choices=entries.ToArray();import=importing;undo=undoing;
         SuspendLayout();
-        string title=undo?(StyleLibrary<T>.TextStyles?I18n.T("Annuler le dernier import"):
-            I18n.T("Historique des imports (")+library.UndoCount+")"):import?I18n.T("Importer des styles"):I18n.T("Exporter des styles");
+        string title=undo?I18n.T("Historique des imports (")+library.UndoCount+")":
+            import?I18n.T("Importer des styles"):I18n.T("Exporter des styles");
         Text="ClickBadge   •   "+(StyleLibrary<T>.TextStyles?StyleLibrary<T>.Label:title);
         Font=new Font("Segoe UI",10);StartPosition=FormStartPosition.CenterParent;
         AutoScaleDimensions=new SizeF(96,96);AutoScaleMode=AutoScaleMode.Dpi;AutoScroll=true;
@@ -51,9 +51,7 @@ sealed class StyleExchangeWindow<T> : FluentForm where T:SavedStyle {
         string instructions=conflicts>1?I18n.T("Choisissez une action pour tous les conflits, puis ajustez chaque ligne dans la colonne Action."):
             conflicts==1?I18n.T("Comparez les deux styles, puis choisissez une action pour le conflit."):
             I18n.T("Vérifiez les styles à importer. Les styles identiques de même nom sont ignorés.");
-        if(undo&&StyleLibrary<T>.TextStyles){
-            page.Controls.Add(Caption(I18n.T("Vérifiez les styles à restaurer ou à supprimer. Les légendes existantes resteront inchangées.")),0,1);
-        }else if(undo){
+        if(undo){
             var range=new TableLayoutPanel{Dock=DockStyle.Fill,Margin=Padding.Empty,ColumnCount=2,RowCount=1};
             range.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
             range.ColumnStyles.Add(new ColumnStyle(SizeType.Percent,100));
@@ -164,13 +162,12 @@ sealed class StyleExchangeWindow<T> : FluentForm where T:SavedStyle {
         };
         grid.CurrentCellChanged+=(s,e)=>{if(!updating)ShowStyle();};
         if(undo){
-            if(history!=null)history.SelectedIndexChanged+=(s,e)=>RefreshUndo();
+            history.SelectedIndexChanged+=(s,e)=>RefreshUndo();
             RefreshUndo();
         }
         Shown+=(s,e)=>{
             foreach(DataGridViewRow row in grid.Rows)row.Height=grid.Font.Height+14;
-            if(undo&&StyleLibrary<T>.TextStyles)first=Array.FindIndex(rows,r=>r.Conflict);
-            if(rows.Length>0)grid.CurrentCell=grid.Rows[Math.Max(0,first)].Cells[1];
+            if(!undo&&rows.Length>0)grid.CurrentCell=grid.Rows[Math.Max(0,first)].Cells[1];
             ShowStyle();RefreshCount();grid.Focus();
         };
         Disposed+=(s,e)=>{
@@ -180,7 +177,7 @@ sealed class StyleExchangeWindow<T> : FluentForm where T:SavedStyle {
         RefreshCount();ResumeLayout(true);
     }
     void RefreshUndo(){
-        int count=history==null?1:history.SelectedIndex+1;
+        int count=history.SelectedIndex+1;
         if(count==0)return;
         updating=true;
         grid.SuspendLayout();
@@ -197,7 +194,10 @@ sealed class StyleExchangeWindow<T> : FluentForm where T:SavedStyle {
                 var action=row.Cells[3];
                 action.Style.ForeColor=action.Style.SelectionForeColor=entry.Conflict?Fluent.Accent:Fluent.Danger;
             }
-            if(rows.Length>0)grid.CurrentCell=grid.Rows[0].Cells[1];
+            if(rows.Length>0){
+                int first=StyleLibrary<T>.TextStyles?Array.FindIndex(rows,r=>r.Conflict):0;
+                grid.CurrentCell=grid.Rows[Math.Max(0,first)].Cells[1];
+            }
         }finally{grid.ResumeLayout();updating=false;}
         int restore=rows.Count(r=>r.Conflict),remove=rows.Length-restore;
         summary.Text=rows.Length==0?I18n.T("Aucun changement de style. Seul l’historique sera modifié."):
@@ -280,7 +280,7 @@ sealed class StyleExchangeWindow<T> : FluentForm where T:SavedStyle {
     void Confirm(){
         if(!grid.EndEdit())return;
         var selected=undo?rows:Selection();
-        int count=undo?(history==null?1:history.SelectedIndex+1):selected.Length;
+        int count=undo?history.SelectedIndex+1:selected.Length;
         if(count==0)return;
         try{
             if(undo)library.UndoImport(count);

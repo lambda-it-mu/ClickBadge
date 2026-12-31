@@ -1,6 +1,6 @@
 # <img src="ClickBadge.svg" width="48" height="48" align="middle" alt=""> ClickBadge — Guia do utilizador
 
-WINDOWS 64-BIT / VERSÃO 1.50.0
+WINDOWS 64-BIT / VERSÃO 1.51.0
 
 Documente um procedimento, assinale os cliques e oculte os dados sensíveis antes de partilhar as capturas.
 
@@ -211,13 +211,13 @@ Em «Definições → Ações predefinidas em caso de conflito na importação»
 
 <a name="text-undo"></a>
 
-### Anular a última importação de estilos de texto
+### Anular uma ou várias importações de estilos de texto
 
-Abra «Texto… → Gerir → Anular a última importação…». Verifique as pré-visualizações e a lista de estilos a restaurar ou eliminar. «Anular importação» restaura os estilos substituídos e elimina os adicionados, incluindo as cópias numeradas. «Voltar» fecha a pré-visualização sem alterações. As legendas existentes mantêm a formatação. Só pode anular a última importação que tenha alterado a biblioteca com o ClickBadge 1.50.0 ou posterior, mesmo após reiniciar. Se editar, mudar o nome ou eliminar um estilo afetado, deixa de poder anular essa importação. Se cancelar uma importação ou se esta falhar, continua a poder anular a anterior.
+Abra «Texto… → Gerir → Histórico…». Em «Importações a anular», mantenha «Última importação» ou escolha várias importações consecutivas a partir da mais recente. A data e o nome do primeiro estilo identificam a importação mais antiga da seleção. Verifique o resultado conjunto e confirme, por exemplo, com «Anular 3 importações». «Voltar» fecha a pré-visualização sem alterações. Os estilos substituídos são restaurados e os adicionados, incluindo as cópias, são eliminados. As legendas existentes mantêm a formatação. O histórico conserva as últimas 20 importações que alteraram a biblioteca, mesmo após reiniciar. Se editar, mudar o nome ou eliminar um estilo, as importações que dependem dele são removidas do histórico. As restantes continuam disponíveis.
 
-[![Anular a última importação de estilos de texto](pt-PT-Annulation-texte.png)](pt-PT-Annulation-texte.png)
+[![Anular uma ou várias importações de estilos de texto](pt-PT-Annulation-texte.png)](pt-PT-Annulation-texte.png)
 
-_Anular a última importação de estilos de texto_
+_Anular uma ou várias importações de estilos de texto_
 
 <a name="markers"></a>
 
@@ -562,4 +562,4 @@ _Licença GPL v3 · Ampliar imagem_
 
 ---
 
-ClickBadge 1.50.0 · © 2026 lambda-it-mu · Windows 11 x64
+ClickBadge 1.51.0 · © 2026 lambda-it-mu · Windows 11 x64

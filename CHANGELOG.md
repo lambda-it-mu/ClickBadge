@@ -1,5 +1,10 @@
 # ClickBadge — Historique des versions
 
+## 1.51.0
+
+- « Texte… → Gérer → Historique des imports… » permet de prévisualiser et d’annuler jusqu’à 20 imports successifs de styles d’annotations textuelles. L’annulation disponible dans la version 1.50.0 est reprise à l’ouverture.
+- L’aperçu regroupe les changements par style. Les légendes existantes gardent leur apparence et les imports indépendants d’une retouche manuelle restent disponibles.
+
 ## 1.50.0
 
 - Dans « Texte… → Gérer », vous pouvez prévisualiser puis annuler le dernier import de styles d’annotations textuelles, même après redémarrage. Les styles remplacés sont restaurés et les ajouts, copies comprises, sont supprimés.

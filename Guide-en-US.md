@@ -1,6 +1,6 @@
 # <img src="ClickBadge.svg" width="48" height="48" align="middle" alt=""> ClickBadge — User guide
 
-WINDOWS 64-BIT / VERSION 1.50.0
+WINDOWS 64-BIT / VERSION 1.51.0
 
 Capture a procedure, mark the clicks and remove sensitive information before sharing the screenshots.
 
@@ -213,13 +213,13 @@ In “Settings → Default actions for import conflicts”, set “Text annotati
 
 <a name="text-undo"></a>
 
-### Undo the last text style import
+### Undo one or more text style imports
 
-Choose “Text… → Manage → Undo last import…”. Review the previews and the list of styles to restore or remove. “Undo this import” restores replaced styles and removes additions, including numbered copies. “Back” closes the preview without making changes. Existing captions keep their formatting. Only the last import that changed the library in ClickBadge 1.50.0 or later can be undone, even after a restart. Editing, renaming, or deleting an affected style disables undo for that import. If you cancel an import or it fails, you can still undo the previous one.
+Choose “Text… → Manage → Import history…”. Under “Imports to undo”, keep “Latest import” or choose several consecutive imports starting with the most recent one. The date and first style name identify the oldest import in the selection. Review the combined result, then confirm with a button such as “Undo 3 imports”. “Back” closes the preview without making changes. Replaced styles are restored and additions, including copies, are removed. Existing captions keep their formatting. The history keeps the last 20 imports that changed the library, even after a restart. Editing, renaming, or deleting a style removes dependent imports from the history. Other imports remain available.
 
-[![Undo the last text style import](en-US-Annulation-texte.png)](en-US-Annulation-texte.png)
+[![Undo one or more text style imports](en-US-Annulation-texte.png)](en-US-Annulation-texte.png)
 
-_Undo the last text style import_
+_Undo one or more text style imports_
 
 <a name="markers"></a>
 
@@ -563,4 +563,4 @@ _View the license. Open the image for a larger view._
 
 ---
 
-ClickBadge 1.50.0 · © 2026 lambda-it-mu · Windows 11 x64 · Local processing
+ClickBadge 1.51.0 · © 2026 lambda-it-mu · Windows 11 x64 · Local processing

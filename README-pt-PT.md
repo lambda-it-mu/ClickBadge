@@ -39,9 +39,9 @@ No ClickBadge 1.48.0 ou posterior, selecione «Texto… → Gerir → Importar e
 
 Em «Definições → Ações predefinidas em caso de conflito na importação», selecione «Criar cópia», «Manter» ou «Substituir» em «Estilos de anotações de texto». A opção é guardada de imediato na sua conta do Windows e é independente dos estilos de marcas. Aplica-se aos estilos com o mesmo nome e formatação diferente. Por predefinição, o ClickBadge propõe uma cópia numerada ou mantém uma cópia idêntica já existente. Pode ajustar cada linha antes de confirmar a importação sem alterar a sua preferência.
 
-### Anular a última importação de estilos de texto
+### Anular uma ou várias importações de estilos de texto
 
-Abra «Texto… → Gerir → Anular a última importação…». Verifique as pré-visualizações e a lista de estilos a restaurar ou eliminar. «Anular importação» restaura os estilos substituídos e elimina os adicionados, incluindo as cópias numeradas. «Voltar» fecha a pré-visualização sem alterações. As legendas existentes mantêm a formatação. Só pode anular a última importação que tenha alterado a biblioteca com o ClickBadge 1.50.0 ou posterior, mesmo após reiniciar. Se editar, mudar o nome ou eliminar um estilo afetado, deixa de poder anular essa importação. Se cancelar uma importação ou se esta falhar, continua a poder anular a anterior.
+Abra «Texto… → Gerir → Histórico…». Em «Importações a anular», mantenha «Última importação» ou escolha várias importações consecutivas a partir da mais recente. A data e o nome do primeiro estilo identificam a importação mais antiga da seleção. Verifique o resultado conjunto e confirme, por exemplo, com «Anular 3 importações». «Voltar» fecha a pré-visualização sem alterações. Os estilos substituídos são restaurados e os adicionados, incluindo as cópias, são eliminados. As legendas existentes mantêm a formatação. O histórico conserva as últimas 20 importações que alteraram a biblioteca, mesmo após reiniciar. Se editar, mudar o nome ou eliminar um estilo, as importações que dependem dele são removidas do histórico. As restantes continuam disponíveis.
 
 ## Título da captura
 
@@ -97,7 +97,7 @@ Use uma opção de cada vez. `-check` verifica os requisitos locais, `-version` 
 
 ## Compilação e testes
 
-Feche o ClickBadge e execute estes comandos na raiz do projeto com o PowerShell 7.2 ou posterior. O compilador usa o .NET Framework e os metadados do Windows. As traduções estão incorporadas no executável. O programa e os guias funcionam offline. Consulte o [inventário de dependências](lambda-it-mu_Dependances_ClickBadge_v1.50.0.json).
+Feche o ClickBadge e execute estes comandos na raiz do projeto com o PowerShell 7.2 ou posterior. O compilador usa o .NET Framework e os metadados do Windows. As traduções estão incorporadas no executável. O programa e os guias funcionam offline. Consulte o [inventário de dependências](lambda-it-mu_Dependances_ClickBadge_v1.51.0.json).
 
 ```powershell
 .\src\Compiler.cmd

@@ -1,6 +1,6 @@
 # <img src="ClickBadge.svg" width="48" height="48" align="middle" alt=""> ClickBadge — Benutzerhandbuch
 
-WINDOWS 64-BIT / VERSION 1.50.0
+WINDOWS 64-BIT / VERSION 1.51.0
 
 Dokumentieren Sie Abläufe, markieren Sie Klicks und verbergen Sie vertrauliche Daten vor der Weitergabe.
 
@@ -211,13 +211,13 @@ Wählen Sie unter „Einstellungen → Standardaktionen bei Importkonflikten“ 
 
 <a name="text-undo"></a>
 
-### Letzten Import von Textstilen rückgängig machen
+### Einen oder mehrere Importe von Textstilen rückgängig machen
 
-Öffnen Sie „Text… → Verwalten → Letzten Import rückgängig machen…“. Prüfen Sie die Vorschau und die Liste der betroffenen Stile. „Import rückgängig machen“ stellt ersetzte Stile wieder her und entfernt hinzugefügte Stile einschließlich nummerierter Kopien. „Zurück“ schließt die Vorschau ohne Änderungen. Vorhandene Beschriftungen behalten ihre Formatierung. Sie können auch nach einem Neustart nur den letzten Import rückgängig machen, der die Bibliothek mit ClickBadge 1.50.0 oder höher geändert hat. Wenn Sie einen betroffenen Stil bearbeiten, umbenennen oder löschen, entfällt diese Möglichkeit. Nach einem abgebrochenen oder fehlgeschlagenen Import können Sie den vorherigen weiterhin rückgängig machen.
+Öffnen Sie „Text… → Verwalten → Importverlauf…“. Wählen Sie unter „Importe zum Rückgängigmachen“ den Eintrag „Letzter Import“ oder mehrere aufeinanderfolgende Importe, beginnend mit dem neuesten. Datum und erster Stilname kennzeichnen den ältesten ausgewählten Import. Prüfen Sie die Vorschau und bestätigen Sie beispielsweise mit „3 Importe rückgängig machen“. „Zurück“ schließt die Vorschau ohne Änderungen. Ersetzte Stile werden wiederhergestellt und hinzugefügte Stile einschließlich Kopien entfernt. Vorhandene Beschriftungen behalten ihre Formatierung. Der Verlauf enthält auch nach einem Neustart die letzten 20 Importe, die die Bibliothek geändert haben. Wenn Sie einen Stil bearbeiten, umbenennen oder löschen, werden davon abhängige Importe aus dem Verlauf entfernt. Andere Importe bleiben verfügbar.
 
-[![Letzten Import von Textstilen rückgängig machen](de-DE-Annulation-texte.png)](de-DE-Annulation-texte.png)
+[![Einen oder mehrere Importe von Textstilen rückgängig machen](de-DE-Annulation-texte.png)](de-DE-Annulation-texte.png)
 
-_Letzten Import von Textstilen rückgängig machen_
+_Einen oder mehrere Importe von Textstilen rückgängig machen_
 
 <a name="markers"></a>
 
@@ -562,4 +562,4 @@ _GPLv3-Lizenz · Bild vergrößern_
 
 ---
 
-ClickBadge 1.50.0 · © 2026 lambda-it-mu · Windows 11 x64
+ClickBadge 1.51.0 · © 2026 lambda-it-mu · Windows 11 x64

@@ -1,6 +1,6 @@
 # <img src="ClickBadge.svg" width="48" height="48" align="middle" alt=""> ClickBadge — Guía de usuario
 
-WINDOWS 64-BIT / VERSIÓN 1.50.0
+WINDOWS 64-BIT / VERSIÓN 1.51.0
 
 Documente un procedimiento, marque los clics y oculte los datos sensibles antes de compartir las capturas.
 
@@ -211,13 +211,13 @@ En «Configuración → Acciones predeterminadas en caso de conflicto al importa
 
 <a name="text-undo"></a>
 
-### Deshacer la última importación de estilos de texto
+### Deshacer una o varias importaciones de estilos de texto
 
-Abra «Texto… → Gestionar → Deshacer la última importación…». Revise las vistas previas y la lista de estilos que se restaurarán o eliminarán. «Deshacer importación» restaura los estilos reemplazados y elimina los añadidos, incluidas las copias numeradas. «Atrás» cierra la vista previa sin hacer cambios. Las anotaciones existentes conservan su formato. Solo puede deshacer la última importación que haya modificado la biblioteca con ClickBadge 1.50.0 o posterior, incluso tras reiniciar. Si modifica, cambia de nombre o elimina un estilo afectado, ya no podrá deshacer esa importación. Si cancela una importación o esta falla, aún podrá deshacer la anterior.
+Abra «Texto… → Gestionar → Historial…». En «Importaciones que deshacer», mantenga «Última importación» o elija varias importaciones consecutivas a partir de la más reciente. La fecha y el nombre del primer estilo identifican la importación más antigua de la selección. Revise el resultado conjunto y confirme, por ejemplo, con «Deshacer 3 importaciones». «Atrás» cierra la vista previa sin hacer cambios. Se restauran los estilos reemplazados y se eliminan los añadidos, incluidas las copias. Las anotaciones existentes conservan su formato. El historial conserva las últimas 20 importaciones que modificaron la biblioteca, incluso tras reiniciar. Si modifica, cambia de nombre o elimina un estilo, se retiran del historial las importaciones que dependen de él. Las demás siguen disponibles.
 
-[![Deshacer la última importación de estilos de texto](es-ES-Annulation-texte.png)](es-ES-Annulation-texte.png)
+[![Deshacer una o varias importaciones de estilos de texto](es-ES-Annulation-texte.png)](es-ES-Annulation-texte.png)
 
-_Deshacer la última importación de estilos de texto_
+_Deshacer una o varias importaciones de estilos de texto_
 
 <a name="markers"></a>
 
@@ -562,4 +562,4 @@ _Licencia GPL v3 · Abrir la imagen ampliada_
 
 ---
 
-ClickBadge 1.50.0 · © 2026 lambda-it-mu · Windows 11 x64
+ClickBadge 1.51.0 · © 2026 lambda-it-mu · Windows 11 x64

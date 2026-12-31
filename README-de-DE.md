@@ -39,9 +39,9 @@ Wählen Sie in ClickBadge ab Version 1.48.0 „Text… → Verwalten → Stile i
 
 Wählen Sie unter „Einstellungen → Standardaktionen bei Importkonflikten“ für „Stile für Textanmerkungen“ die Option „Kopie erstellen“, „Behalten“ oder „Ersetzen“. ClickBadge speichert die Einstellung sofort für Ihr Windows-Konto, unabhängig von den Markierungsstilen. Sie gilt für gleichnamige Stile mit unterschiedlicher Formatierung. Standardmäßig schlägt ClickBadge eine nummerierte Kopie vor oder behält eine bereits vorhandene identische Kopie. Sie können einzelne Zeilen vor der Bestätigung anpassen, ohne die Einstellung zu ändern.
 
-### Letzten Import von Textstilen rückgängig machen
+### Einen oder mehrere Importe von Textstilen rückgängig machen
 
-Öffnen Sie „Text… → Verwalten → Letzten Import rückgängig machen…“. Prüfen Sie die Vorschau und die Liste der betroffenen Stile. „Import rückgängig machen“ stellt ersetzte Stile wieder her und entfernt hinzugefügte Stile einschließlich nummerierter Kopien. „Zurück“ schließt die Vorschau ohne Änderungen. Vorhandene Beschriftungen behalten ihre Formatierung. Sie können auch nach einem Neustart nur den letzten Import rückgängig machen, der die Bibliothek mit ClickBadge 1.50.0 oder höher geändert hat. Wenn Sie einen betroffenen Stil bearbeiten, umbenennen oder löschen, entfällt diese Möglichkeit. Nach einem abgebrochenen oder fehlgeschlagenen Import können Sie den vorherigen weiterhin rückgängig machen.
+Öffnen Sie „Text… → Verwalten → Importverlauf…“. Wählen Sie unter „Importe zum Rückgängigmachen“ den Eintrag „Letzter Import“ oder mehrere aufeinanderfolgende Importe, beginnend mit dem neuesten. Datum und erster Stilname kennzeichnen den ältesten ausgewählten Import. Prüfen Sie die Vorschau und bestätigen Sie beispielsweise mit „3 Importe rückgängig machen“. „Zurück“ schließt die Vorschau ohne Änderungen. Ersetzte Stile werden wiederhergestellt und hinzugefügte Stile einschließlich Kopien entfernt. Vorhandene Beschriftungen behalten ihre Formatierung. Der Verlauf enthält auch nach einem Neustart die letzten 20 Importe, die die Bibliothek geändert haben. Wenn Sie einen Stil bearbeiten, umbenennen oder löschen, werden davon abhängige Importe aus dem Verlauf entfernt. Andere Importe bleiben verfügbar.
 
 ## Titel der Aufnahme
 
@@ -97,7 +97,7 @@ Verwenden Sie eine Option pro Aufruf. `-check` prüft die lokalen Voraussetzunge
 
 ## Kompilieren und testen
 
-Schließen Sie ClickBadge und führen Sie diese Befehle in PowerShell ab 7.2 im Projektordner aus. Der Compiler verwendet .NET Framework und Windows-Metadaten. Die Übersetzungen sind im Programm enthalten. Anwendung und Anleitung funktionieren offline. Siehe [Abhängigkeiten](lambda-it-mu_Dependances_ClickBadge_v1.50.0.json).
+Schließen Sie ClickBadge und führen Sie diese Befehle in PowerShell ab 7.2 im Projektordner aus. Der Compiler verwendet .NET Framework und Windows-Metadaten. Die Übersetzungen sind im Programm enthalten. Anwendung und Anleitung funktionieren offline. Siehe [Abhängigkeiten](lambda-it-mu_Dependances_ClickBadge_v1.51.0.json).
 
 ```powershell
 .\src\Compiler.cmd

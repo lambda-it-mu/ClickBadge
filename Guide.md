@@ -1,6 +1,6 @@
 # <img src="ClickBadge.svg" width="48" height="48" align="middle" alt=""> ClickBadge — Guide utilisateur
 
-WINDOWS 64 BITS / VERSION 1.50.0
+WINDOWS 64 BITS / VERSION 1.51.0
 
 Créez une série de captures pour illustrer une procédure. Chaque clic détecté donne une image originale et une copie avec un cercle numéroté.
 
@@ -368,13 +368,13 @@ Dans « Paramètres → Actions par défaut en cas de conflit à l’import », 
 
 <a name="text-undo"></a>
 
-### Annuler le dernier import de styles de texte
+### Annuler un ou plusieurs imports de styles de texte
 
-Ouvrez « Texte… → Gérer → Annuler le dernier import… ». Vérifiez les aperçus et la liste des styles à restaurer ou à supprimer. « Annuler cet import » rétablit les styles remplacés et supprime les ajouts, y compris les copies numérotées. « Retour » ferme l’aperçu sans rien modifier. Les légendes existantes gardent leur apparence. Seul le dernier import ayant modifié la bibliothèque avec ClickBadge 1.50.0 ou une version ultérieure peut être annulé, même après redémarrage. Modifier, renommer ou supprimer un style concerné désactive cette annulation. Si vous quittez un import sans le confirmer ou si l’import échoue, vous pouvez toujours annuler le précédent.
+Ouvrez « Texte… → Gérer → Historique des imports… ». Dans « Imports à annuler », gardez « Dernier import » ou choisissez plusieurs imports successifs en partant du plus récent. La date et le premier nom de style indiquent le plus ancien import de la sélection. Vérifiez le résultat global puis confirmez, par exemple avec « Annuler 3 imports ». « Retour » ferme l’aperçu sans rien modifier. Les styles remplacés sont restaurés et les ajouts, copies comprises, sont supprimés. Les légendes existantes gardent leur apparence. L’historique conserve les 20 derniers imports ayant modifié la bibliothèque, même après redémarrage. Modifier, renommer ou supprimer un style retire de l’historique les imports qui en dépendent. Les autres restent disponibles.
 
-[![Annuler le dernier import de styles de texte](Annulation-texte.png)](Annulation-texte.png)
+[![Annuler un ou plusieurs imports de styles de texte](Annulation-texte.png)](Annulation-texte.png)
 
-_Annuler le dernier import de styles de texte_
+_Annuler un ou plusieurs imports de styles de texte_
 
 <a name="recadrer"></a>
 
@@ -977,4 +977,4 @@ _Le texte de la licence est intégré à ClickBadge._
 
 ---
 
-ClickBadge 1.50.0 · © 2026 lambda-it-mu · Windows 11 x64 avec .NET Framework 4.8 · Aucune installation ni extension requise. L’outil ne transmet pas les fichiers, n’enregistre pas les touches saisies et ne produit pas de vidéo. Le mode fenêtre utilise Windows Graphics Capture. Les captures sont enregistrées en clair.
+ClickBadge 1.51.0 · © 2026 lambda-it-mu · Windows 11 x64 avec .NET Framework 4.8 · Aucune installation ni extension requise. L’outil ne transmet pas les fichiers, n’enregistre pas les touches saisies et ne produit pas de vidéo. Le mode fenêtre utilise Windows Graphics Capture. Les captures sont enregistrées en clair.

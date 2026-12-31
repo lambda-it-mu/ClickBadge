@@ -13,7 +13,7 @@ sealed partial class NoteWindow {
     readonly Button saveAs=ButtonFor(I18n.T("Enregistrer sous…")),manage=ButtonFor(I18n.T("Gérer ▾"));
     readonly ContextMenuStrip menu=new ContextMenuStrip();
     readonly ToolStripMenuItem updateStyle=new ToolStripMenuItem(I18n.T("Mettre à jour…"));
-    readonly ToolStripMenuItem undoImport=new ToolStripMenuItem(I18n.T("Annuler le dernier import")+"…");
+    readonly ToolStripMenuItem undoImport=new ToolStripMenuItem(I18n.T("Historique des imports…"));
     ToolStripItem renameStyle,removeStyle,exportStyles;
     TableLayoutPanel styleRow,fields,actions;
     NoteLibrary library;
@@ -43,7 +43,7 @@ sealed partial class NoteWindow {
         menu.Items.Add(new ToolStripSeparator());
         exportStyles=menu.Items.Add(I18n.T("Exporter des styles…"),null,(s,e)=>ExchangeStyles(false));
         menu.Items.Add(I18n.T("Importer des styles…"),null,(s,e)=>ExchangeStyles(true));
-        undoImport.Click+=(s,e)=>UndoLastImport();
+        undoImport.Click+=(s,e)=>UndoImports();
         menu.Items.Add(undoImport);
         Disposed+=(s,e)=>menu.Dispose();
         styleName.TextChanged+=(s,e)=>RefreshStyles();
@@ -83,7 +83,7 @@ sealed partial class NoteWindow {
         renameStyle.Enabled=removeStyle.Enabled=available&&SelectedStyle!=null;
         exportStyles.Enabled=library!=null&&library.Names.Any();
         undoImport.Enabled=library!=null&&library.CanUndo;
-        undoImport.ToolTipText=undoImport.Enabled?library.HistoryLabel(0):I18n.T("Aucun import à annuler dans cette bibliothèque.");
+        undoImport.ToolTipText=undoImport.Enabled?I18n.T("Choisir les imports à annuler et vérifier les styles concernés."):I18n.T("Aucun import à annuler dans cette bibliothèque.");
         if(!available){updateStyle.Enabled=saveAs.Enabled=false;styleLabel.Text=I18n.T("Style");return;}
         bool changed=SelectedSettings().Encode()!=new NoteStyle(canvas.Current).Encode();
         styleLabel.Text=naming?I18n.T("Nom du style"):changed?I18n.T("Style modifié"):I18n.T("Style");
@@ -152,17 +152,19 @@ sealed partial class NoteWindow {
             I18n.T("Enregistrement impossible. Vérifiez le dossier de préférences."),presets.AccessibleName,MessageBoxButtons.OK,MessageBoxIcon.Warning);
         if(naming)styleName.Focus();
     }
-    void UndoLastImport(){
+    void UndoImports(){
         if(naming||library==null||!library.CanUndo)return;
+        int count;
         using(var dialog=new StyleExchangeWindow<NoteStyle>(library,library.UndoPreview(),false,undoing:true)){
             if(dialog.ShowDialog(this)!=DialogResult.OK)return;
+            count=dialog.Count;
         }
         // Keep the draft formatting, including on captions that used a removed copy.
         var remaining=new HashSet<string>(library.Names,StringComparer.OrdinalIgnoreCase);
         foreach(var n in chosen.Keys.ToArray())if(!remaining.Contains(chosen[n]))chosen.Remove(n);
         ListStyles();
         RefreshStyles();
-        ShowTransferResult(I18n.T("Dernier import annulé.")+I18n.T(" Les sessions restent inchangées."));
+        ShowTransferResult((count==1?I18n.T("Dernier import annulé."):count+I18n.T(" imports annulés."))+I18n.T(" Les sessions restent inchangées."));
     }
     void ExchangeStyles(bool import){
         if(library==null||naming)return;

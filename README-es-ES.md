@@ -39,9 +39,9 @@ En ClickBadge 1.48.0 o posterior, elija «Texto… → Gestionar → Importar es
 
 En «Configuración → Acciones predeterminadas en caso de conflicto al importar», seleccione «Crear copia», «Conservar» o «Reemplazar» en «Estilos de anotaciones de texto». La opción se guarda de inmediato para su cuenta de Windows y es independiente de los estilos de marcas. Se aplica a los estilos del mismo nombre con distinto formato. De forma predeterminada, ClickBadge propone una copia numerada o conserva la copia idéntica que ya exista. Puede ajustar cada fila antes de confirmar la importación sin cambiar su preferencia.
 
-### Deshacer la última importación de estilos de texto
+### Deshacer una o varias importaciones de estilos de texto
 
-Abra «Texto… → Gestionar → Deshacer la última importación…». Revise las vistas previas y la lista de estilos que se restaurarán o eliminarán. «Deshacer importación» restaura los estilos reemplazados y elimina los añadidos, incluidas las copias numeradas. «Atrás» cierra la vista previa sin hacer cambios. Las anotaciones existentes conservan su formato. Solo puede deshacer la última importación que haya modificado la biblioteca con ClickBadge 1.50.0 o posterior, incluso tras reiniciar. Si modifica, cambia de nombre o elimina un estilo afectado, ya no podrá deshacer esa importación. Si cancela una importación o esta falla, aún podrá deshacer la anterior.
+Abra «Texto… → Gestionar → Historial…». En «Importaciones que deshacer», mantenga «Última importación» o elija varias importaciones consecutivas a partir de la más reciente. La fecha y el nombre del primer estilo identifican la importación más antigua de la selección. Revise el resultado conjunto y confirme, por ejemplo, con «Deshacer 3 importaciones». «Atrás» cierra la vista previa sin hacer cambios. Se restauran los estilos reemplazados y se eliminan los añadidos, incluidas las copias. Las anotaciones existentes conservan su formato. El historial conserva las últimas 20 importaciones que modificaron la biblioteca, incluso tras reiniciar. Si modifica, cambia de nombre o elimina un estilo, se retiran del historial las importaciones que dependen de él. Las demás siguen disponibles.
 
 ## Título de la captura
 
@@ -97,7 +97,7 @@ Use una opción por ejecución. `-check` comprueba los requisitos locales, `-ver
 
 ## Compilación y pruebas
 
-Cierre ClickBadge y ejecute estas órdenes en PowerShell 7.2 o posterior desde la raíz del proyecto. El compilador usa .NET Framework y los metadatos de Windows. Las traducciones se integran en el ejecutable. El programa y las guías funcionan sin conexión. Consulte el [inventario de dependencias](lambda-it-mu_Dependances_ClickBadge_v1.50.0.json).
+Cierre ClickBadge y ejecute estas órdenes en PowerShell 7.2 o posterior desde la raíz del proyecto. El compilador usa .NET Framework y los metadatos de Windows. Las traducciones se integran en el ejecutable. El programa y las guías funcionan sin conexión. Consulte el [inventario de dependencias](lambda-it-mu_Dependances_ClickBadge_v1.51.0.json).
 
 ```powershell
 .\src\Compiler.cmd

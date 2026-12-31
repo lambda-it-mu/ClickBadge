@@ -7,7 +7,7 @@ using System.Text;
 
 abstract partial class StyleLibrary<T> where T:SavedStyle {
     internal static string UndoFile {get{return TextStyles?"annulation-styles-textes.txt":"annulation-styles.txt";}}
-    internal static int HistoryLimit {get{return TextStyles?1:20;}}
+    internal const int HistoryLimit=20;
     static int RecordBytes {get{return HistoryLimit*(StyleFiles.MaxBytes+StyleFiles.MaxBytes/4+64);}}
     static string UndoHeader {get{return TextStyles?"ClickBadge-TextUndo/1":"ClickBadge-Undo/2";}}
     // A null value designates a name created by the import, including a numbered copy.

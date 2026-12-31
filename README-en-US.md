@@ -37,9 +37,9 @@ In ClickBadge 1.48.0 or later, choose “Text… → Manage → Import styles…
 
 In “Settings → Default actions for import conflicts”, set “Text annotation styles” to “Create a copy”, “Keep”, or “Replace”. ClickBadge saves the choice immediately for your Windows account, independently of marker styles. It applies to same-name styles with different formatting. By default, ClickBadge suggests a numbered copy or keeps an identical copy if one already exists. You can adjust individual rows before confirming the import without changing your preference.
 
-### Undo the last text style import
+### Undo one or more text style imports
 
-Choose “Text… → Manage → Undo last import…”. Review the previews and the list of styles to restore or remove. “Undo this import” restores replaced styles and removes additions, including numbered copies. “Back” closes the preview without making changes. Existing captions keep their formatting. Only the last import that changed the library in ClickBadge 1.50.0 or later can be undone, even after a restart. Editing, renaming, or deleting an affected style disables undo for that import. If you cancel an import or it fails, you can still undo the previous one.
+Choose “Text… → Manage → Import history…”. Under “Imports to undo”, keep “Latest import” or choose several consecutive imports starting with the most recent one. The date and first style name identify the oldest import in the selection. Review the combined result, then confirm with a button such as “Undo 3 imports”. “Back” closes the preview without making changes. Replaced styles are restored and additions, including copies, are removed. Existing captions keep their formatting. The history keeps the last 20 imports that changed the library, even after a restart. Editing, renaming, or deleting a style removes dependent imports from the history. Other imports remain available.
 
 ## Screenshot title
 
@@ -86,7 +86,7 @@ Check the suggested replacements, especially when text moves or is hard to read.
 
 Protect the originals and backups. They may retain unmasked data. Local profiles use Windows account protection. A password-protected export can include sensitive search terms. Send its password separately. Marker style files and import history are separate from OCR profiles.
 
-The [dependency inventory](lambda-it-mu_Dependances_ClickBadge_v1.50.0.json) lists direct references, native imports and local resources. The application, translations, practice pages and guides work offline.
+The [dependency inventory](lambda-it-mu_Dependances_ClickBadge_v1.51.0.json) lists direct references, native imports and local resources. The application, translations, practice pages and guides work offline.
 
 ## Command line
 

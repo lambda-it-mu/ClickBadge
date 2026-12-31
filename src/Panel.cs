@@ -30,7 +30,7 @@ partial class Dashboard : FluentForm {
     readonly Stopwatch watch=Stopwatch.StartNew();
     public Dashboard(Target demo=null,bool rememberDemo=false) : base(WindowRole.Accueil){
         SuspendLayout();
-        Text="ClickBadge   •   1.50.0";
+        Text="ClickBadge   •   1.51.0";
         Font=new Font("Segoe UI",10f);
         StartPosition=FormStartPosition.CenterScreen;
         AutoScaleDimensions=new SizeF(96,96);
@@ -117,7 +117,7 @@ partial class Dashboard : FluentForm {
         badge.Text=locked?(running?I18n.T("●   Capture active"):I18n.T("Ⅱ   En pause")):(source==null?I18n.T("Configuration"):I18n.T("Aperçu prêt"));
         if(!locked&&counter.Text=="")counter.Text=I18n.T("0 image");
         badge.ForeColor=running?Fluent.Danger:source==null?Gray:Jade;
-        Text=(running?I18n.T("● Enregistrement   |   "):locked?I18n.T("En pause   |   "):"")+"ClickBadge   •   1.50.0";
+        Text=(running?I18n.T("● Enregistrement   |   "):locked?I18n.T("En pause   |   "):"")+"ClickBadge   •   1.51.0";
     }
     void SortCaptures(){
         if(album!=null||busy)return;

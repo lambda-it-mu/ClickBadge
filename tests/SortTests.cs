@@ -602,9 +602,57 @@ class SortTests {
             ExpectFailure(()=>current.UndoImport(),"annulation de texte non répétable");
             restored.Import(new[]{new StyleTransfer<NoteStyle>("Premier",old)});
             restored.Import(new[]{new StyleTransfer<NoteStyle>("Second",old)});
-            Check(new NoteLibrary().UndoCount==1&&restored.UndoPreview().Single().Name=="Second","seul le dernier import de textes est proposé");
+            Check(new NoteLibrary().UndoCount==2&&restored.UndoPreview().Single().Name=="Second","dernier import de textes sélectionné par défaut");
             restored.UndoImport();
-            Check(!new NoteLibrary().CanUndo&&restored.Names.Contains("Premier")&&!restored.Names.Contains("Second"),"premier lot conservé");
+            restored=new NoteLibrary();
+            Check(restored.UndoCount==1&&restored.Names.Contains("Premier")&&!restored.Names.Contains("Second"),"premier lot conservé et annulable");
+            restored.UndoImport();
+            Check(!new NoteLibrary().CanUndo&&!restored.Names.Contains("Premier"),"annulations successives après réouverture");
+            restored.Import(new[]{new StyleTransfer<NoteStyle>("Premier",old)});
+            restored.Import(new[]{new StyleTransfer<NoteStyle>("Premier",fresh,"Premier",old,null,MarkerAction.Replace)});
+            restored.Import(new[]{new StyleTransfer<NoteStyle>("Conseil",fresh,"Conseil",old,null,MarkerAction.Replace)});
+            restored=new NoteLibrary();
+            Check(restored.UndoPreview(2).All(r=>r.Conflict&&r.Style.Encode()==old.Encode())&&restored.UndoPreview(2).Length==2,
+                "deux remplacements rétablis dans la sélection partielle");
+            var all=restored.UndoPreview(3);
+            Check(all.Length==2&&!all.Single(r=>r.Name=="Premier").Conflict&&all.Single(r=>r.Name=="Conseil").Conflict,
+                "suppression unique d’un ajout remplacé dans un lot suivant");
+            ExpectFailure(()=>restored.UndoImport(4),"plage au-delà de l’historique refusée");
+            ExpectFailure(()=>restored.UndoPreview(0),"plage de textes vide refusée");
+            string keep=Fingerprint(LocalPreference.Folder);
+            using(var locked=new FileStream(backup,FileMode.Open,FileAccess.Read,FileShare.Read))
+                ExpectFailure(()=>restored.UndoImport(2),"refus d’écriture de l’historique des textes");
+            Check(Fingerprint(LocalPreference.Folder)==keep&&new NoteLibrary().UndoCount==3,"aucune annulation partielle");
+            restored.UndoImport(2);
+            Check(new NoteLibrary().UndoCount==1&&restored.Get("Premier").Encode()==old.Encode()&&restored.Get("Conseil").Encode()==old.Encode(),
+                "annulation groupée des deux remplacements");
+            restored.UndoImport();
+            restored.Import(new[]{new StyleTransfer<NoteStyle>("Conseil",fresh,"Conseil",old,null,MarkerAction.Replace)});
+            restored.Import(new[]{new StyleTransfer<NoteStyle>("Conseil",old,"Conseil",fresh,null,MarkerAction.Replace)});
+            Check(restored.UndoPreview(2).Length==0,"deux remplacements inverses sans changement visible");
+            restored.UndoImport(2);
+            Check(!new NoteLibrary().CanUndo&&restored.Get("Conseil").Encode()==old.Encode(),"seul l’historique change");
+            restored.Import(new[]{new StyleTransfer<NoteStyle>("Autonome",old)});
+            restored.Import(new[]{new StyleTransfer<NoteStyle>("Titre",old)});
+            restored.Import(new[]{new StyleTransfer<NoteStyle>("Titre",fresh,"Titre",old,null,MarkerAction.Replace),
+                new StyleTransfer<NoteStyle>("Corps",old)});
+            restored.Import(new[]{new StyleTransfer<NoteStyle>("Récent",fresh)});
+            restored.Update("Corps",fresh);
+            restored=new NoteLibrary();
+            Check(restored.UndoCount==2&&restored.UndoPreview(2).Select(r=>r.Name).SequenceEqual(new[]{"Autonome","Récent"}),
+                "protection des lots liés et conservation des imports indépendants");
+            restored.UndoImport(2);
+            Check(restored.Get("Titre").Encode()==fresh.Encode()&&restored.Get("Corps").Encode()==fresh.Encode(),
+                "retouche et lot lié préservés");
+            for(int i=1;i<=21;i++)restored.Import(new[]{new StyleTransfer<NoteStyle>("Lot "+i,old)});
+            restored=new NoteLibrary();
+            Check(restored.UndoCount==20&&restored.HistoryLabel(0).Contains("Lot 21")&&restored.HistoryLabel(19).EndsWith("Lot 2"),
+                "vingt imports horodatés du plus récent au plus ancien");
+            ExpectFailure(()=>restored.UndoImport(21),"vingt-et-unième import hors historique");
+            restored.UndoImport(20);
+            Check(new NoteLibrary().Names.Where(k=>k.StartsWith("Lot ")).SequenceEqual(new[]{"Lot 1"})&&!new NoteLibrary().CanUndo,
+                "annulation de vingt imports, premier ajout conservé");
+            Check(File.ReadAllText(Path.Combine(LocalPreference.Folder,MarkerLibrary.UndoFile))==markerUndo,"historique des repères intact");
             foreach(string operation in new[]{"update","rename","delete"}){
                 string name="Essai "+operation;
                 restored.Import(new[]{new StyleTransfer<NoteStyle>(name,old)});
@@ -708,6 +756,15 @@ class SortTests {
                 timer.Stop();fired=true;
                 try{
                     var grid=Field<DataGridView>(dialog,"grid");
+                    var history=Field<ComboBox>(dialog,"history");
+                    var action=Field<Button>(dialog,"accept");
+                    Check(history.Items.Count==3&&history.SelectedIndex==0&&grid.Rows.Count==1&&action.Text==I18n.T("Annuler cet import"),
+                        "un seul import proposé par défaut parmi trois");
+                    history.SelectedIndex=1;
+                    Check(grid.Rows.Count==2&&action.Text==String.Format(I18n.T("Annuler {0} imports"),2),"aperçu de deux imports de textes");
+                    history.SelectedIndex=2;
+                    await Task.Delay(150);
+                    Check(action.Text==String.Format(I18n.T("Annuler {0} imports"),3),"confirmation de trois imports de textes");
                     Check(grid.ReadOnly&&grid.Rows.Count==3&&grid.Rows.Cast<DataGridViewRow>().Count(r=>r.Cells[3].Value.ToString()==I18n.T("Restaurer"))==1,
                         "liste des remplacements et suppressions de textes en lecture seule");
                     Check(dialog.AcceptButton==dialog.CancelButton&&Field<PictureBox>(dialog,"localPreview").Visible&&
@@ -742,7 +799,10 @@ class SortTests {
         }
         NoteLibrary.Export("exemple.cbtextstyles",new[]{new StyleTransfer<NoteStyle>(tip,fresh),new StyleTransfer<NoteStyle>(title,fresh),
             new StyleTransfer<NoteStyle>(step,new NoteStyle(new TextNote()))});
-        book.Import(book.PreviewImport("exemple.cbtextstyles").Select(x=>x.Name==tip?x.Resolve(MarkerAction.Replace):x).ToArray());
+        foreach(string name in new[]{step,title,tip}){
+            var entry=book.PreviewImport("exemple.cbtextstyles").Single(x=>x.Name==name);
+            book.Import(new[]{name==tip?entry.Resolve(MarkerAction.Replace):entry});
+        }
         using(var shot=demo.Rows[0].Clean())
         using(var editor=new NoteWindow(shot,new[]{n,n.Move(10,70)})){
             editor.Show(parent);await Task.Delay(230);
@@ -2223,6 +2283,15 @@ class SortTests {
                 styles.Import(new[]{new StyleTransfer<NoteStyle>("Repère",next,"Repère",old,null,MarkerAction.Replace),
                     new StyleTransfer<NoteStyle>("Aide",next)});
                 Check(styles.CanUndo,"annulation de texte mémorisée");
+            }else if(args[1]=="extend"){
+                Check(styles.UndoCount==1,"import de texte initial retrouvé");
+                styles.Import(new[]{new StyleTransfer<NoteStyle>("Suite",old)});
+                styles.Import(new[]{new StyleTransfer<NoteStyle>("Suite",new NoteStyle(new TextNote()),"Suite",old,null,MarkerAction.Replace)});
+                Check(styles.UndoCount==3,"trois imports de textes enregistrés");
+            }else if(args[1]=="history"){
+                Check(styles.UndoCount==3&&styles.UndoPreview(2).Single().Name=="Suite","aperçu groupé après redémarrage");
+                styles.UndoImport(2);
+                Check(!styles.Names.Contains("Suite")&&styles.UndoCount==1,"import initial encore disponible après annulation groupée");
             }else{
                 Check(styles.CanUndo&&styles.UndoPreview().Length==2,"annulation de texte retrouvée au redémarrage");
                 styles.UndoImport();
