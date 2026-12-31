@@ -557,6 +557,77 @@ class SortTests {
         try{CommandLine.CanStore(guide,false);Check(false,"fichier à la place du dossier");}
         catch(IOException){Check(true,"dossier invalide détecté");}
     }
+    static void TextUndoTests(){
+        string original=Environment.CurrentDirectory;
+        string folder=Directory.CreateDirectory(Path.GetFullPath("demo-undo-text-"+Guid.NewGuid().ToString("N"))).FullName;
+        try{
+            Environment.CurrentDirectory=folder;
+            var old=new NoteStyle(new TextNote{Text="Légende privée",Face=2,Size=23,Arrow=true,Ink=Color.Teal,Transparent=true,Border=false});
+            var fresh=new NoteStyle(new TextNote{Face=4,Size=18,Ink=Color.White,Paper=Color.Navy});
+            var book=new NoteLibrary();
+            Check(!book.CanUndo,"pas d’annulation avant l’import de textes");
+            ExpectFailure(()=>book.UndoImport(),"annulation de texte indisponible");
+            book.Create("Conseil",old);book.Create("Copie",old);book.Create("Intact",old);
+            var markers=new MarkerLibrary();
+            markers.Import(new[]{new MarkerTransfer("Conseil",MarkerStyle.Standard)});
+            string markerUndo=File.ReadAllText(Path.Combine(LocalPreference.Folder,MarkerLibrary.UndoFile));
+            string file=Path.Combine(folder,"série.cbtextstyles");
+            NoteLibrary.Export(file,new[]{new StyleTransfer<NoteStyle>("CONSEIL",fresh),new StyleTransfer<NoteStyle>("Copie",fresh),
+                new StyleTransfer<NoteStyle>("Intact",old),new StyleTransfer<NoteStyle>("Nouveau",fresh),new StyleTransfer<NoteStyle>("Ignoré",old)});
+            var changes=book.PreviewImport(file).Where(x=>!x.Skipped&&x.Name!="Ignoré")
+                .Select(x=>x.Name=="CONSEIL"?x.Resolve(MarkerAction.Replace):x).ToArray();
+            book.Import(changes);
+            var preview=book.UndoPreview();
+            Check(preview.Length==3&&preview.Single(e=>e.Conflict).Name=="Conseil"&&preview.Any(e=>e.Name=="Copie (2)")&&
+                preview.Any(e=>e.Name=="Nouveau"),"aperçu limité aux changements validés");
+            string backup=Path.Combine(LocalPreference.Folder,NoteLibrary.UndoFile);
+            Check(!File.ReadAllText(backup).Contains("Légende privée"),"aucune légende dans les données d’annulation");
+            book.Create("Autre",fresh);book.Rename("Autre","Manuel");book.Update("Intact",fresh);
+            var current=new NoteLibrary();
+            string before=Fingerprint(LocalPreference.Folder);
+            ExpectFailure(()=>current.Import(changes),"lot incorrect sans perte de l’annulation des textes");
+            using(var locked=new FileStream(Path.Combine(LocalPreference.Folder,NoteLibrary.FileName),FileMode.Open,FileAccess.Read,FileShare.Read)){
+                ExpectFailure(()=>current.UndoImport(),"bibliothèque de textes verrouillée");
+                ExpectFailure(()=>current.Import(new[]{new StyleTransfer<NoteStyle>("Échec",old)}),"échec du lot suivant");
+            }
+            Check(before==Fingerprint(LocalPreference.Folder)&&new NoteLibrary().CanUndo,"échec sans altération de la bibliothèque ni de l’annulation");
+            current.UndoImport();
+            var restored=new NoteLibrary();
+            Check(!restored.CanUndo&&restored.Names.Count()==4&&restored.Get("Conseil").Encode()==old.Encode()&&
+                restored.Get("Copie").Encode()==old.Encode()&&restored.Get("Manuel").Encode()==fresh.Encode()&&
+                restored.Get("Intact").Encode()==fresh.Encode(),"rétablissement exact des textes et conservation des retouches indépendantes");
+            Check(File.ReadAllText(backup)==""&&File.ReadAllText(Path.Combine(LocalPreference.Folder,MarkerLibrary.UndoFile))==markerUndo&&
+                new MarkerLibrary().CanUndo,"historique des repères indépendant");
+            ExpectFailure(()=>book.UndoImport(),"annulation de texte depuis une fenêtre obsolète refusée");
+            ExpectFailure(()=>current.UndoImport(),"annulation de texte non répétable");
+            restored.Import(new[]{new StyleTransfer<NoteStyle>("Premier",old)});
+            restored.Import(new[]{new StyleTransfer<NoteStyle>("Second",old)});
+            Check(new NoteLibrary().UndoCount==1&&restored.UndoPreview().Single().Name=="Second","seul le dernier import de textes est proposé");
+            restored.UndoImport();
+            Check(!new NoteLibrary().CanUndo&&restored.Names.Contains("Premier")&&!restored.Names.Contains("Second"),"premier lot conservé");
+            foreach(string operation in new[]{"update","rename","delete"}){
+                string name="Essai "+operation;
+                restored.Import(new[]{new StyleTransfer<NoteStyle>(name,old)});
+                if(operation=="update")restored.Update(name,fresh);
+                if(operation=="rename")restored.Rename(name,"Nouveau nom");
+                if(operation=="delete")restored.Remove(name);
+                Check(!restored.CanUndo&&!new NoteLibrary().CanUndo,"retouche de texte protégée après "+operation);
+            }
+            restored.Import(new[]{new StyleTransfer<NoteStyle>("Exemple",old)});
+            File.WriteAllText(backup,"invalide");
+            ExpectFailure(()=>restored.UndoImport(),"données d’annulation modifiées après ouverture");
+            Check(!new NoteLibrary().CanUndo&&new NoteLibrary().Get("Exemple").Encode()==old.Encode(),"annulation illisible isolée des styles");
+            Environment.CurrentDirectory=Directory.CreateDirectory(Path.Combine(folder,"vide")).FullName;
+            var empty=new NoteLibrary();
+            empty.Import(new[]{new StyleTransfer<NoteStyle>("Ajout",fresh)});
+            new NoteLibrary().UndoImport();
+            Check(!new NoteLibrary().Names.Any()&&!new NoteLibrary().CanUndo,"retour à une bibliothèque de textes vide");
+            Environment.CurrentDirectory=Directory.CreateDirectory(Path.Combine(folder,"bloqué")).FullName;
+            Directory.CreateDirectory(Path.Combine(LocalPreference.Folder,NoteLibrary.UndoFile));
+            ExpectFailure(()=>new NoteLibrary().Import(new[]{new StyleTransfer<NoteStyle>("Ajout",fresh)}),"import refusé sans enregistrement de l’annulation");
+            Check(!new NoteLibrary().Names.Any(),"aucun ajout partiel en cas de refus d’écriture");
+        }finally{Environment.CurrentDirectory=original;}
+    }
     static void TextExchangeTests(){
         string original=Environment.CurrentDirectory;
         string folder=Directory.CreateDirectory(Path.GetFullPath("demo-partage-texte-"+Guid.NewGuid().ToString("N"))).FullName;
@@ -626,6 +697,76 @@ class SortTests {
             ExpectBadFrame(()=>recipient.PreviewImport(broken),"fichier de repères renommé refusé");
             Check(before==StyleFiles.Read(NoteLibrary.FileName)&&!new MarkerLibrary().Names.Any(),"bibliothèques intactes après erreurs");
         }finally{Environment.CurrentDirectory=original;}
+    }
+    static void ConfirmTextUndo(NoteWindow editor,bool confirm){
+        using(var timer=new System.Windows.Forms.Timer{Interval=300}){
+            Exception error=null;
+            bool fired=false;
+            timer.Tick+=async(sender,e)=>{
+                var dialog=Application.OpenForms.OfType<StyleExchangeWindow<NoteStyle>>().FirstOrDefault();
+                if(dialog==null)return;
+                timer.Stop();fired=true;
+                try{
+                    var grid=Field<DataGridView>(dialog,"grid");
+                    Check(grid.ReadOnly&&grid.Rows.Count==3&&grid.Rows.Cast<DataGridViewRow>().Count(r=>r.Cells[3].Value.ToString()==I18n.T("Restaurer"))==1,
+                        "liste des remplacements et suppressions de textes en lecture seule");
+                    Check(dialog.AcceptButton==dialog.CancelButton&&Field<PictureBox>(dialog,"localPreview").Visible&&
+                        Field<PictureBox>(dialog,"preview").Visible,"retour proposé par défaut et comparaison des textes");
+                    if(confirm){
+                        using(var image=await new Source(Target.Demo(dialog.Handle),false).Take(true,null,false))
+                            image.Image.Save("texte-annulation.png",ImageFormat.Png);
+                        Field<Button>(dialog,"accept").PerformClick();
+                    }else ((Button)dialog.CancelButton).PerformClick();
+                }catch(Exception ex){error=ex;dialog.Close();}
+            };
+            timer.Start();Field<ToolStripMenuItem>(editor,"undoImport").PerformClick();timer.Stop();
+            if(error!=null)throw error;
+            Check(fired,"aperçu d’annulation depuis le menu des styles de texte");
+        }
+    }
+    static async Task TextUndoVisual(Form parent){
+        string tip=UiSample.In("Conseil","Tip","Consejo","Tipp","Sugestão");
+        string title=UiSample.In("Titre","Title","Título","Titel","Título");
+        string step=UiSample.In("Étape","Step","Paso","Schritt","Passo");
+        var old=new NoteStyle(new TextNote{Ink=Color.FromArgb(0,82,83),Paper=Color.FromArgb(213,250,242),Arrow=true,Size=22});
+        var fresh=new NoteStyle(new TextNote{Face=4,Size=26,Ink=Color.White,Paper=Color.FromArgb(21,69,127),Border=false});
+        var book=new NoteLibrary();
+        book.Create(tip,old);book.Create(title,old);
+        var demo=new CaptureSession(Sample(Path.GetFullPath("demo-texte-"+Guid.NewGuid().ToString("N")),false));
+        var n=new TextNote{Text="Guide",Position=new Point(16,25),Tip=new Point(235,132)};
+        using(var shot=demo.Rows[0].Clean())
+        using(var empty=new NoteWindow(shot,new[]{n})){
+            empty.Show(parent);await Task.Delay(150);
+            Check(!Field<ToolStripMenuItem>(empty,"undoImport").Enabled,"commande indisponible avant un import");
+            empty.Close();
+        }
+        NoteLibrary.Export("exemple.cbtextstyles",new[]{new StyleTransfer<NoteStyle>(tip,fresh),new StyleTransfer<NoteStyle>(title,fresh),
+            new StyleTransfer<NoteStyle>(step,new NoteStyle(new TextNote()))});
+        book.Import(book.PreviewImport("exemple.cbtextstyles").Select(x=>x.Name==tip?x.Resolve(MarkerAction.Replace):x).ToArray());
+        using(var shot=demo.Rows[0].Clean())
+        using(var editor=new NoteWindow(shot,new[]{n,n.Move(10,70)})){
+            editor.Show(parent);await Task.Delay(230);
+            var menu=Field<ToolStripMenuItem>(editor,"undoImport");
+            Check(menu.Enabled&&menu.Owner==Field<ContextMenuStrip>(editor,"menu"),"annulation proposée dans Gérer après réouverture");
+            var list=Field<ComboBox>(editor,"presets");
+            var selection=Field<ComboBox>(editor,"selection");
+            list.SelectedItem=tip;selection.SelectedIndex=1;list.SelectedItem=title+" (2)";
+            string before=StyleFiles.Read(NoteLibrary.FileName);
+            string beforeUndo=File.ReadAllText(Path.Combine(LocalPreference.Folder,NoteLibrary.UndoFile));
+            var draft=editor.Result.Select(x=>x.Encode()).ToArray();
+            ConfirmTextUndo(editor,false);
+            Check(menu.Enabled&&before==StyleFiles.Read(NoteLibrary.FileName)&&
+                beforeUndo==File.ReadAllText(Path.Combine(LocalPreference.Folder,NoteLibrary.UndoFile)),
+                "retour sans modification de la bibliothèque de textes");
+            ConfirmTextUndo(editor,true);
+            Check(!menu.Enabled&&list.Items.Count==3&&list.SelectedIndex==0,"liste rafraîchie et sélection supprimée détachée");
+            Check(draft.SequenceEqual(editor.Result.Select(x=>x.Encode())),"légendes en cours préservées");
+            selection.SelectedIndex=0;
+            Check(list.SelectedItem.ToString()==tip&&Field<ToolStripMenuItem>(editor,"updateStyle").Enabled,
+                "réglages préservés sur la légende utilisant un style restauré");
+            Check(new NoteLibrary().Get(tip).Encode()==old.Encode()&&!new NoteLibrary().CanUndo,"style restauré sur disque");
+            editor.Close();
+        }
     }
     static async Task TextExchangeVisual(Form parent){
         string original=Environment.CurrentDirectory;
@@ -1016,7 +1157,7 @@ class SortTests {
         }
     }
     static void Run(){
-        TextExchangeTests();NoteStyleTests();NoteTests();TitleTests();
+        TextUndoTests();TextExchangeTests();NoteStyleTests();NoteTests();TitleTests();
         TestCommands();
         string account=Path.GetFullPath("demo-account-"+Guid.NewGuid().ToString("N"));
         string current=Path.Combine(account,"ClickBadge"),compatible=Path.Combine(account,"CaptureGuide");
@@ -2073,6 +2214,23 @@ class SortTests {
             }
             return;
         }
+        if(args.Length==2&&args[0]=="textundo"){
+            var styles=new NoteLibrary();
+            var old=new NoteStyle(new TextNote{Face=4,Size=30,Ink=Color.Teal,Transparent=true,Arrow=true});
+            if(args[1]=="save"){
+                styles.Create("Repère",old);
+                var next=new NoteStyle(new TextNote());
+                styles.Import(new[]{new StyleTransfer<NoteStyle>("Repère",next,"Repère",old,null,MarkerAction.Replace),
+                    new StyleTransfer<NoteStyle>("Aide",next)});
+                Check(styles.CanUndo,"annulation de texte mémorisée");
+            }else{
+                Check(styles.CanUndo&&styles.UndoPreview().Length==2,"annulation de texte retrouvée au redémarrage");
+                styles.UndoImport();
+                Check(styles.Names.Single()=="Repère"&&styles.Get("Repère").Encode()==old.Encode()&&!new NoteLibrary().CanUndo,
+                    "restauration dans un autre processus");
+            }
+            return;
+        }
         if(args.Length==2&&args[0]=="textconflict"){
             if(args[1]=="save")Check(StyleConflictPreference.Text.Save(MarkerAction.Keep)&&StyleConflictPreference.Markers.Save(MarkerAction.Replace),
                 "choix distincts enregistrés");
@@ -2126,6 +2284,7 @@ class SortTests {
                 if(args[0]=="placement"||args[0]=="allui")await PlacementVisual(host);
                 if(args[0]=="profileui")await OcrTests.ProfileLanguageVisual(host);
                 else if(args[0]=="zoneui")await AreaVisual();
+                else if(args[0]=="textundoui")await TextUndoVisual(host);
                 else if(args[0]=="textshareui")await TextExchangeVisual(host);
                 else if(args[0]=="stylenoteui")await StyleNoteVisual(host);
                 else if(args[0]=="noteui")await NoteVisual(host);

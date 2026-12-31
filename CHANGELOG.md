@@ -1,5 +1,10 @@
 # ClickBadge — Historique des versions
 
+## 1.50.0
+
+- Dans « Texte… → Gérer », vous pouvez prévisualiser puis annuler le dernier import de styles d’annotations textuelles, même après redémarrage. Les styles remplacés sont restaurés et les ajouts, copies comprises, sont supprimés.
+- Les légendes existantes gardent leur apparence. Modifier, renommer ou supprimer un style concerné désactive l’annulation de cet import.
+
 ## 1.49.0
 
 - Dans les paramètres, vous pouvez définir séparément l’action proposée en cas de conflit à l’import de styles d’annotations textuelles et de styles de repères.

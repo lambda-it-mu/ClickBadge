@@ -33,11 +33,15 @@ Wählen Sie unter „Text…“ den Eintrag „Verwalten → Stile exportieren�
 
 ### Textstile importieren
 
-Wählen Sie in ClickBadge ab Version 1.48.0 „Text… → Verwalten → Stile importieren…“ und öffnen Sie die `.cbtextstyles`-Datei. Markieren Sie die gewünschten Stile. Identische Stile mit gleichem Namen werden übersprungen. Bei unterschiedlicher Formatierung vergleichen Sie die Vorschauen und wählen „Kopie erstellen“ (Voreinstellung), „Behalten“ oder „Ersetzen“. Über „Alle Konflikte“ können Sie eine gemeinsame Aktion festlegen und einzelne Zeilen anpassen. Nach der Bestätigung werden die Stile sofort in der Bibliothek gespeichert. Ersetzungen sind endgültig. Wählen Sie einen Stil in der Liste „Stil“, um ihn auf die Beschriftung anzuwenden.
+Wählen Sie in ClickBadge ab Version 1.48.0 „Text… → Verwalten → Stile importieren…“ und öffnen Sie die `.cbtextstyles`-Datei. Markieren Sie die gewünschten Stile. Identische Stile mit gleichem Namen werden übersprungen. Bei unterschiedlicher Formatierung vergleichen Sie die Vorschauen und wählen „Kopie erstellen“ (Voreinstellung), „Behalten“ oder „Ersetzen“. Über „Alle Konflikte“ können Sie eine gemeinsame Aktion festlegen und einzelne Zeilen anpassen. Nach der Bestätigung werden die Stile sofort in der Bibliothek gespeichert. Wählen Sie einen Stil in der Liste „Stil“, um ihn auf die Beschriftung anzuwenden.
 
 ### Standardaktion für Textstile auswählen
 
 Wählen Sie unter „Einstellungen → Standardaktionen bei Importkonflikten“ für „Stile für Textanmerkungen“ die Option „Kopie erstellen“, „Behalten“ oder „Ersetzen“. ClickBadge speichert die Einstellung sofort für Ihr Windows-Konto, unabhängig von den Markierungsstilen. Sie gilt für gleichnamige Stile mit unterschiedlicher Formatierung. Standardmäßig schlägt ClickBadge eine nummerierte Kopie vor oder behält eine bereits vorhandene identische Kopie. Sie können einzelne Zeilen vor der Bestätigung anpassen, ohne die Einstellung zu ändern.
+
+### Letzten Import von Textstilen rückgängig machen
+
+Öffnen Sie „Text… → Verwalten → Letzten Import rückgängig machen…“. Prüfen Sie die Vorschau und die Liste der betroffenen Stile. „Import rückgängig machen“ stellt ersetzte Stile wieder her und entfernt hinzugefügte Stile einschließlich nummerierter Kopien. „Zurück“ schließt die Vorschau ohne Änderungen. Vorhandene Beschriftungen behalten ihre Formatierung. Sie können auch nach einem Neustart nur den letzten Import rückgängig machen, der die Bibliothek mit ClickBadge 1.50.0 oder höher geändert hat. Wenn Sie einen betroffenen Stil bearbeiten, umbenennen oder löschen, entfällt diese Möglichkeit. Nach einem abgebrochenen oder fehlgeschlagenen Import können Sie den vorherigen weiterhin rückgängig machen.
 
 ## Titel der Aufnahme
 
@@ -93,7 +97,7 @@ Verwenden Sie eine Option pro Aufruf. `-check` prüft die lokalen Voraussetzunge
 
 ## Kompilieren und testen
 
-Schließen Sie ClickBadge und führen Sie diese Befehle in PowerShell ab 7.2 im Projektordner aus. Der Compiler verwendet .NET Framework und Windows-Metadaten. Die Übersetzungen sind im Programm enthalten. Anwendung und Anleitung funktionieren offline. Siehe [Abhängigkeiten](lambda-it-mu_Dependances_ClickBadge_v1.49.0.json).
+Schließen Sie ClickBadge und führen Sie diese Befehle in PowerShell ab 7.2 im Projektordner aus. Der Compiler verwendet .NET Framework und Windows-Metadaten. Die Übersetzungen sind im Programm enthalten. Anwendung und Anleitung funktionieren offline. Siehe [Abhängigkeiten](lambda-it-mu_Dependances_ClickBadge_v1.50.0.json).
 
 ```powershell
 .\src\Compiler.cmd

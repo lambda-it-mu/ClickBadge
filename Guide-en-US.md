@@ -1,6 +1,6 @@
 # <img src="ClickBadge.svg" width="48" height="48" align="middle" alt=""> ClickBadge — User guide
 
-WINDOWS 64-BIT / VERSION 1.49.0
+WINDOWS 64-BIT / VERSION 1.50.0
 
 Capture a procedure, mark the clicks and remove sensitive information before sharing the screenshots.
 
@@ -199,7 +199,7 @@ _Export text styles_
 
 ### Import text styles
 
-In ClickBadge 1.48.0 or later, choose “Text… → Manage → Import styles…” and open the `.cbtextstyles` file. Check the styles to import. Identical styles with the same name are skipped. If the formatting differs, compare previews and select “Create a copy” (default), “Keep”, or “Replace”. Use “All conflicts” to set a common action and adjust individual rows. Confirm to save the styles to your library immediately. Replacements are permanent. To apply a style to a caption, select it in the “Style” list.
+In ClickBadge 1.48.0 or later, choose “Text… → Manage → Import styles…” and open the `.cbtextstyles` file. Check the styles to import. Identical styles with the same name are skipped. If the formatting differs, compare previews and select “Create a copy” (default), “Keep”, or “Replace”. Use “All conflicts” to set a common action and adjust individual rows. Confirm to save the styles to your library immediately. To apply a style to a caption, select it in the “Style” list.
 
 [![Import text styles](en-US-Import-texte.png)](en-US-Import-texte.png)
 
@@ -210,6 +210,16 @@ _Import text styles_
 ### Choose a default action for text styles
 
 In “Settings → Default actions for import conflicts”, set “Text annotation styles” to “Create a copy”, “Keep”, or “Replace”. ClickBadge saves the choice immediately for your Windows account, independently of marker styles. It applies to same-name styles with different formatting. By default, ClickBadge suggests a numbered copy or keeps an identical copy if one already exists. You can adjust individual rows before confirming the import without changing your preference.
+
+<a name="text-undo"></a>
+
+### Undo the last text style import
+
+Choose “Text… → Manage → Undo last import…”. Review the previews and the list of styles to restore or remove. “Undo this import” restores replaced styles and removes additions, including numbered copies. “Back” closes the preview without making changes. Existing captions keep their formatting. Only the last import that changed the library in ClickBadge 1.50.0 or later can be undone, even after a restart. Editing, renaming, or deleting an affected style disables undo for that import. If you cancel an import or it fails, you can still undo the previous one.
+
+[![Undo the last text style import](en-US-Annulation-texte.png)](en-US-Annulation-texte.png)
+
+_Undo the last text style import_
 
 <a name="markers"></a>
 
@@ -553,4 +563,4 @@ _View the license. Open the image for a larger view._
 
 ---
 
-ClickBadge 1.49.0 · © 2026 lambda-it-mu · Windows 11 x64 · Local processing
+ClickBadge 1.50.0 · © 2026 lambda-it-mu · Windows 11 x64 · Local processing

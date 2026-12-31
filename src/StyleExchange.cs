@@ -35,14 +35,7 @@ abstract class SavedStyle {
     internal abstract string Description {get;}
 }
 
-interface IStyleHistory<T> where T:SavedStyle {
-    int UndoCount {get;}
-    string HistoryLabel(int index);
-    StyleTransfer<T>[] UndoPreview(int count);
-    void UndoImport(int count);
-}
-
-abstract class StyleLibrary<T> where T:SavedStyle {
+abstract partial class StyleLibrary<T> where T:SavedStyle {
     protected SortedDictionary<string,T> items=new SortedDictionary<string,T>(StringComparer.OrdinalIgnoreCase);
     static readonly UTF8Encoding Utf8=new UTF8Encoding(false,true);
     internal static readonly bool TextStyles=typeof(T)==typeof(NoteStyle);
@@ -51,7 +44,6 @@ abstract class StyleLibrary<T> where T:SavedStyle {
     internal static string ExchangeFilter {get{return TextStyles?Label+" (*.cbtextstyles)|*.cbtextstyles":I18n.T("Styles de repères ClickBadge (*.cbstyles)|*.cbstyles");}}
     static string ExchangeHeader {get{return TextStyles?"ClickBadge-TextStyles/1":"ClickBadge-Styles/1";}}
     protected abstract void ReadShared(StringReader reader,SortedDictionary<string,T> result);
-    protected abstract void SaveImport(SortedDictionary<string,T> next,HashSet<string> targets);
     internal StyleTransfer<T>[] ExportList(){
         return items.Select(p=>new StyleTransfer<T>(p.Key,p.Value)).ToArray();
     }

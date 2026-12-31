@@ -1,6 +1,6 @@
 # <img src="ClickBadge.svg" width="48" height="48" align="middle" alt=""> ClickBadge — Guide utilisateur
 
-WINDOWS 64 BITS / VERSION 1.49.0
+WINDOWS 64 BITS / VERSION 1.50.0
 
 Créez une série de captures pour illustrer une procédure. Chaque clic détecté donne une image originale et une copie avec un cercle numéroté.
 
@@ -354,7 +354,7 @@ _Exporter des styles de texte_
 
 ### Importer des styles de texte
 
-Dans ClickBadge 1.48.0 ou version ultérieure, ouvrez « Texte… → Gérer → Importer des styles… » et choisissez le fichier `.cbtextstyles`. Cochez les styles à importer. Les styles identiques de même nom sont ignorés. Si le contenu diffère, comparez les aperçus et choisissez « Créer une copie » (choix initial), « Conserver » ou « Remplacer ». « Tous les conflits » permet un choix commun que vous pouvez ajuster ligne par ligne. Confirmez l’import pour enregistrer immédiatement les styles dans votre bibliothèque. Un remplacement est définitif. Pour appliquer un style à une légende, sélectionnez-le dans la liste « Style ».
+Dans ClickBadge 1.48.0 ou version ultérieure, ouvrez « Texte… → Gérer → Importer des styles… » et choisissez le fichier `.cbtextstyles`. Cochez les styles à importer. Les styles identiques de même nom sont ignorés. Si le contenu diffère, comparez les aperçus et choisissez « Créer une copie » (choix initial), « Conserver » ou « Remplacer ». « Tous les conflits » permet un choix commun que vous pouvez ajuster ligne par ligne. Confirmez l’import pour enregistrer immédiatement les styles dans votre bibliothèque. Pour appliquer un style à une légende, sélectionnez-le dans la liste « Style ».
 
 [![Importer des styles de texte](Import-texte.png)](Import-texte.png)
 
@@ -365,6 +365,16 @@ _Importer des styles de texte_
 ### Choisir l’action par défaut pour les styles de texte
 
 Dans « Paramètres → Actions par défaut en cas de conflit à l’import », réglez « Styles d’annotations textuelles » sur « Créer une copie », « Conserver » ou « Remplacer ». Le choix est enregistré immédiatement pour votre compte Windows, indépendamment des repères. Il concerne les styles de même nom dont la mise en forme diffère. Par défaut, ClickBadge propose une copie numérotée ou conserve la copie identique déjà présente. Vous pouvez ajuster chaque ligne avant de confirmer l’import sans changer votre préférence.
+
+<a name="text-undo"></a>
+
+### Annuler le dernier import de styles de texte
+
+Ouvrez « Texte… → Gérer → Annuler le dernier import… ». Vérifiez les aperçus et la liste des styles à restaurer ou à supprimer. « Annuler cet import » rétablit les styles remplacés et supprime les ajouts, y compris les copies numérotées. « Retour » ferme l’aperçu sans rien modifier. Les légendes existantes gardent leur apparence. Seul le dernier import ayant modifié la bibliothèque avec ClickBadge 1.50.0 ou une version ultérieure peut être annulé, même après redémarrage. Modifier, renommer ou supprimer un style concerné désactive cette annulation. Si vous quittez un import sans le confirmer ou si l’import échoue, vous pouvez toujours annuler le précédent.
+
+[![Annuler le dernier import de styles de texte](Annulation-texte.png)](Annulation-texte.png)
+
+_Annuler le dernier import de styles de texte_
 
 <a name="recadrer"></a>
 
@@ -967,4 +977,4 @@ _Le texte de la licence est intégré à ClickBadge._
 
 ---
 
-ClickBadge 1.49.0 · © 2026 lambda-it-mu · Windows 11 x64 avec .NET Framework 4.8 · Aucune installation ni extension requise. L’outil ne transmet pas les fichiers, n’enregistre pas les touches saisies et ne produit pas de vidéo. Le mode fenêtre utilise Windows Graphics Capture. Les captures sont enregistrées en clair.
+ClickBadge 1.50.0 · © 2026 lambda-it-mu · Windows 11 x64 avec .NET Framework 4.8 · Aucune installation ni extension requise. L’outil ne transmet pas les fichiers, n’enregistre pas les touches saisies et ne produit pas de vidéo. Le mode fenêtre utilise Windows Graphics Capture. Les captures sont enregistrées en clair.

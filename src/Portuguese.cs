@@ -998,5 +998,7 @@ internal static partial class I18n {
         { "Fichier .cbtextstyles inaccessible, incomplet ou incompatible. Aucun style importé.", "O ficheiro .cbtextstyles está inacessível, incompleto ou é incompatível. Não foram importados estilos." },
         { "Actions par défaut en cas de conflit à l’import", "Ações predefinidas em caso de conflito na importação" },
         { "Action par défaut en cas de conflit entre styles d’annotations textuelles", "Ação predefinida em caso de conflito entre estilos de anotações de texto" },
+        { "Annuler le dernier import", "Anular a última importação" },
+        { "Vérifiez les styles à restaurer ou à supprimer. Les légendes existantes resteront inchangées.", "Verifique os estilos a restaurar ou a eliminar. As legendas existentes mantêm-se inalteradas." },
     };
 }

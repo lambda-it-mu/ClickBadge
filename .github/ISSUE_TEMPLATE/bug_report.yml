@@ -13,7 +13,7 @@ body:
     attributes:
       label: Version de ClickBadge
       description: Consultez Paramètres → À propos.
-      placeholder: "1.49.0"
+      placeholder: "1.50.0"
     validations:
       required: true
   - type: dropdown

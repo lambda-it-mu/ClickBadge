@@ -1,5 +1,5 @@
 {
-  "Application": "ClickBadge 1.49.0",
+  "Application": "ClickBadge 1.50.0",
   "Plateforme": "Windows 11 x64, .NET Framework 4.8 ou compatible",
   "ReferencesDirectes": [
     "mscorlib 4.0.0.0",
@@ -69,6 +69,7 @@
   ],
   "PagesEtRessourcesLocales": [
     "Annotations.png",
+    "Annulation-texte.png",
     "Apercu-masquage.png",
     "Apercu-OCR.png",
     "Apercu-recadrage.png",
@@ -76,6 +77,7 @@
     "Associations-OCR.png",
     "ClickBadge.svg",
     "de-DE-Annotations.png",
+    "de-DE-Annulation-texte.png",
     "de-DE-Apercu-masquage.png",
     "de-DE-Apercu-OCR.png",
     "de-DE-Apercu-recadrage.png",
@@ -127,6 +129,7 @@
     "de-DE-Zone-ecran.png",
     "Duplication-profil.png",
     "en-US-Annotations.png",
+    "en-US-Annulation-texte.png",
     "en-US-Apercu-masquage.png",
     "en-US-Apercu-OCR.png",
     "en-US-Apercu-recadrage.png",
@@ -177,6 +180,7 @@
     "en-US-Tri.png",
     "en-US-Zone-ecran.png",
     "es-ES-Annotations.png",
+    "es-ES-Annulation-texte.png",
     "es-ES-Apercu-masquage.png",
     "es-ES-Apercu-OCR.png",
     "es-ES-Apercu-recadrage.png",
@@ -263,6 +267,7 @@
     "Profil-defaut.png",
     "Profil-OCR.png",
     "pt-PT-Annotations.png",
+    "pt-PT-Annulation-texte.png",
     "pt-PT-Apercu-masquage.png",
     "pt-PT-Apercu-OCR.png",
     "pt-PT-Apercu-recadrage.png",

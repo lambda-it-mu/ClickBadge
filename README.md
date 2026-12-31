@@ -34,11 +34,17 @@ Dans « Texte… », ouvrez « Gérer → Exporter des styles… ». Cochez les 
 
 ### Importer des styles de texte
 
-Dans ClickBadge 1.48.0 ou version ultérieure, ouvrez « Texte… → Gérer → Importer des styles… » et choisissez le fichier `.cbtextstyles`. Cochez les styles à importer. Les styles identiques de même nom sont ignorés. Si le contenu diffère, comparez les aperçus et choisissez « Créer une copie » (choix initial), « Conserver » ou « Remplacer ». « Tous les conflits » permet un choix commun que vous pouvez ajuster ligne par ligne. Confirmez l’import pour enregistrer immédiatement les styles dans votre bibliothèque. Un remplacement est définitif. Pour appliquer un style à une légende, sélectionnez-le dans la liste « Style ».
+Dans ClickBadge 1.48.0 ou version ultérieure, ouvrez « Texte… → Gérer → Importer des styles… » et choisissez le fichier `.cbtextstyles`. Cochez les styles à importer. Les styles identiques de même nom sont ignorés. Si le contenu diffère, comparez les aperçus et choisissez « Créer une copie » (choix initial), « Conserver » ou « Remplacer ». « Tous les conflits » permet un choix commun que vous pouvez ajuster ligne par ligne. Confirmez l’import pour enregistrer immédiatement les styles dans votre bibliothèque. Pour appliquer un style à une légende, sélectionnez-le dans la liste « Style ».
 
 ### Choisir l’action par défaut pour les styles de texte
 
 Dans « Paramètres → Actions par défaut en cas de conflit à l’import », réglez « Styles d’annotations textuelles » sur « Créer une copie », « Conserver » ou « Remplacer ». Le choix est enregistré immédiatement pour votre compte Windows, indépendamment des repères. Il concerne les styles de même nom dont la mise en forme diffère. Par défaut, ClickBadge propose une copie numérotée ou conserve la copie identique déjà présente. Vous pouvez ajuster chaque ligne avant de confirmer l’import sans changer votre préférence. La préférence des textes est conservée dans `conflits-styles-textes.txt`. Si le fichier est absent ou invalide, le choix initial s’applique.
+
+### Annuler le dernier import de styles de texte
+
+Ouvrez « Texte… → Gérer → Annuler le dernier import… ». Vérifiez les aperçus et la liste des styles à restaurer ou à supprimer. « Annuler cet import » rétablit les styles remplacés et supprime les ajouts, y compris les copies numérotées. « Retour » ferme l’aperçu sans rien modifier. Les légendes existantes gardent leur apparence. Seul le dernier import ayant modifié la bibliothèque avec ClickBadge 1.50.0 ou une version ultérieure peut être annulé, même après redémarrage. Modifier, renommer ou supprimer un style concerné désactive cette annulation. Si vous quittez un import sans le confirmer ou si l’import échoue, vous pouvez toujours annuler le précédent.
+
+Le fichier local `annulation-styles-textes.txt` contient en clair la date de l’import, les noms concernés et les réglages à restaurer. Il est conservé à côté de `styles-textes.txt`. Consultez le [guide illustré](Guide.md#text-undo).
 
 ## Titre de la capture
 
@@ -309,7 +315,7 @@ Le fichier local `%LOCALAPPDATA%\ClickBadge\theme.txt` ne contient que le choix 
 
 ## Dépendances et fonctionnement hors ligne
 
-L’[inventaire des dépendances directes](lambda-it-mu_Dependances_ClickBadge_v1.49.0.json) est produit à partir des métadonnées de l’exécutable, des références du compilateur et des ressources HTML. Il ne recense pas les dépendances internes de Windows. Les numéros des références WinRT et .NET sont ceux des contrats du binaire. Les mises à jour des composants sont gérées sur le poste.
+L’[inventaire des dépendances directes](lambda-it-mu_Dependances_ClickBadge_v1.50.0.json) est produit à partir des métadonnées de l’exécutable, des références du compilateur et des ressources HTML. Il ne recense pas les dépendances internes de Windows. Les numéros des références WinRT et .NET sont ceux des contrats du binaire. Les mises à jour des composants sont gérées sur le poste.
 
 | Composant | Usage |
 | --- | --- |
@@ -360,6 +366,8 @@ try {
 ```
 
 Dans des dossiers vierges distincts, `& $tests en-US` et `& $tests en-US ocr` exécutent les contrôles en anglais américain. Remplacez `en-US` par `es-ES`, `de-DE` ou `pt-PT` pour les autres traductions. `& $tests language` vérifie la sélection de langue, sa mémorisation et le changement de langue depuis les paramètres. `& $tests ocrlanguage` vérifie les moteurs OCR installés, le choix régional et le repli. `& $tests profileui` contrôle l’association d’une langue à un profil et la reconnaissance multisite sur un bureau interactif. `.\tests\Verifier-Langues.ps1` contrôle les traductions et les paramètres de format.
+
+`textundoui` vérifie l’aperçu et la confirmation de l’annulation du dernier import de styles de texte. Lancez `textundo save` puis `textundo open` dans un même dossier de test vierge pour vérifier l’annulation après redémarrage.
 
 Les options `noteui`, `titleui`, `stylenoteui` et `textshareui` couvrent les légendes, les titres, les styles de texte et leur partage. Dans un dossier de test vierge contenant uniquement un export `styles.cbtextstyles`, `textfile` importe les styles puis les réexporte dans `copy.cbtextstyles` pour comparer les deux fichiers. Pour vérifier la persistance des styles entre deux processus, lancez `notestyles save` puis `notestyles open` dans le même dossier de test vierge.
 
